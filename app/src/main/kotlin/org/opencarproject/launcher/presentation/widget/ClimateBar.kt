@@ -10,6 +10,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -56,10 +57,11 @@ private val Hot = Color(0xFFE53935)
 /**
  * The launcher's own climate popup: when the climate changes it slides up at the bottom of the
  * home screen for a few seconds, with each side's temperature over blue-to-red bars and the fan.
- * Meant to replace the vendor's popup when that one is switched off.
+ * Meant to replace the vendor's popup when that one is switched off. [docked] keeps it always on
+ * screen as a full-width strip (the space reserved below every app by [ClimateOverlay]).
  */
 @Composable
-fun ClimateBar(modifier: Modifier = Modifier) {
+fun ClimateBar(modifier: Modifier = Modifier, docked: Boolean = false) {
     val context = LocalContext.current
     DisposableEffect(context) {
         ClimateSource.start(context)
@@ -77,6 +79,12 @@ fun ClimateBar(modifier: Modifier = Modifier) {
         visible = true
         delay(SHOW_MS)
         visible = false
+    }
+    if (docked) {
+        Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer), contentAlignment = Alignment.Center) {
+            shown?.let { BarContent(it) }
+        }
+        return
     }
     AnimatedVisibility(
         visible = visible && shown != null,

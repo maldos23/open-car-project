@@ -36,7 +36,7 @@ import org.opencarproject.launcher.data.source.ReverseSource
  *   --es rear "-1,0,1,5,0,-1" [--es front ...] [--es left "0,0,3,0"] [--ez clear true]
  *
  * Fake climate reading (climate bar): ... -a org.opencarproject.launcher.DEBUG_CLIMATE \
- *   --ei temp 22 --ei fan 3 [--es air face|feet|front] [--ez off true] [--ez everywhere true]
+ *   --ei temp 22 --ei fan 3 [--es air face|feet|front] [--ez off true] [--ez everywhere true] [--ez docked true]
  *   (the bar only shows on a change, so send two different readings)
  *
  * Fake doors (door alert): ... -a org.opencarproject.launcher.DEBUG_DOORS \
@@ -96,8 +96,11 @@ class FakeMediaSessionReceiver : BroadcastReceiver() {
             if (intent.hasExtra("everywhere")) {
                 // The climate settings are hidden without a CAN app: switch the bar on from here.
                 val everywhere = intent.getBooleanExtra("everywhere", false)
+                val docked = intent.getBooleanExtra("docked", false)
                 val app = context.applicationContext
-                MainScope().launch { SettingsDataSource(app).update { it.copy(climateBar = true, climateBarEverywhere = everywhere) } }
+                MainScope().launch {
+                    SettingsDataSource(app).update { it.copy(climateBar = true, climateBarEverywhere = everywhere, climateBarDocked = docked) }
+                }
             }
             val air = intent.getStringExtra("air") ?: "face"
             val temp = ClimateTemp.Value(intent.getIntExtra("temp", 22).toFloat(), fahrenheit = false)
