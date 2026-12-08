@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-08
+
+### Added
+
+- **Docked climate bar:** with the climate bar over every app, "Always visible" keeps it fixed at
+  the bottom of the screen and shrinks every app above it, so it never covers maps or buttons.
+  Uses the head unit's root adb (`wm overscan`), so it needs Android 10 or older.
+
+### Screenshots
+
+**Docked climate bar.** The climate bar stays fixed at the bottom over any app, here the stereo's
+sound settings, and the app is resized so its tabs end right above the bar instead of under it.
+![Docked climate bar](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.19.0/docked-climate-bar.png)
+
 ## [0.18.0] - 2026-10-28
 
 ### Added
@@ -655,7 +669,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.18.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.19.0...develop
+[0.19.0]: https://github.com/maldos23/open-car-project/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/maldos23/open-car-project/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/maldos23/open-car-project/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/maldos23/open-car-project/compare/v0.15.1...v0.16.0
