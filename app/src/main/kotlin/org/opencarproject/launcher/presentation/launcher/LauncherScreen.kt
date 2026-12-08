@@ -410,7 +410,10 @@ fun LauncherScreen(
                     onGridChange = { viewModel.onGridChange(it.copy(columns = it.columns * LayoutDefinition.COLUMN_SCALE)) },
                     onDismiss = { settingsOpen = false },
                     nativeAcPopup = nativeAcPopup,
-                    onNativeAcPopupChange = { ClimateSource.setNativePopup(context, it) },
+                    onNativeAcPopupChange = { show ->
+                        ClimateSource.setNativePopup(context, show)
+                        viewModel.onSettingsChange { it.copy(hideNativeAcPopup = !show) }
+                    },
                     scrollState = settingsScroll,
                 )
             }
