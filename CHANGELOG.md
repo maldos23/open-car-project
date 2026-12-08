@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Stereo AC popup:** once turned off in Climate settings, the launcher keeps the stereo's own AC popup off after the car is switched off and on (turn the switch off once more after updating)
+
 ## [0.19.0] - 2026-12-08
 
 ### Added
