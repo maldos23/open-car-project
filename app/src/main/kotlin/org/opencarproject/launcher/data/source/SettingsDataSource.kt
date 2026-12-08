@@ -86,6 +86,7 @@ class SettingsDataSource(private val context: Context) {
     private val climateBarKey = booleanPreferencesKey("climate_bar")
     private val climateBarEverywhereKey = booleanPreferencesKey("climate_bar_everywhere")
     private val climateBarDockedKey = booleanPreferencesKey("climate_bar_docked")
+    private val hideNativeAcPopupKey = booleanPreferencesKey("hide_native_ac_popup")
     private val launcherDoorAlertKey = booleanPreferencesKey("launcher_door_alert")
     private val launcherVolumeIndicatorKey = booleanPreferencesKey("launcher_volume_indicator")
     private val updateNotifyKey = booleanPreferencesKey("update_notify")
@@ -148,6 +149,7 @@ class SettingsDataSource(private val context: Context) {
             prefs[climateBarKey] = next.climateBar
             prefs[climateBarEverywhereKey] = next.climateBarEverywhere
             prefs[climateBarDockedKey] = next.climateBarDocked
+            prefs[hideNativeAcPopupKey] = next.hideNativeAcPopup
             prefs[launcherDoorAlertKey] = next.launcherDoorAlert
             prefs[launcherVolumeIndicatorKey] = next.launcherVolumeIndicator
             prefs[updateNotifyKey] = next.updateNotify
@@ -210,6 +212,7 @@ class SettingsDataSource(private val context: Context) {
         climateBar = this[climateBarKey] ?: false,
         climateBarEverywhere = this[climateBarEverywhereKey] ?: false,
         climateBarDocked = this[climateBarDockedKey] ?: false,
+        hideNativeAcPopup = this[hideNativeAcPopupKey] ?: false,
         launcherDoorAlert = this[launcherDoorAlertKey] ?: false,
         launcherVolumeIndicator = this[launcherVolumeIndicatorKey] ?: false,
         updateNotify = this[updateNotifyKey] ?: true,
