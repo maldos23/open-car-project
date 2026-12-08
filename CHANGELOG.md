@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Docked climate bar:** with the climate bar over every app, "Always visible" keeps it fixed at
+  the bottom of the screen and shrinks every app above it, so it never covers maps or buttons.
+  Uses the head unit's root adb (`wm overscan`), so it needs Android 10 or older.
+
 ## [0.18.0] - 2026-10-28
 
 ### Added

@@ -870,6 +870,13 @@ private fun ClimateEverywhereSettings(settings: LauncherSettings, onChange: ((La
             settings.climateBarEverywhere,
         ) { v -> onChange { it.copy(climateBarEverywhere = v) } }
     }
+    AnimatedVisibility(settings.climateBar && settings.climateBarEverywhere) {
+        SwitchRow(
+            stringResource(R.string.settings_climate_bar_docked),
+            stringResource(R.string.settings_climate_bar_docked_desc),
+            settings.climateBarDocked,
+        ) { v -> onChange { it.copy(climateBarDocked = v) } }
+    }
     OverlayPermissionButton(settings.climateBar && settings.climateBarEverywhere)
 }
 

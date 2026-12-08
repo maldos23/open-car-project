@@ -120,6 +120,8 @@ data class LauncherSettings(
     val climateBar: Boolean = false,
     /** The climate bar floats over every app, not only Home (needs "display over other apps"). */
     val climateBarEverywhere: Boolean = false,
+    /** The climate bar stays docked at the bottom over every app, which are resized above it (wm overscan, root adb). */
+    val climateBarDocked: Boolean = false,
     /** Door/trunk/hood alert drawn by the launcher over every app instead of the stereo's own. */
     val launcherDoorAlert: Boolean = false,
     /** The launcher's volume pill over every app when the volume changes (the stereo's bar still shows). */
