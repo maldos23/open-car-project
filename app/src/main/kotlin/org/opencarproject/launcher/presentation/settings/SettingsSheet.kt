@@ -5,6 +5,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.core.pure.AppVersion
 import org.opencarproject.launcher.data.source.AppRelease
+import org.opencarproject.launcher.data.source.ForegroundSource
 import org.opencarproject.launcher.data.source.UpdateSource
 import org.opencarproject.launcher.presentation.update.UpdateNotifier
 import org.opencarproject.launcher.R
@@ -764,9 +765,11 @@ private fun SwitchRow(
 private fun FloatingIslandSettings(settings: LauncherSettings, onChange: ((LauncherSettings) -> LauncherSettings) -> Unit) {
     val context = LocalContext.current
     var canDraw by remember { mutableStateOf(FloatingIsland.canDraw(context)) }
-    // Back from the system "display over other apps" screen.
+    var canSeeFront by remember { mutableStateOf(ForegroundSource.canRead(context)) }
+    // Back from the system "display over other apps" or "usage access" screen.
     LifecycleResumeEffect(Unit) {
         canDraw = FloatingIsland.canDraw(context)
+        canSeeFront = ForegroundSource.canRead(context)
         onPauseOrDispose { }
     }
     SwitchRow(stringResource(R.string.settings_floating_island), stringResource(R.string.settings_floating_island_desc), settings.floatingIsland) { v ->
@@ -791,6 +794,17 @@ private fun FloatingIslandSettings(settings: LauncherSettings, onChange: ((Launc
             },
             modifier = Modifier.height(48.dp),
         ) { Text(stringResource(R.string.settings_reverse_permission)) }
+    }
+    // Optional: without it the island also shows over the player app itself.
+    AnimatedVisibility(settings.floatingIsland && !canSeeFront) {
+        FilledTonalButton(
+            onClick = {
+                runCatching {
+                    context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            },
+            modifier = Modifier.height(48.dp),
+        ) { Text(stringResource(R.string.settings_floating_island_usage)) }
     }
 }
 

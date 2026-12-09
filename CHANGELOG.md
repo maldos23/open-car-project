@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Floating music island:** it hides while you are inside the app that is playing (Apple Music,
+  Spotify…) and comes back when you leave it. Needs "usage access": grant it from the button under
+  the island switch in settings; without it the island behaves as before.
+
 ## [0.19.1] - 2026-12-08
 
 ### Fixed

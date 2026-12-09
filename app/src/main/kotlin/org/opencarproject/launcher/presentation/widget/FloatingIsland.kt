@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -54,6 +55,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.R
@@ -61,6 +64,7 @@ import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.pure.FloatingPosition
 import org.opencarproject.launcher.core.ui.theme.LauncherTheme
 import org.opencarproject.launcher.core.util.appIcon
+import org.opencarproject.launcher.data.source.ForegroundSource
 import org.opencarproject.launcher.data.source.MediaSessionSource
 import org.opencarproject.launcher.data.source.SettingsDataSource
 import org.opencarproject.launcher.presentation.common.AudioBars
@@ -72,8 +76,8 @@ import kotlin.math.roundToInt
 private const val PAUSE_GRACE_MS = 15_000L
 
 /**
- * The music island floating over other apps (a map, typically) while something plays and Home is
- * not in front: cover, title and controls in a draggable black pill that only covers itself, so
+ * The music island floating over other apps (a map, typically) while something plays and neither
+ * Home nor the playing app is in front (the latter only with usage access): cover, title and controls in a draggable black pill that only covers itself, so
  * the app below keeps every touch around it. Only the cover opens the player app; if allowed in
  * settings, tapping the rest shrinks it to a small bubble (and back). It
  * stays where it was dropped, also across restarts. Needs "display over other apps".
@@ -94,6 +98,7 @@ object FloatingIsland {
     private var fy = 0f
 
     /** Follows the settings: called on every change from process start. */
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun apply(context: Context, next: LauncherSettings) {
         val app = context.applicationContext
         settings.value = next
@@ -109,14 +114,23 @@ object FloatingIsland {
         MediaSessionSource.start(app)
         scope = MainScope().apply {
             launch {
-                val playing = MediaSessionSource.nowPlaying.map { it?.isPlaying == true && it.title.isNotBlank() }.distinctUntilChanged()
-                combine(launcherVisible, playing) { home, music -> home to music }.collectLatest { (home, music) ->
-                    when {
-                        home -> hide(app)
-                        music -> show(app)
-                        else -> { delay(PAUSE_GRACE_MS); hide(app) }
+                // The playing app, or null when nothing plays.
+                val playing = MediaSessionSource.nowPlaying
+                    .map { t -> t?.packageName?.takeIf { t.isPlaying && t.title.isNotBlank() } }
+                    .distinctUntilChanged()
+                combine(launcherVisible, playing) { home, music -> home to music }
+                    // Only watch the app in front while the island could show: the player has its own controls.
+                    .flatMapLatest { (home, music) ->
+                        if (home || music == null) flowOf(Triple(home, music, null))
+                        else ForegroundSource.packages(app).map { Triple(home, music, it) }
                     }
-                }
+                    .collectLatest { (home, music, front) ->
+                        when {
+                            home || (music != null && music == front) -> hide(app)
+                            music != null -> show(app)
+                            else -> { delay(PAUSE_GRACE_MS); hide(app) }
+                        }
+                    }
             }
         }
     }
