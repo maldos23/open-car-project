@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Music bars follow the music:** the bars in the music widget, the island and the floating bubble
+  move with the audio actually playing. Turn on "Bars follow the music" in settings (it asks for
+  the microphone permission to read the audio output; nothing is recorded). Off, or without the
+  permission, they keep their usual animation.
+
 ## [0.19.2] - 2026-12-08
 
 ### Fixed

@@ -265,7 +265,7 @@ object FloatingIsland {
                 // Expanded, the title shrinks it (if allowed in settings).
                 if (small) {
                     Box(Modifier.padding(end = 4.dp).size(48.dp), contentAlignment = Alignment.Center) {
-                        if (t.isPlaying) AudioBars(List(4) { Color.White.copy(alpha = 0.7f) }, Modifier.size(width = 18.dp, height = 14.dp), periodMs = 2000)
+                        if (t.isPlaying) AudioBars(List(4) { Color.White.copy(alpha = 0.7f) }, Modifier.size(width = 18.dp, height = 14.dp), periodMs = 2000, music = true)
                     }
                 } else {
                     Column(

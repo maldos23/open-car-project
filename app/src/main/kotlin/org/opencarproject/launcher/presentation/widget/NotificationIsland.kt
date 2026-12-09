@@ -398,7 +398,7 @@ private class IslandItem(
 @Composable
 private fun IslandIndicatorMark(indicator: IslandIndicator) {
     if (indicator == IslandIndicator.MEDIA) {
-        AudioBars(List(4) { Color.White.copy(alpha = 0.7f) }, Modifier.size(width = 18.dp, height = 14.dp), periodMs = 2000)
+        AudioBars(List(4) { Color.White.copy(alpha = 0.7f) }, Modifier.size(width = 18.dp, height = 14.dp), periodMs = 2000, music = true)
         return
     }
     val color = if (indicator == IslandIndicator.CALL) CallGreen else MaterialTheme.colorScheme.primary
