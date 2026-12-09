@@ -10,14 +10,29 @@ All notable changes to this project are documented here. The format follows
 
 - **Background color:** with the flat background, pick the theme color, one of the presets or any custom color (hue, saturation and brightness sliders) in Settings
 - **Car tell-tales:** in the docked climate strip (or in the dock when the strip is off), a green headlight icon while the headlights are on and an **R** badge in reverse, read from the head unit (QF firmware). Turn signals and P/N/D don't reach this head unit, so they aren't shown
+
+### Changed
+
+- **Docked climate strip:** black, thinner (52 dp) and without the card: driver temperature at the left edge, passenger at the right, fan or "Off" in the middle. It shows the climate as off until the car reports it, instead of an empty strip
+
+## [0.20.0] - 2026-12-08
+
+### Added
+
 - **Music bars follow the music:** the bars in the music widget, the island and the floating bubble
   move with the audio actually playing. Turn on "Bars follow the music" in settings (it asks for
   the microphone permission to read the audio output; nothing is recorded). Off, or without the
   permission, they keep their usual animation.
 
-### Changed
+### Screenshots
 
-- **Docked climate strip:** black, thinner (52 dp) and without the card: driver temperature at the left edge, passenger at the right, fan or "Off" in the middle. It shows the climate as off until the car reports it, instead of an empty strip
+**Bars follow the music.** With a beat playing, the equalizer in the music widget and the level
+meter in the island rise and fall with the audio instead of a fixed loop.
+![Music bars following the audio](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.20.0/music-bars-follow-music.png)
+
+**The setting.** "Bars follow the music" sits under the floating island switch; turning it on asks
+for the microphone permission, used only to read the audio output.
+![Bars follow the music setting](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.20.0/music-bars-setting.png)
 
 ## [0.19.2] - 2026-12-08
 
@@ -696,7 +711,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.19.2...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.20.0...develop
+[0.20.0]: https://github.com/maldos23/open-car-project/compare/v0.19.2...v0.20.0
 [0.19.2]: https://github.com/maldos23/open-car-project/compare/v0.19.1...v0.19.2
 [0.19.1]: https://github.com/maldos23/open-car-project/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/maldos23/open-car-project/compare/v0.18.0...v0.19.0
