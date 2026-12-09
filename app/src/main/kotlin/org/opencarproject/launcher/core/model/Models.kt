@@ -153,6 +153,8 @@ data class LauncherSettings(
     /** Where the floating island was left, as fractions (0..1) of the room it can move in. */
     val floatingIslandX: Float = 0.5f,
     val floatingIslandY: Float = 0f,
+    /** Music bars (widget, island, bubble) follow the audio actually playing; needs the mic permission. */
+    val musicReactiveBars: Boolean = false,
     /** Package the "Maps (embedded)" module runs; empty = the default navigation app. */
     val embeddedMapApp: String = "",
     /** Resolution (% of the card) the embedded app draws at; lower costs less on weak GPUs. */

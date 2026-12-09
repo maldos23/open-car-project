@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.opencarproject.launcher.presentation.reverse.ReverseOverlay
 import org.opencarproject.launcher.presentation.widget.ClimateOverlay
 import org.opencarproject.launcher.presentation.widget.FloatingIsland
+import org.opencarproject.launcher.presentation.common.MusicLevels
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import android.os.Build
@@ -774,6 +775,11 @@ private fun FloatingIslandSettings(settings: LauncherSettings, onChange: ((Launc
     }
     SwitchRow(stringResource(R.string.settings_floating_island), stringResource(R.string.settings_floating_island_desc), settings.floatingIsland) { v ->
         onChange { it.copy(floatingIsland = v) }
+    }
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    SwitchRow(stringResource(R.string.settings_music_bars), stringResource(R.string.settings_music_bars_desc), settings.musicReactiveBars) { v ->
+        if (v && !MusicLevels.canListen(context)) micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        onChange { it.copy(musicReactiveBars = v) }
     }
     AnimatedVisibility(settings.floatingIsland) {
         SwitchRow(
