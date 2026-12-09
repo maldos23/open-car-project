@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import org.opencarproject.launcher.R
+import org.opencarproject.launcher.presentation.common.VehicleIndicators
 import org.opencarproject.launcher.core.model.ClimateState
 import org.opencarproject.launcher.core.model.ClimateStatus
 import org.opencarproject.launcher.core.model.ClimateTemp
@@ -81,9 +82,7 @@ fun ClimateBar(modifier: Modifier = Modifier, docked: Boolean = false) {
         visible = false
     }
     if (docked) {
-        Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer), contentAlignment = Alignment.Center) {
-            shown?.let { BarContent(it) }
-        }
+        DockedStrip(shown ?: OFF, modifier)
         return
     }
     AnimatedVisibility(
@@ -110,35 +109,66 @@ private fun BarContent(state: ClimateState) {
             horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             TempWithBars(state.leftTemp, state.power)
-            if (state.power) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AirModeIcon(state, size = 32.dp)
-                    Spacer(Modifier.width(12.dp))
-                    FanBars(state)
-                }
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.climate_off), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            ClimateCenter(state)
             TempWithBars(state.rightTemp, state.power)
         }
     }
 }
 
+/**
+ * The docked strip, laid out like a modern car's bottom bar: no card, driver temperature at the
+ * left edge (with the car tell-tales next to it), passenger temperature at the right edge, fan or
+ * "Off" in the middle. Before the first climate frame it shows [OFF].
+ */
+@Composable
+private fun DockedStrip(state: ClimateState, modifier: Modifier) {
+    Box(
+        modifier.fillMaxSize().background(Color.Black).padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(Modifier.align(Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
+            TempWithBars(state.leftTemp, state.power)
+            VehicleIndicators(Modifier.padding(start = 32.dp))
+        }
+        ClimateCenter(state)
+        TempWithBars(state.rightTemp, state.power, Modifier.align(Alignment.CenterEnd))
+    }
+}
+
+/** Air mode and fan while the climate is on, otherwise a dimmed "Off". */
+@Composable
+private fun ClimateCenter(state: ClimateState) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (state.power) {
+            AirModeIcon(state, size = 32.dp)
+            Spacer(Modifier.width(12.dp))
+            FanBars(state)
+        } else {
+            Icon(Icons.Rounded.PowerSettingsNew, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.climate_off), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** What the docked strip shows before the car has reported any climate state. */
+private val OFF = ClimateState(
+    power = false, ac = false, auto = false, recirculation = false, dual = false,
+    frontDefrost = false, rearDefrost = false, airWindshield = false, airFace = false, airFeet = false,
+    fanSpeed = 0, leftTemp = ClimateTemp.Unknown, rightTemp = ClimateTemp.Unknown,
+)
+
 /** "22°" next to [TEMP_BARS] rising bars lit up to the temperature, blue (cold) to red (hot). */
 @Composable
-private fun TempWithBars(temp: ClimateTemp, on: Boolean) {
+private fun TempWithBars(temp: ClimateTemp, on: Boolean, modifier: Modifier = Modifier) {
     val warmth = ClimateProtocol.warmth(temp)
     val lit = warmth?.let { (it * (TEMP_BARS - 1)).toInt() + 1 } ?: 0
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = when (temp) {
                 ClimateTemp.Low -> stringResource(R.string.climate_temp_low)
                 ClimateTemp.High -> stringResource(R.string.climate_temp_high)
-                ClimateTemp.Unknown -> "--"
+                ClimateTemp.Unknown -> "--°"
                 is ClimateTemp.Value -> (if (temp.degrees % 1f == 0f) temp.degrees.toInt().toString() else temp.degrees.toString()) + "°"
             },
             style = MaterialTheme.typography.headlineMedium,

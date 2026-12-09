@@ -8,10 +8,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Background color:** with the flat background, pick the theme color, one of the presets or any custom color (hue, saturation and brightness sliders) in Settings
+- **Car tell-tales:** in the docked climate strip (or in the dock when the strip is off), a green headlight icon while the headlights are on and an **R** badge in reverse, read from the head unit (QF firmware). Turn signals and P/N/D don't reach this head unit, so they aren't shown
 - **Music bars follow the music:** the bars in the music widget, the island and the floating bubble
   move with the audio actually playing. Turn on "Bars follow the music" in settings (it asks for
   the microphone permission to read the audio output; nothing is recorded). Off, or without the
   permission, they keep their usual animation.
+
+### Changed
+
+- **Docked climate strip:** black, thinner (52 dp) and without the card: driver temperature at the left edge, passenger at the right, fan or "Off" in the middle. It shows the climate as off until the car reports it, instead of an empty strip
 
 ## [0.19.2] - 2026-12-08
 

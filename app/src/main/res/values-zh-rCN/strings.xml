@@ -242,6 +242,15 @@
     <string name="weather_unknown">天气</string>
 
     <string name="hotspot_active">热点已开启</string>
+    <string name="vehicle_headlights_on">大灯已开启</string>
+    <string name="vehicle_reverse_gear">倒挡</string>
+    <string name="vehicle_gear_reverse">R</string>
+    <string name="settings_background_color">背景颜色</string>
+    <string name="background_color_custom">自定义</string>
+    <string name="background_color_apply">应用</string>
+    <string name="color_hue">色相</string>
+    <string name="color_saturation">饱和度</string>
+    <string name="color_brightness">亮度</string>
     <plurals name="hotspot_devices">
         <item quantity="other">热点已开启，%d 台设备</item>
     </plurals>

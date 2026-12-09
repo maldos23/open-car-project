@@ -73,11 +73,6 @@ object ReverseSource {
         systemProperty("ro.qf.platform").orEmpty(),
     )
 
-    @SuppressLint("PrivateApi")
-    private fun systemProperty(name: String): String? = runCatching {
-        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, name) as String
-    }.getOrNull()
-
     fun stop() {
         val context = app ?: return
         receiver?.let { runCatching { context.unregisterReceiver(it) } }

@@ -63,6 +63,9 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -221,6 +224,10 @@ fun SettingsSheet(
                 selected = settings.background,
                 onSelect = { v -> onChange { it.copy(background = v) } },
             )
+            // Only applies to the flat background.
+            AnimatedVisibility(settings.background == BackgroundStyle.SOLID) {
+                BackgroundColorPicker(settings.backgroundColor) { v -> onChange { it.copy(backgroundColor = v) } }
+            }
             // Only applies to the gradient.
             AnimatedVisibility(settings.background == BackgroundStyle.GRADIENT) {
                 SwitchRow(stringResource(R.string.settings_particles), stringResource(R.string.settings_particles_desc), settings.gradientParticles) { v ->
@@ -618,6 +625,82 @@ private fun AccentPicker(selected: AccentColor, onSelect: (AccentColor) -> Unit)
         }
     }
 }
+
+/** Ready-made launcher backgrounds (ARGB), dark first: the launcher's text follows the theme. */
+private val BACKGROUND_PRESETS = listOf(
+    0xFF000000, 0xFF1C1C1E, 0xFF0B1A2E, 0xFF0F2A1E, 0xFF2B0F14, 0xFF241334, 0xFFF2F2F7,
+).map { it.toInt() }
+
+/**
+ * Background color of the flat background: the theme's own (null), a preset, or a custom color
+ * picked with hue / saturation / brightness sliders. A custom color shows as the last swatch.
+ */
+@Composable
+private fun BackgroundColorPicker(selected: Int?, onSelect: (Int?) -> Unit) {
+    var editing by remember { mutableStateOf(false) }
+    val custom = selected?.takeIf { it !in BACKGROUND_PRESETS }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.settings_background_color), style = MaterialTheme.typography.titleMedium)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            ColorSwatches(
+                options = listOf<Pair<Int?, Color>>(null to MaterialTheme.colorScheme.surface) + BACKGROUND_PRESETS.map { it to Color(it) },
+                selected = selected,
+                onSelect = onSelect,
+            )
+            // Custom: the current custom color, or a color wheel until one is picked.
+            Swatch(
+                fill = custom?.let { SolidColor(Color(it)) } ?: CustomSwatch,
+                selected = custom != null,
+                outlined = true,
+                checkTint = if (custom != null && Color(custom).luminance() > 0.5f) Color.Black else Color.White,
+                modifier = Modifier.selectable(custom != null, role = Role.Button) { editing = true },
+            )
+            Text(stringResource(R.string.background_color_custom), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+    if (editing) {
+        CustomColorDialog(
+            initial = Color(selected ?: MaterialTheme.colorScheme.surface.toArgb()),
+            onDismiss = { editing = false },
+            onConfirm = { onSelect(it.toArgb()); editing = false },
+        )
+    }
+}
+
+/** Hue / saturation / brightness sliders over a live preview. */
+@Composable
+private fun CustomColorDialog(initial: Color, onDismiss: () -> Unit, onConfirm: (Color) -> Unit) {
+    val hsv = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(initial.toArgb(), it) } }
+    var hue by remember { mutableStateOf(hsv[0]) }
+    var saturation by remember { mutableStateOf(hsv[1]) }
+    var value by remember { mutableStateOf(hsv[2]) }
+    val color = Color.hsv(hue, saturation, value)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = { onConfirm(color) }) { Text(stringResource(R.string.background_color_apply)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        title = { Text(stringResource(R.string.background_color_custom)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(
+                    Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(12.dp)).background(color)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)),
+                )
+                Text(stringResource(R.string.color_hue), style = MaterialTheme.typography.labelLarge)
+                Slider(value = hue, onValueChange = { hue = it }, valueRange = 0f..360f)
+                Text(stringResource(R.string.color_saturation), style = MaterialTheme.typography.labelLarge)
+                Slider(value = saturation, onValueChange = { saturation = it })
+                Text(stringResource(R.string.color_brightness), style = MaterialTheme.typography.labelLarge)
+                Slider(value = value, onValueChange = { value = it })
+            }
+        },
+    )
+}
+
+/** "Custom" before one is picked: a hue wheel. */
+private val CustomSwatch = Brush.sweepGradient(
+    listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red),
+)
 
 /** Row of 48 dp color circles; the selected one gets a ring and ✓ (dark on light colors). */
 @Composable

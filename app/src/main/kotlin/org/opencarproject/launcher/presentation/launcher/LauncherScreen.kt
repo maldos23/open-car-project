@@ -114,6 +114,7 @@ import org.opencarproject.launcher.presentation.common.AssistantButton
 import org.opencarproject.launcher.presentation.common.DockFavorites
 import org.opencarproject.launcher.presentation.common.slotWidth
 import org.opencarproject.launcher.presentation.common.HotspotIndicator
+import org.opencarproject.launcher.presentation.common.VehicleIndicators
 import org.opencarproject.launcher.presentation.common.MatchSystemBarsInDialog
 import org.opencarproject.launcher.presentation.common.SignalIndicator
 import org.opencarproject.launcher.presentation.common.SpeedScene
@@ -197,7 +198,7 @@ fun LauncherScreen(
 
     LauncherBackground(settings.background, particles = settings.gradientParticles)
     Scaffold(
-        containerColor = if (settings.background == BackgroundStyle.SOLID) MaterialTheme.colorScheme.surface else Color.Transparent,
+        containerColor = if (settings.background == BackgroundStyle.SOLID) settings.backgroundColor?.let(::Color) ?: MaterialTheme.colorScheme.surface else Color.Transparent,
         // With a transparent background Material doesn't know which content color to use: it is set to the theme's.
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) { padding ->
@@ -356,6 +357,8 @@ fun LauncherScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Row(Modifier.onSizeChanged { rightFixed = it.width }, verticalAlignment = Alignment.CenterVertically) {
+                        // With the climate strip docked, the tell-tales live there instead.
+                        if (!settings.climateBarDocked) VehicleIndicators(Modifier.padding(end = 12.dp))
                         DockItem(shown(DockElement.HOTSPOT)) {
                             HotspotIndicator()
                             Spacer(Modifier.width(12.dp))

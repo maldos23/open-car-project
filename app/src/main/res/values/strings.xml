@@ -266,6 +266,15 @@
 
     <!-- Hotspot -->
     <string name="hotspot_active">Hotspot on</string>
+    <string name="vehicle_headlights_on">Headlights on</string>
+    <string name="vehicle_reverse_gear">Reverse gear</string>
+    <string name="vehicle_gear_reverse">R</string>
+    <string name="settings_background_color">Background color</string>
+    <string name="background_color_custom">Custom</string>
+    <string name="background_color_apply">Apply</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
     <plurals name="hotspot_devices">
         <item quantity="one">Hotspot on, %d device</item>
         <item quantity="other">Hotspot on, %d devices</item>
