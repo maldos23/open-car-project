@@ -69,6 +69,8 @@ data class LauncherSettings(
     val temperatureUnit: TemperatureUnit = TemperatureUnit.AUTO,
     val weatherPosition: WeatherPosition = WeatherPosition.LEFT,
     val background: BackgroundStyle = BackgroundStyle.SOLID,
+    /** ARGB of the [BackgroundStyle.SOLID] background; null = the theme surface. */
+    val backgroundColor: Int? = null,
     /** Light particles over the gradient background. */
     val gradientParticles: Boolean = true,
     /** Speed scene (car/rocket) on the side opposite the weather; excludes centered weather. */

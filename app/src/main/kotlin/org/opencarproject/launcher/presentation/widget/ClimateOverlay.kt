@@ -24,6 +24,7 @@ import org.opencarproject.launcher.data.embed.RootAdb
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.model.ThemeMode
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
 import org.opencarproject.launcher.core.ui.theme.LauncherTheme
@@ -39,7 +40,7 @@ import org.opencarproject.launcher.core.ui.theme.LauncherTheme
 object ClimateOverlay {
 
     /** Height of the docked strip, reserved at the bottom of the display. */
-    private const val DOCKED_HEIGHT_DP = 72
+    private const val DOCKED_HEIGHT_DP = 52
 
     /** Root shell calls in order, off the main thread. */
     private val shell = Executors.newSingleThreadExecutor()
@@ -100,7 +101,8 @@ object ClimateOverlay {
             setViewTreeSavedStateRegistryOwner(lifecycle)
             setContent {
                 val current by settings.collectAsStateWithLifecycle()
-                LauncherTheme(themeMode = current.themeMode, accent = current.accentColor) {
+                // The docked strip is always black, so it always uses the dark palette for its text.
+                LauncherTheme(themeMode = if (docked) ThemeMode.DARK else current.themeMode, accent = current.accentColor) {
                     if (docked) {
                         ClimateBar(docked = true)
                     } else {
