@@ -103,6 +103,7 @@ class SettingsDataSource(private val context: Context) {
     private val floatingIslandShrinkKey = booleanPreferencesKey("floating_island_shrink")
     private val floatingIslandXKey = floatPreferencesKey("floating_island_x")
     private val floatingIslandYKey = floatPreferencesKey("floating_island_y")
+    private val musicReactiveBarsKey = booleanPreferencesKey("music_reactive_bars")
 
     val settingsFlow: Flow<LauncherSettings> = context.settingsDataStore.data.recoverIoErrors().map { it.toSettings() }
 
@@ -167,6 +168,7 @@ class SettingsDataSource(private val context: Context) {
             prefs[floatingIslandShrinkKey] = next.floatingIslandShrink
             prefs[floatingIslandXKey] = next.floatingIslandX
             prefs[floatingIslandYKey] = next.floatingIslandY
+            prefs[musicReactiveBarsKey] = next.musicReactiveBars
             prefs[embeddedMapAppKey] = next.embeddedMapApp
             prefs[embeddedMapScaleKey] = next.embeddedMapScale
         }
@@ -231,6 +233,7 @@ class SettingsDataSource(private val context: Context) {
         floatingIslandShrink = this[floatingIslandShrinkKey] ?: false,
         floatingIslandX = (this[floatingIslandXKey] ?: 0.5f).coerceIn(0f, 1f),
         floatingIslandY = (this[floatingIslandYKey] ?: 0f).coerceIn(0f, 1f),
+        musicReactiveBars = this[musicReactiveBarsKey] ?: false,
         embeddedMapApp = this[embeddedMapAppKey] ?: "",
         embeddedMapScale = (this[embeddedMapScaleKey] ?: 100).coerceIn(50, 100),
     )

@@ -317,6 +317,9 @@
     <string name="settings_floating_island_desc">Pendant la lecture de musique, lorsque vous êtes dans une autre app (comme une carte), affiche le lecteur dans une petite île flottante. Faites-la glisser où vous voulez ; touchez la pochette pour ouvrir l\'app.</string>
     <string name="settings_floating_island_shrink">Île réductible</string>
     <string name="settings_floating_island_shrink_desc">Touchez le titre pour réduire l\'île en une petite bulle ; touchez la bulle pour l\'agrandir à nouveau. Désactivé : toujours agrandie.</string>
+    <string name="settings_music_bars">Barres au rythme de la musique</string>
+    <string name="settings_music_bars_desc">Les barres de musique du widget, de l\'île et de la bulle bougent avec ce qui est joué. Demande l\'autorisation du micro pour lire la sortie audio ; rien n\'est enregistré.</string>
+    <string name="settings_floating_island_usage">La masquer dans l\'app de musique (autoriser l\'accès à l\'utilisation)</string>
     <string name="floating_island_expand">Agrandir le lecteur</string>
     <string name="floating_island_open">Ouvrir l\'app de musique</string>
     <string name="floating_island_collapse">Réduire le lecteur</string>

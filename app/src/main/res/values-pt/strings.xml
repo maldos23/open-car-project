@@ -317,6 +317,9 @@
     <string name="settings_floating_island_desc">Enquanto toca música e você está em outro app (como um mapa), mostra o player em uma pequena ilha flutuante. Arraste para onde quiser; toque na capa para abrir o app.</string>
     <string name="settings_floating_island_shrink">Ilha redutível</string>
     <string name="settings_floating_island_shrink_desc">Toque no título para reduzir a ilha a uma pequena bolha; toque na bolha para expandi-la de novo. Desativado: sempre expandida.</string>
+    <string name="settings_music_bars">Barras no ritmo da música</string>
+    <string name="settings_music_bars_desc">As barras de música do widget, da ilha e da bolha se movem com o que está tocando. Pede permissão de microfone para ler a saída de áudio; nada é gravado.</string>
+    <string name="settings_floating_island_usage">Ocultar dentro do app de música (permitir acesso ao uso)</string>
     <string name="floating_island_expand">Expandir player</string>
     <string name="floating_island_open">Abrir o app de música</string>
     <string name="floating_island_collapse">Reduzir player</string>
