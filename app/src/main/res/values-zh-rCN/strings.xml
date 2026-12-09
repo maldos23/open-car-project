@@ -304,6 +304,7 @@
     <string name="settings_floating_island_desc">播放音乐且你在其他应用（如地图）中时，以小型悬浮岛显示播放器。可拖动到任意位置；点按封面可打开应用。</string>
     <string name="settings_floating_island_shrink">可缩小的音乐岛</string>
     <string name="settings_floating_island_shrink_desc">点按标题可将音乐岛缩小为小气泡；点按气泡可再次展开。关闭时：始终展开。</string>
+    <string name="settings_floating_island_usage">在音乐应用内隐藏（允许使用情况访问权限）</string>
     <string name="floating_island_expand">展开播放器</string>
     <string name="floating_island_open">打开音乐应用</string>
     <string name="floating_island_collapse">缩小播放器</string>
