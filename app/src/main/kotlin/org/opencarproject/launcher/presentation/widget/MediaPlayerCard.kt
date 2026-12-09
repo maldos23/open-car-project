@@ -1,5 +1,6 @@
 package org.opencarproject.launcher.presentation.widget
 
+import org.opencarproject.launcher.presentation.common.MusicLevels
 import org.opencarproject.launcher.presentation.common.rememberAmbientFloat
 import org.opencarproject.launcher.R
 import androidx.compose.ui.res.stringResource
@@ -395,18 +396,19 @@ private fun AppLogo(packageName: String, modifier: Modifier) {
     Image(icon, contentDescription = null, modifier = modifier)
 }
 
-/** Equalizer: bars that dance while playing and flatten (motionless) when paused. */
+/** Equalizer: bars that dance (to the music, if [MusicLevels] can hear it) while playing and flatten when paused. */
 @Composable
 private fun Equalizer(playing: Boolean, modifier: Modifier) {
     val phase by rememberAmbientFloat(0f, (2 * PI).toFloat(), 1100)
     val energy by animateFloatAsState(if (playing) 1f else 0f, tween(500), label = "energy")
     val color = LocalContentColor.current
+    val live = MusicLevels.rememberLevels(playing)
     Canvas(modifier) {
         val bars = 4
         val gap = size.width * 0.12f
         val barW = (size.width - gap * (bars - 1)) / bars
         for (i in 0 until bars) {
-            val wave = 0.5f + 0.5f * sin(phase * (1 + i % 2) + i * 1.7f)
+            val wave = live?.getOrNull(i)?.value ?: (0.5f + 0.5f * sin(phase * (1 + i % 2) + i * 1.7f))
             val hFrac = 0.18f + energy * 0.82f * wave
             val bh = size.height * hFrac
             drawRoundRect(

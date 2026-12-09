@@ -11,6 +11,7 @@ import org.opencarproject.launcher.presentation.widget.DoorOverlay
 import org.opencarproject.launcher.presentation.widget.NativeAcPopupGuard
 import org.opencarproject.launcher.presentation.widget.VolumeOverlay
 import org.opencarproject.launcher.presentation.widget.FloatingIsland
+import org.opencarproject.launcher.presentation.common.MusicLevels
 
 /**
  * Starts what must work without the home screen being open: the reverse overlay and the floating
@@ -23,6 +24,7 @@ class LauncherApp : Application() {
         MainScope().launch { SettingsDataSource(this@LauncherApp).settingsFlow.collect {
             ReverseOverlay.apply(this@LauncherApp, it)
             FloatingIsland.apply(this@LauncherApp, it)
+            MusicLevels.apply(it)
             ClimateOverlay.apply(this@LauncherApp, it)
             NativeAcPopupGuard.apply(this@LauncherApp, it)
             DoorOverlay.apply(this@LauncherApp, it)
