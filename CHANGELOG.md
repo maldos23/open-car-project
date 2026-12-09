@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.2] - 2026-12-08
+
 ### Fixed
 
 - **Floating music island:** it hides while you are inside the app that is playing (Apple Music,
@@ -681,7 +683,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.19.1...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.19.2...develop
+[0.19.2]: https://github.com/maldos23/open-car-project/compare/v0.19.1...v0.19.2
 [0.19.1]: https://github.com/maldos23/open-car-project/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/maldos23/open-car-project/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/maldos23/open-car-project/compare/v0.17.0...v0.18.0
