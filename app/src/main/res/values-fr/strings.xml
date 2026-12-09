@@ -242,6 +242,15 @@
     <string name="weather_unknown">Météo</string>
 
     <string name="hotspot_active">Point d\'accès actif</string>
+    <string name="vehicle_headlights_on">Phares allumés</string>
+    <string name="vehicle_reverse_gear">Marche arrière</string>
+    <string name="vehicle_gear_reverse">R</string>
+    <string name="settings_background_color">Couleur de fond</string>
+    <string name="background_color_custom">Personnalisée</string>
+    <string name="background_color_apply">Appliquer</string>
+    <string name="color_hue">Teinte</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Luminosité</string>
     <plurals name="hotspot_devices">
         <item quantity="one">Point d\'accès actif, %d appareil</item>
         <item quantity="many">Point d\'accès actif, %d appareils</item>

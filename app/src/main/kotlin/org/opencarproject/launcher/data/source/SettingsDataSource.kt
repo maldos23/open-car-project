@@ -51,6 +51,7 @@ class SettingsDataSource(private val context: Context) {
     private val timeFormatKey = stringPreferencesKey("time_format")
     private val weatherPositionKey = stringPreferencesKey("weather_position")
     private val backgroundKey = stringPreferencesKey("background_style")
+    private val backgroundColorKey = intPreferencesKey("background_color")
     private val speedSceneKey = booleanPreferencesKey("speed_scene")
     private val particlesKey = booleanPreferencesKey("gradient_particles")
     private val speedSourceKey = stringPreferencesKey("speed_source")
@@ -115,6 +116,7 @@ class SettingsDataSource(private val context: Context) {
             prefs[timeFormatKey] = next.timeFormat.name
             prefs[weatherPositionKey] = next.weatherPosition.name
             prefs[backgroundKey] = next.background.name
+            next.backgroundColor?.let { prefs[backgroundColorKey] = it } ?: prefs.remove(backgroundColorKey)
             prefs[speedSceneKey] = next.speedScene
             prefs[particlesKey] = next.gradientParticles
             prefs[speedSourceKey] = next.speedSource.name
@@ -177,6 +179,7 @@ class SettingsDataSource(private val context: Context) {
         timeFormat = enumOr(this[timeFormatKey], TimeFormat.SYSTEM),
         weatherPosition = enumOr(this[weatherPositionKey], WeatherPosition.LEFT),
         background = enumOr(this[backgroundKey], BackgroundStyle.SOLID),
+        backgroundColor = this[backgroundColorKey],
         speedScene = this[speedSceneKey] ?: true,
         gradientParticles = this[particlesKey] ?: true,
         speedSource = enumOr(this[speedSourceKey], SpeedSource.GPS),

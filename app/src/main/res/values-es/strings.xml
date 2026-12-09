@@ -242,6 +242,15 @@
     <string name="weather_unknown">Clima</string>
 
     <string name="hotspot_active">Hotspot activo</string>
+    <string name="vehicle_headlights_on">Luces encendidas</string>
+    <string name="vehicle_reverse_gear">Reversa</string>
+    <string name="vehicle_gear_reverse">R</string>
+    <string name="settings_background_color">Color de fondo</string>
+    <string name="background_color_custom">Personalizado</string>
+    <string name="background_color_apply">Aplicar</string>
+    <string name="color_hue">Tono</string>
+    <string name="color_saturation">Saturación</string>
+    <string name="color_brightness">Brillo</string>
     <plurals name="hotspot_devices">
         <item quantity="one">Hotspot activo, %d dispositivo</item>
         <item quantity="many">Hotspot activo, %d dispositivos</item>
