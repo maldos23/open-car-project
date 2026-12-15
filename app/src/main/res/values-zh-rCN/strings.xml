@@ -346,5 +346,11 @@
     <string name="door_trunk">后备箱</string>
     <string name="door_hood">引擎盖</string>
     <string name="settings_volume_indicator">启动器音量指示</string>
-    <string name="settings_volume_indicator_desc">音量变化时，以启动器的样式在所有应用上方显示音量。主机自带的音量条无法关闭，仍会显示在顶部</string>
+    <string name="settings_volume_indicator_desc">音量变化时，以启动器的样式在所有应用上方显示音量。主机自带的音量条属于其固件，无法关闭或遮挡，仍会显示在顶部</string>
+    <string name="settings_volume_position">位置</string>
+    <string name="settings_volume_size">大小</string>
+    <string name="settings_volume_duration">显示时长</string>
+    <string name="position_top">顶部</string>
+    <string name="position_bottom">底部</string>
+    <string name="seconds_short">%1$s 秒</string>
 </resources>

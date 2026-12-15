@@ -350,5 +350,11 @@
     <string name="door_trunk">Porta-malas</string>
     <string name="door_hood">Capô</string>
     <string name="settings_volume_indicator">Indicador de volume do launcher</string>
-    <string name="settings_volume_indicator_desc">Mostra o volume sobre todos os apps com o design do launcher quando ele muda. A barra do rádio não pode ser desligada e continua aparecendo no topo</string>
+    <string name="settings_volume_indicator_desc">Mostra o volume sobre todos os apps com o design do launcher quando ele muda. A barra do rádio faz parte do firmware: não pode ser desligada nem coberta e continua aparecendo no topo</string>
+    <string name="settings_volume_position">Posição</string>
+    <string name="settings_volume_size">Tamanho</string>
+    <string name="settings_volume_duration">Tempo na tela</string>
+    <string name="position_top">Em cima</string>
+    <string name="position_bottom">Embaixo</string>
+    <string name="seconds_short">%1$s s</string>
 </resources>

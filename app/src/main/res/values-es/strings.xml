@@ -350,5 +350,11 @@
     <string name="door_trunk">Cajuela</string>
     <string name="door_hood">Cofre</string>
     <string name="settings_volume_indicator">Indicador de volumen del launcher</string>
-    <string name="settings_volume_indicator_desc">Muestra el volumen sobre todas las apps con el diseño del launcher cuando cambia. La barra del estéreo no se puede desactivar y sigue apareciendo arriba</string>
+    <string name="settings_volume_indicator_desc">Muestra el volumen sobre todas las apps con el diseño del launcher cuando cambia. La barra del estéreo es parte de su firmware: no se puede desactivar ni tapar y sigue apareciendo arriba</string>
+    <string name="settings_volume_position">Posición</string>
+    <string name="settings_volume_size">Tamaño</string>
+    <string name="settings_volume_duration">Tiempo en pantalla</string>
+    <string name="position_top">Arriba</string>
+    <string name="position_bottom">Abajo</string>
+    <string name="seconds_short">%1$s s</string>
 </resources>

@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Volume indicator:** the launcher's volume indicator can now go at the top, center or bottom,
+  in three sizes, and stay on screen 1.5 to 6 seconds (Settings, under the indicator switch). The
+  stereo's own bar is part of its firmware and still shows.
+
 - **Background color:** with the flat background, pick the theme color, one of the presets or any custom color (hue, saturation and brightness sliders) in Settings
 - **Car tell-tales:** in the docked climate strip (or in the dock when the strip is off), a green headlight icon while the headlights are on and an **R** badge in reverse, read from the head unit (QF firmware). Turn signals and P/N/D don't reach this head unit, so they aren't shown
 

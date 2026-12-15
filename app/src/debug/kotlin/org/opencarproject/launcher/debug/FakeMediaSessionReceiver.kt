@@ -1,5 +1,7 @@
 package org.opencarproject.launcher.debug
 
+import org.opencarproject.launcher.core.model.VolumePosition
+import org.opencarproject.launcher.core.model.VolumeSize
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.core.model.DoorState
@@ -76,7 +78,17 @@ class FakeMediaSessionReceiver : BroadcastReceiver() {
             if (intent.hasExtra("enable")) {
                 val enable = intent.getBooleanExtra("enable", true)
                 val app = context.applicationContext
-                MainScope().launch { SettingsDataSource(app).update { it.copy(launcherVolumeIndicator = enable) } }
+                val position = intent.getStringExtra("position")?.let { runCatching { VolumePosition.valueOf(it) }.getOrNull() }
+                val size = intent.getStringExtra("size")?.let { runCatching { VolumeSize.valueOf(it) }.getOrNull() }
+                MainScope().launch {
+                    SettingsDataSource(app).update {
+                        it.copy(
+                            launcherVolumeIndicator = enable,
+                            volumePosition = position ?: it.volumePosition,
+                            volumeSize = size ?: it.volumeSize,
+                        )
+                    }
+                }
             }
             if (intent.hasExtra("level")) VolumeOverlay.debugShow(intent.getIntExtra("level", 0))
             return

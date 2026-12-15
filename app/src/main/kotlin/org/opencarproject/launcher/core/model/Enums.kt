@@ -272,3 +272,9 @@ enum class AssistantStyle {
     /** Just three animated sparkles in Google colors, no text. */
     SPARKLES,
 }
+
+/** Where the launcher's volume indicator appears over other apps. */
+enum class VolumePosition { TOP, CENTER, BOTTOM }
+
+/** Size of the launcher's volume indicator. */
+enum class VolumeSize { SMALL, MEDIUM, LARGE }
