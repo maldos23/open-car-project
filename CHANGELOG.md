@@ -6,13 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.21.0] - 2026-12-08
+## [0.22.0] - 2026-12-15
 
 ### Added
 
 - **Volume indicator:** the launcher's volume indicator can now go at the top, center or bottom,
   in three sizes, and stay on screen 1.5 to 6 seconds (Settings, under the indicator switch). The
   stereo's own bar is part of its firmware and still shows.
+
+### Screenshots
+
+**Volume indicator at the top, small:** sits below the stereo's own bar.
+
+![Volume indicator at the top, small](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.22.0/volume-top-small.png)
+
+**Volume indicator in the center, large:** easy to read at a glance.
+
+![Volume indicator in the center, large](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.22.0/volume-center-large.png)
+
+## [0.21.0] - 2026-12-08
+
+### Added
 
 - **Background color:** with the flat background, pick the theme color, one of the presets or any custom color (hue, saturation and brightness sliders) in Settings
 - **Car tell-tales:** in the docked climate strip (or in the dock when the strip is off), a green headlight icon while the headlights are on and an **R** badge in reverse, read from the head unit (QF firmware). Turn signals and P/N/D don't reach this head unit, so they aren't shown
@@ -717,7 +731,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.21.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.22.0...develop
+[0.22.0]: https://github.com/maldos23/open-car-project/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/maldos23/open-car-project/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/maldos23/open-car-project/compare/v0.19.2...v0.20.0
 [0.19.2]: https://github.com/maldos23/open-car-project/compare/v0.19.1...v0.19.2
