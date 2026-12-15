@@ -130,6 +130,10 @@ data class LauncherSettings(
     val launcherDoorAlert: Boolean = false,
     /** The launcher's volume pill over every app when the volume changes (the stereo's bar still shows). */
     val launcherVolumeIndicator: Boolean = false,
+    val volumePosition: VolumePosition = VolumePosition.BOTTOM,
+    val volumeSize: VolumeSize = VolumeSize.MEDIUM,
+    /** How long the volume indicator stays on screen after the last change. */
+    val volumeShowMs: Int = 2_500,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */
