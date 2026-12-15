@@ -373,5 +373,11 @@
     <string name="door_trunk">Trunk</string>
     <string name="door_hood">Hood</string>
     <string name="settings_volume_indicator">Launcher volume indicator</string>
-    <string name="settings_volume_indicator_desc">Shows the volume over every app with the launcher\'s design when it changes. The stereo\'s own bar can\'t be turned off and still appears at the top</string>
+    <string name="settings_volume_indicator_desc">Shows the volume over every app with the launcher\'s design when it changes. The stereo\'s own bar is part of its firmware: it can\'t be turned off or covered and still appears at the top</string>
+    <string name="settings_volume_position">Position</string>
+    <string name="settings_volume_size">Size</string>
+    <string name="settings_volume_duration">Time on screen</string>
+    <string name="position_top">Top</string>
+    <string name="position_bottom">Bottom</string>
+    <string name="seconds_short">%1$s s</string>
 </resources>

@@ -11,6 +11,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import org.opencarproject.launcher.core.model.VolumePosition
+import org.opencarproject.launcher.core.model.VolumeSize
 import org.opencarproject.launcher.core.model.AccentColor
 import org.opencarproject.launcher.core.model.AppLanguage
 import org.opencarproject.launcher.core.model.AssistantStyle
@@ -90,6 +92,9 @@ class SettingsDataSource(private val context: Context) {
     private val hideNativeAcPopupKey = booleanPreferencesKey("hide_native_ac_popup")
     private val launcherDoorAlertKey = booleanPreferencesKey("launcher_door_alert")
     private val launcherVolumeIndicatorKey = booleanPreferencesKey("launcher_volume_indicator")
+    private val volumePositionKey = stringPreferencesKey("volume_position")
+    private val volumeSizeKey = stringPreferencesKey("volume_size")
+    private val volumeShowMsKey = intPreferencesKey("volume_show_ms")
     private val updateNotifyKey = booleanPreferencesKey("update_notify")
     private val reverseOverlayKey = booleanPreferencesKey("reverse_overlay")
     private val reverseCameraIdKey = stringPreferencesKey("reverse_camera_id")
@@ -155,6 +160,9 @@ class SettingsDataSource(private val context: Context) {
             prefs[hideNativeAcPopupKey] = next.hideNativeAcPopup
             prefs[launcherDoorAlertKey] = next.launcherDoorAlert
             prefs[launcherVolumeIndicatorKey] = next.launcherVolumeIndicator
+            prefs[volumePositionKey] = next.volumePosition.name
+            prefs[volumeSizeKey] = next.volumeSize.name
+            prefs[volumeShowMsKey] = next.volumeShowMs
             prefs[updateNotifyKey] = next.updateNotify
             prefs[reverseOverlayKey] = next.reverseOverlay
             prefs[reverseCameraIdKey] = next.reverseCameraId
@@ -220,6 +228,9 @@ class SettingsDataSource(private val context: Context) {
         hideNativeAcPopup = this[hideNativeAcPopupKey] ?: false,
         launcherDoorAlert = this[launcherDoorAlertKey] ?: false,
         launcherVolumeIndicator = this[launcherVolumeIndicatorKey] ?: false,
+        volumePosition = enumOr(this[volumePositionKey], VolumePosition.BOTTOM),
+        volumeSize = enumOr(this[volumeSizeKey], VolumeSize.MEDIUM),
+        volumeShowMs = (this[volumeShowMsKey] ?: 2_500).coerceIn(1_000, 10_000),
         updateNotify = this[updateNotifyKey] ?: true,
         reverseOverlay = this[reverseOverlayKey] ?: false,
         reverseCameraId = this[reverseCameraIdKey] ?: "1",

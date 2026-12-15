@@ -56,6 +56,7 @@ Launcher volume indicator (recent Android no longer broadcasts volume changes, s
 
 ```bash
 adb shell am broadcast -n $P/.debug.FakeMediaSessionReceiver -a $P.DEBUG_VOLUME --ez enable true
+# optional with enable: --es position TOP|CENTER|BOTTOM --es size SMALL|MEDIUM|LARGE
 adb shell am broadcast -n $P/.debug.FakeMediaSessionReceiver -a $P.DEBUG_VOLUME --ei level 60
 ```
 

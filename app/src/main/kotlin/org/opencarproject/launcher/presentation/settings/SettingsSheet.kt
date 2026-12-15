@@ -131,6 +131,9 @@ import org.opencarproject.launcher.core.model.VehicleShape
 import org.opencarproject.launcher.presentation.common.SceneThumbnail
 import org.opencarproject.launcher.presentation.common.VehicleThumbnail
 import org.opencarproject.launcher.core.model.WeatherPosition
+import org.opencarproject.launcher.core.model.VolumePosition
+import org.opencarproject.launcher.core.model.VolumeSize
+import java.text.DecimalFormat
 import org.opencarproject.launcher.core.ui.theme.swatch
 import org.opencarproject.launcher.presentation.common.MatchSystemBarsInDialog
 
@@ -562,6 +565,7 @@ fun SettingsSheet(
                         onChange { it.copy(launcherVolumeIndicator = v) }
                     }
                     OverlayPermissionButton(settings.launcherVolumeIndicator)
+                    if (settings.launcherVolumeIndicator) VolumeIndicatorSettings(settings, onChange)
                 }
             }
 
@@ -816,6 +820,42 @@ private fun <T> Choice(
         }
     }
 }
+
+/** Where, how big and how long the launcher's volume indicator shows. */
+@Composable
+private fun VolumeIndicatorSettings(settings: LauncherSettings, onChange: ((LauncherSettings) -> LauncherSettings) -> Unit) {
+    Choice(
+        title = stringResource(R.string.settings_volume_position),
+        options = listOf(
+            VolumePosition.TOP to stringResource(R.string.position_top),
+            VolumePosition.CENTER to stringResource(R.string.position_center),
+            VolumePosition.BOTTOM to stringResource(R.string.position_bottom),
+        ),
+        selected = settings.volumePosition,
+        onSelect = { v -> onChange { it.copy(volumePosition = v) } },
+    )
+    Choice(
+        title = stringResource(R.string.settings_volume_size),
+        options = listOf(
+            VolumeSize.SMALL to stringResource(R.string.size_small),
+            VolumeSize.MEDIUM to stringResource(R.string.size_medium),
+            VolumeSize.LARGE to stringResource(R.string.size_large),
+        ),
+        selected = settings.volumeSize,
+        onSelect = { v -> onChange { it.copy(volumeSize = v) } },
+    )
+    val seconds = remember { DecimalFormat("0.#") }
+    Choice(
+        title = stringResource(R.string.settings_volume_duration),
+        options = VolumeShowMsOptions.map { it to stringResource(R.string.seconds_short, seconds.format(it / 1000.0)) },
+        // A value from an older build that isn't an option selects nothing.
+        selected = settings.volumeShowMs,
+        onSelect = { v -> onChange { it.copy(volumeShowMs = v) } },
+    )
+}
+
+/** Volume indicator durations offered, in ms; 2.5 s is the original. */
+private val VolumeShowMsOptions = listOf(1_500, 2_500, 4_000, 6_000)
 
 /** Title (and optional description) with a switch; the whole row toggles it, not only the switch. */
 @Composable
