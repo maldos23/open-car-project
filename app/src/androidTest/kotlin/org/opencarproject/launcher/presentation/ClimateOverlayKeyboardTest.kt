@@ -3,12 +3,17 @@ package org.opencarproject.launcher.presentation
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.graphics.Rect
 import android.os.ParcelFileDescriptor
+import android.view.View
+import android.view.WindowManager.LayoutParams
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.inspector.WindowInspector
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.platform.ComposeView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -19,8 +24,9 @@ import org.junit.runner.RunWith
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.presentation.widget.ClimateOverlay
 
-/** The floating climate bar must stay behind the on-screen keyboard of whatever app is in front. */
+/** The floating climate bar must never cover the on-screen keyboard of whatever app is in front. */
 @RunWith(AndroidJUnit4::class)
+@SdkSuppress(minSdkVersion = 29) // WindowInspector
 class ClimateOverlayKeyboardTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -37,33 +43,54 @@ class ClimateOverlayKeyboardTest {
     }
 
     @After
-    fun tearDown() = applySettings(LauncherSettings())
+    fun tearDown() {
+        applySettings(LauncherSettings())
+        shell("settings delete global policy_control")
+    }
 
     @Test
-    fun keyboardCoversTheDockedBar() {
+    fun dockedBarHidesWhileTheKeyboardIsOpen() = checkBarHidesWithKeyboard()
+
+    /** As on most head units; Android 10 then lays overlays out differently around the keyboard. */
+    @Test
+    fun dockedBarHidesWithoutNavigationBar() {
+        shell("settings put global policy_control immersive.navigation=*")
+        checkBarHidesWithKeyboard()
+    }
+
+    private fun checkBarHidesWithKeyboard() {
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             applySettings(LauncherSettings(climateBar = true, climateBarEverywhere = true, climateBarDocked = true))
             val before = bounds(waitFor("climate bar") { bar() })
+            assertTrue(
+                "The bar must ask to stay behind the keyboard",
+                (barView().layoutParams as LayoutParams).flags and LayoutParams.FLAG_ALT_FOCUSABLE_IM != 0,
+            )
 
+            lateinit var field: EditText
             scenario.onActivity { activity ->
-                val field = EditText(activity)
+                field = EditText(activity)
                 activity.setContentView(field)
                 field.requestFocus()
-                field.post { activity.getSystemService(InputMethodManager::class.java).showSoftInput(field, 0) }
+                field.post { inputMethods.showSoftInput(field, 0) }
             }
-            val keyboard = waitFor("keyboard") {
-                windows().firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-            }
-            automation.waitForIdle(1_000, TIMEOUT_MS)
+            waitFor("keyboard") { keyboard() }
+            // The view, not the window list: that one also drops windows the keyboard merely covers.
+            waitFor("hidden climate bar") { barView().takeIf { it.visibility != View.VISIBLE } }
 
-            // The system stops reporting the bar once the keyboard covers it completely.
-            val bar = bar() ?: return
-            assertTrue(
-                "Climate bar (layer ${bar.layer}) is drawn over the keyboard (layer ${keyboard.layer})",
-                bar.layer < keyboard.layer,
-            )
-            assertEquals("The keyboard must not push the bar up", before, bounds(bar))
+            scenario.onActivity { inputMethods.hideSoftInputFromWindow(field.windowToken, 0) }
+            waitFor("closed keyboard") { true.takeIf { keyboard() == null } }
+            assertEquals("The bar must come back in its place", before, bounds(waitFor("climate bar again") { bar() }))
         }
+    }
+
+    private val inputMethods get() = context.getSystemService(InputMethodManager::class.java)
+
+    private fun keyboard() = windows().firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+
+    /** Root view of the bar's own window; the keyboard probe is a plain view. */
+    private fun barView(): View = WindowInspector.getGlobalWindowViews().first {
+        it is ComposeView && (it.layoutParams as LayoutParams).type == LayoutParams.TYPE_APPLICATION_OVERLAY
     }
 
     private fun applySettings(settings: LauncherSettings) =
