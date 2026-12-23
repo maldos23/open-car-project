@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"brand","type":"enum","label":"Brand","default":"kia_gt_line","options":[{"value":"kia","label":"Kia"},{"value":"kia_gt_line","label":"Kia GT-Line"},{"value":"jeep","label":"Jeep"},{"value":"chevrolet","label":"Chevrolet"},{"value":"ford","label":"Ford"},{"value":"toyota","label":"Toyota"},{"value":"nissan","label":"Nissan"},{"value":"suzuki","label":"Suzuki"},{"value":"honda","label":"Honda"}]}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Startup animations</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="logos.js"></script>
+    <style>
+      body { margin: 0; background: #000; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
+      .clip { position: absolute; inset: 0; }
+      svg { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="startup" data-start="0" data-width="1920" data-height="1080" data-duration="3.8">
+      <section id="stage" class="clip" data-start="0" data-duration="3.8">
+        <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff" /><stop offset=".45" stop-color="#c9ced6" />
+              <stop offset=".52" stop-color="#7c828c" /><stop offset=".6" stop-color="#b9bec7" /><stop offset="1" stop-color="#f4f6f9" />
+            </linearGradient>
+            <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe9a3" /><stop offset=".5" stop-color="#d9a22b" /><stop offset=".53" stop-color="#a87412" /><stop offset="1" stop-color="#eebf4e" />
+            </linearGradient>
+            <linearGradient id="fordBlue" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2f6fd6" /><stop offset=".5" stop-color="#0b3f9c" /><stop offset="1" stop-color="#062a72" />
+            </linearGradient>
+            <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff3b3b" /><stop offset=".55" stop-color="#d30c1c" /><stop offset="1" stop-color="#94000f" />
+            </linearGradient>
+            <linearGradient id="kiaFace" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#33363c" /><stop offset=".5" stop-color="#0d0e10" /><stop offset="1" stop-color="#1c1e22" />
+            </linearGradient>
+            <linearGradient id="sheenFill" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".85" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="streakFill" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff1d2d" stop-opacity="0" /><stop offset=".8" stop-color="#ff1d2d" /><stop offset="1" stop-color="#fff" />
+            </linearGradient>
+            <filter id="neon" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" /></filter>
+          </defs>
+          <g id="art"></g>
+        </svg>
+      </section>
+    </div>
+    <script>
+      const { brand } = window.__hyperframes.getVariables();
+      const L = window.LOGOS;
+      const art = document.getElementById("art");
+      const tl = gsap.timeline({ paused: true });
+
+      // Places 24x24 emblem coordinates in the middle of the frame, `w` px wide.
+      const fit = (w, inner, cy = 540) =>
+        `<g transform="translate(960 ${cy})"><g id="emblem"><g transform="scale(${w / 24}) translate(-12 -12)">${inner}</g></g></g>`;
+      const glow = (color, rx = 900, ry = 420, cy = 540) =>
+        `<radialGradient id="glowFill"><stop offset="0" stop-color="${color}" stop-opacity=".5" /><stop offset=".5" stop-color="${color}" stop-opacity=".15" /><stop offset="1" stop-color="${color}" stop-opacity="0" /></radialGradient>
+         <ellipse id="glow" cx="960" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#glowFill)" />`;
+      // Light band crossing the emblem, clipped to its own shape.
+      const sheen = (d) =>
+        `<clipPath id="sheenClip"><path d="${d}" clip-rule="evenodd" /></clipPath><g clip-path="url(#sheenClip)"><g id="sheen"><rect x="-3" y="-4" width="5" height="32" transform="skewX(-20)" fill="url(#sheenFill)" /></g></g>`;
+      const sweep = (at, d = 0.9) => tl.fromTo("#sheen", { x: -4 }, { x: 40, duration: d, ease: "power1.inOut" }, at);
+      const glowIn = (at, d = 0.9, to = 1) => tl.fromTo("#glow", { opacity: 0 }, { opacity: to, duration: d, ease: "power2.out" }, at);
+      // Draws strokes (or stroke masks) from nothing; needs DASH.
+      const draw = (sel, at, d, ease = "power2.inOut", stagger = 0) =>
+        tl.fromTo(sel, { strokeDashoffset: 1070 }, { strokeDashoffset: 0, duration: d, ease, stagger }, at);
+      const DASH = 'pathLength="1000" stroke-dasharray="1060 1200" fill="none"';
+
+      // Wordmark under the emblem, `w` px wide, wiped in from left to right.
+      let wordBox = null;
+      const word = (d, w, y, fill = "#f2f4f7") => {
+        wordBox = { w, y };
+        return `<clipPath id="wordClip"><rect id="wordWipe" x="${960 - w / 2 - 10}" y="${y - 10}" width="${w + 20}" height="200" /></clipPath>
+          <g clip-path="url(#wordClip)"><path id="wordmark" fill-rule="evenodd" d="${d}" fill="${fill}" /></g>`;
+      };
+      const wordIn = (at) => {
+        const el = document.getElementById("wordmark"), b = el.getBBox(), k = wordBox.w / b.width;
+        el.setAttribute("transform", `translate(${960 - wordBox.w / 2} ${wordBox.y}) scale(${k}) translate(${-b.x} ${-b.y})`);
+        tl.fromTo("#wordWipe", { scaleX: 0, svgOrigin: `${960 - wordBox.w / 2 - 10} ${wordBox.y}` }, { scaleX: 1, duration: 0.7, ease: "power2.inOut" }, at);
+      };
+
+      const BRANDS = {
+        // 2012-2021 oval: chrome ring closes from both sides, letters rise one by one.
+        kia() {
+          const letters = [[3.6, 6.9], [10.5, 2.7], [13.2, 6.75]];
+          art.innerHTML = glow("#d0142c") + fit(1000, `
+            <mask id="ring" maskUnits="userSpaceOnUse" x="-1" y="-1" width="26" height="26">
+              <path class="arc" d="M12 17.6A11.6 5.6 0 0 1 12 6.4" stroke="#fff" stroke-width="3.2" ${DASH} />
+              <path class="arc" d="M12 17.6A11.6 5.6 0 0 0 12 6.4" stroke="#fff" stroke-width="3.2" ${DASH} />
+              <rect x="3.6" y="8.85" width="16.4" height="6.5" rx="0.5" fill="#000" />
+            </mask>
+            <ellipse id="face" cx="12" cy="12" rx="11.6" ry="5.6" fill="url(#kiaFace)" />
+            <path fill-rule="evenodd" d="${L.kia}" fill="url(#chrome)" mask="url(#ring)" />
+            ${letters.map(([x, w], i) => `<clipPath id="k${i}"><rect x="${x}" y="8.85" width="${w}" height="6.5" /></clipPath>
+              <g clip-path="url(#k${i})"><g class="letter"><path fill-rule="evenodd" d="${L.kia}" fill="url(#chrome)" clip-path="url(#k${i})" /></g></g>`).join("")}
+            ${sheen(L.kia)}`);
+          draw(".arc", 0.2, 0.9);
+          tl.fromTo("#face", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.7);
+          tl.fromTo(".letter", { y: 7 }, { y: 0, duration: 0.65, ease: "expo.out", stagger: 0.13 }, 0.95);
+          glowIn(1.1); sweep(1.9);
+        },
+
+        // The 2016-2021 tailgate badge: a streak leaves the "GT", then the plate slides out.
+        kia_gt_line() {
+          art.innerHTML = glow("#e0101f", 1000, 380) + `
+            <g transform="translate(960 540)"><g id="emblem"><g transform="scale(0.34) translate(-1967 -360)">
+              <clipPath id="plateClip"><path d="M2040 -20H4000V760H2040Z" /></clipPath>
+              <g clip-path="url(#plateClip)"><g id="plate">
+                <path d="M2530 385H3540V590H2420Z" fill="#fff" class="word" /><path d="${L.gt_line.plate}" fill="url(#red)" fill-rule="evenodd" stroke="#c60a1b" stroke-width="8" />
+              </g></g>
+              <clipPath id="gtClip"><rect id="gtWipe" x="40" y="60" width="3500" height="640" /></clipPath>
+              <g clip-path="url(#gtClip)">
+                <path d="${L.gt_line.gt}" fill="url(#chrome)" />
+              </g>
+              <clipPath id="sheenClip"><path d="${L.gt_line.gt}" /></clipPath>
+              <g clip-path="url(#sheenClip)"><g id="sheen"><rect x="-500" y="0" width="560" height="800" transform="skewX(-20)" fill="url(#sheenFill)" /></g></g>
+            </g></g></g>
+            <g id="streak"><rect x="-1100" y="536" width="1100" height="7" rx="3.500" fill="url(#streakFill)" />
+              <rect x="-1100" y="528" width="1100" height="23" fill="url(#streakFill)" filter="url(#neon)" /></g>`;
+          tl.fromTo("#streak", { x: 0 }, { x: 3100, duration: 0.95, ease: "power2.in" }, 0.15);
+          tl.fromTo("#gtWipe", { scaleX: 0, svgOrigin: "40 360" }, { scaleX: 1, duration: 0.5, ease: "power3.out" }, 0.8);
+          tl.fromTo("#plate", { x: -900, opacity: 0 }, { x: 0, opacity: 1, duration: 0.65, ease: "expo.out" }, 1.15);
+          tl.fromTo(".word", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 1.6);
+          glowIn(0.95, 0.7);
+          tl.fromTo("#sheen", { x: 0 }, { x: 4700, duration: 0.9, ease: "power1.inOut" }, 2.05);
+        },
+
+        // The seven-slot grille and round headlights wake up, then hand over to the wordmark.
+        jeep() {
+          const slots = [0, 1, 2, 3, 4, 5, 6].map((i) => `<rect class="slot" data-d="${Math.abs(i - 3)}" x="${960 - 27 + (i - 3) * 88}" y="370" width="54" height="340" rx="27" fill="#eef0e6" />`);
+          art.innerHTML = glow("#8a9a5b", 1050, 460) + `
+            <g id="grille">
+              <g class="lamp"><circle cx="480" cy="480" r="130" fill="#fff6d8" filter="url(#neon)" opacity=".55" /><circle cx="480" cy="480" r="98" fill="#fffdf2" /></g>
+              <g class="lamp"><circle cx="1440" cy="480" r="130" fill="#fff6d8" filter="url(#neon)" opacity=".55" /><circle cx="1440" cy="480" r="98" fill="#fffdf2" /></g>
+              ${slots.join("")}
+            </g>` + fit(900, `<clipPath id="noReg"><path d="M-1 0H22.300V24H-1ZM22.300 0H25V15.300H22.300Z" /></clipPath>
+              <clipPath id="rise"><rect x="-1" y="6.800" width="26" height="10.400" /></clipPath>
+              <g clip-path="url(#rise)"><g id="word"><path d="${L.jeep}" fill="#f4f5ee" clip-path="url(#noReg)" /></g></g>`);
+          document.querySelectorAll(".slot").forEach((s) => {
+            tl.fromTo(s, { scaleY: 0, svgOrigin: "960 540" }, { scaleY: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.2 + s.dataset.d * 0.09);
+          });
+          tl.fromTo(".lamp", { opacity: 0 }, { opacity: 1, duration: 0.12, repeat: 2, yoyo: true }, 0.75);
+          glowIn(0.75, 0.6);
+          tl.to(".slot", { scaleY: 0, svgOrigin: "960 540", duration: 0.35, ease: "power3.in", stagger: 0.02 }, 1.6);
+          tl.to(".lamp", { opacity: 0, duration: 0.4 }, 1.65);
+          tl.fromTo("#word", { y: 11 }, { y: 0, duration: 0.75, ease: "expo.out" }, 1.95);
+        },
+
+        // Like the factory MyLink intro: the bowtie closes in horizontal panels, as a garage door.
+        chevrolet() {
+          const N = 8, top = 8, h = 8 / N;
+          const inner = "M21.411 10.780L20.167 13.217H14.935V14.925H9.070V13.217H2.595L3.840 10.780H9.072V9.073H14.936V10.780Z";
+          const panels = Array.from({ length: N }, (_, i) => `<clipPath id="p${i}"><rect x="-1" y="${top + i * h - 0.01}" width="26" height="${h + 0.02}" /></clipPath>
+            <g class="panel" data-y="${top + i * h}"><g clip-path="url(#p${i})"><path d="${inner}" fill="url(#gold)" /><path d="${L.chevrolet}" fill="url(#chrome)" /></g></g>`);
+          art.innerHTML = glow("#d9a22b", 1000, 400) + fit(1050, panels.join("") + sheen(L.chevrolet + inner), 460) + word(L.words.chevrolet, 760, 690);
+          document.querySelectorAll(".panel").forEach((p, i) => {
+            const y = p.dataset.y;
+            tl.fromTo(p, { scaleY: 0, opacity: 0, svgOrigin: `12 ${y}` }, { scaleY: 1, opacity: 1, duration: 0.42, ease: "power2.out" }, 0.25 + i * 0.13);
+          });
+          glowIn(1.2); wordIn(1.45); sweep(1.95, 1.0);
+        },
+
+        // The blue oval opens and the script is written on it.
+        ford() {
+          art.innerHTML = glow("#1f5fd0") + fit(1050, `
+            <g id="oval"><ellipse cx="12" cy="12" rx="12" ry="4.550" fill="url(#fordBlue)" /></g>
+            <mask id="pen" maskUnits="userSpaceOnUse" x="-1" y="6" width="26" height="12">
+              <path class="write" d="M3.500 15.500L7.500 8L7.600 16L10.500 8L10.400 16L13 8.500L13.200 16L15.700 8.500L16 16L18.200 8L18.600 16L20.500 9" stroke="#fff" stroke-width="3.400" stroke-linejoin="round" ${DASH} />
+            </mask>
+            <mask id="rim" maskUnits="userSpaceOnUse" x="-1" y="6" width="26" height="12">
+              <ellipse class="write2" cx="12" cy="12" rx="11.400" ry="4.050" stroke="#fff" stroke-width="1.100" ${DASH} />
+            </mask>
+            <g id="ink">
+              <g mask="url(#rim)"><ellipse cx="12" cy="12" rx="11.600" ry="4.250" fill="#fff" /><path d="${L.ford}" fill="url(#fordBlue)" /></g>
+              <g mask="url(#pen)"><ellipse cx="12" cy="12" rx="10.800" ry="3.600" fill="#fff" /><path d="${L.ford}" fill="url(#fordBlue)" /></g>
+            </g>
+            <clipPath id="sheenClip"><ellipse cx="12" cy="12" rx="12" ry="4.550" /></clipPath><g clip-path="url(#sheenClip)" opacity=".45"><g id="sheen"><rect x="-3" y="-4" width="5" height="32" transform="skewX(-20)" fill="url(#sheenFill)" /></g></g>`);
+          tl.fromTo("#oval", { scaleX: 0.02, scaleY: 0.02, svgOrigin: "12 12" }, { scaleX: 1, duration: 0.5, ease: "power3.inOut" }, 0.15);
+          tl.to("#oval", { scaleY: 1, svgOrigin: "12 12", duration: 0.5, ease: "expo.out" }, 0.55);
+          draw(".write2", 0.75, 0.8);
+          draw(".write", 1.0, 1.15, "power1.inOut");
+          glowIn(0.6); sweep(2.25, 0.9);
+        },
+
+        // The three ellipses are drawn one after another until they form the T.
+        toyota() {
+          art.innerHTML = glow("#eb0a1e") + fit(860, `
+            <mask id="ovals" maskUnits="userSpaceOnUse" x="-1" y="-1" width="26" height="26">
+              <ellipse class="ov" cx="12" cy="12" rx="11.100" ry="7.300" stroke="#fff" stroke-width="2" ${DASH} transform="rotate(180 12 12)" />
+              <ellipse class="ov" cx="12" cy="7.700" rx="8.200" ry="3.200" stroke="#fff" stroke-width="2.200" ${DASH} />
+              <ellipse class="ov" cx="12" cy="12" rx="2.200" ry="7.200" stroke="#fff" stroke-width="2.200" ${DASH} />
+              <rect id="full" x="-1" y="-1" width="26" height="26" fill="#fff" />
+            </mask>
+            <path d="${L.toyota}" fill="url(#chrome)" mask="url(#ovals)" />${sheen(L.toyota)}`, 440) + word(L.words.toyota, 620, 780);
+          draw(".ov", 0.2, 0.75, "power2.inOut", 0.42);
+          tl.fromTo("#full", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.75);
+          glowIn(1.3); wordIn(1.7); sweep(2.0);
+          tl.fromTo("#emblem", { scale: 0.94 }, { scale: 1, duration: 1.8, ease: "power2.out" }, 0.2);
+        },
+
+        // Rising sun: the horizon lights up, the arcs open from it and the emblem glows like its LED badge.
+        nissan() {
+          const parts = `
+            <clipPath id="up"><rect x="-1" y="0" width="26" height="9.900" /></clipPath><clipPath id="down"><rect x="-1" y="14.100" width="26" height="10" /></clipPath>
+            <clipPath id="mid"><rect x="-1" y="9.900" width="26" height="4.200" /></clipPath>`;
+          const body = (cls) => `
+            <g clip-path="url(#up)"><g class="upper"><path d="${L.nissan}" /></g></g>
+            <g clip-path="url(#down)"><g class="lower"><path d="${L.nissan}" /></g></g>
+            <g clip-path="url(#mid)"><g class="name"><path d="${L.nissan}" /></g></g>`;
+          art.innerHTML = glow("#c3002f", 1000, 380) +
+            `<g id="horizon"><rect x="360" y="537" width="1200" height="6" rx="3" fill="#fff" /><rect x="360" y="526" width="1200" height="28" fill="#ff2a4d" filter="url(#neon)" /></g>` +
+            fit(820, parts + `<g id="led" fill="#dfe9ff" filter="url(#ledBlur)">${body()}</g><g fill="#fff">${body()}</g>`) +
+            `<filter id="ledBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".45" /></filter>`;
+          tl.fromTo("#horizon", { scaleX: 0, svgOrigin: "960 540" }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 0.15);
+          tl.fromTo(".upper", { y: 9 }, { y: 0, duration: 0.95, ease: "power3.out" }, 0.6);
+          tl.fromTo(".lower", { y: -9 }, { y: 0, duration: 0.95, ease: "power3.out" }, 0.6);
+          tl.to("#horizon", { opacity: 0, duration: 0.4 }, 1.2);
+          tl.fromTo(".name", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 1.25);
+          tl.fromTo("#led", { opacity: 0 }, { opacity: 0.9, duration: 0.7, ease: "power2.inOut" }, 1.8);
+          tl.to("#led", { opacity: 0.55, duration: 0.6, ease: "sine.inOut" }, 2.6);
+          glowIn(0.4, 0.8);
+        },
+
+        // The two halves of the S shoot in along its diagonal and lock together.
+        suzuki() {
+          art.innerHTML = glow("#1d4fb8", 1000, 460) + `<g id="flash" transform="translate(960 430)"><ellipse id="spark" rx="620" ry="10" fill="#fff" filter="url(#neon)" /></g>` + fit(560, `
+            <clipPath id="a"><path d="M-9 -9H33V-9L18 3L6 21L-9 33Z" /></clipPath><clipPath id="b"><path d="M33 33H-9L6 21L18 3L33 -9Z" /></clipPath>
+            <g id="s1"><path d="${L.suzuki}" fill="url(#red)" clip-path="url(#a)" /></g>
+            <g id="s2"><path d="${L.suzuki}" fill="url(#red)" clip-path="url(#b)" /></g>
+            <path id="whole" d="${L.suzuki}" fill="url(#red)" />${sheen(L.suzuki)}`, 430) + word(L.words.suzuki, 620, 780);
+          tl.fromTo("#s1", { x: -32, y: -21.500 }, { x: 0, y: 0, duration: 0.8, ease: "expo.in" }, 0.2);
+          tl.fromTo("#s2", { x: 32, y: 21.500 }, { x: 0, y: 0, duration: 0.8, ease: "expo.in" }, 0.2);
+          tl.fromTo("#whole", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 1.0);
+          tl.fromTo("#spark", { opacity: 0, scaleX: 0.2, svgOrigin: "0 0" }, { opacity: 0.9, scaleX: 1.2, duration: 0.12 }, 0.98);
+          tl.to("#spark", { opacity: 0, scaleX: 1.6, duration: 0.5, ease: "power2.out" }, 1.1);
+          tl.fromTo("#emblem", { scale: 1 }, { scale: 1.07, duration: 0.1, ease: "power2.out" }, 1.0);
+          tl.to("#emblem", { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.5)" }, 1.1);
+          glowIn(1.0, 0.6); wordIn(1.3); sweep(1.9);
+        },
+
+        // As in its factory display: silver H over a blue horizon; the frame closes and the H stands up.
+        honda() {
+          const h = "M4.600 3.500H19.400L18.600 20.620H5.400Z";
+          art.innerHTML = glow("#2b57ff", 1050, 270, 800) + fit(640, `
+            <mask id="frameDraw" maskUnits="userSpaceOnUse" x="-1" y="-1" width="26" height="26">
+              <path class="fr" d="M12 21.500C2 21.500 .600 20.500 .600 11C.600 3.500 1.500 2.600 12 2.600" stroke="#fff" stroke-width="3" ${DASH} />
+              <path class="fr" d="M12 21.500C22 21.500 23.400 20.500 23.400 11C23.400 3.500 22.500 2.600 12 2.600" stroke="#fff" stroke-width="3" ${DASH} />
+              <rect id="full" x="-1" y="-1" width="26" height="26" fill="#fff" /><path d="${h}" fill="#000" />
+            </mask>
+            <path d="${L.honda}" fill="url(#chrome)" mask="url(#frameDraw)" />
+            <clipPath id="hClip"><path d="${h}" /></clipPath>
+            <g clip-path="url(#hClip)"><g id="H"><path d="${L.honda}" fill="url(#chrome)" clip-path="url(#hClip)" /></g></g>${sheen(L.honda)}`, 440) + word(L.words.honda, 560, 780);
+          glowIn(0.15, 1.0);
+          draw(".fr", 0.35, 0.9);
+          tl.fromTo("#full", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 1.2);
+          tl.fromTo("#H", { y: 18 }, { y: 0, duration: 0.85, ease: "expo.out" }, 1.0);
+          wordIn(1.5); sweep(2.0);
+        },
+      };
+
+      BRANDS[brand]();
+      // Slow push-in so the hold is never a still picture.
+      tl.fromTo("#art", { scale: 1, svgOrigin: "960 540" }, { scale: 1.035, duration: 3.8, ease: "none" }, 0);
+      window.__timelines["startup"] = tl;
+    </script>
+  </body>
+</html>

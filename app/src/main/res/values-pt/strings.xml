@@ -361,4 +361,11 @@
     <string name="position_top">Em cima</string>
     <string name="position_bottom">Embaixo</string>
     <string name="seconds_short">%1$s s</string>
+    <string name="settings_startup">Animação de partida</string>
+    <string name="settings_startup_desc">Aparece quando o carro liga e a tela acorda. Toque na tela para pular; a marcha à ré sempre a remove.</string>
+    <string name="startup_off">Nenhuma</string>
+    <string name="startup_custom">A minha</string>
+    <string name="startup_custom_change">Trocar arquivo</string>
+    <string name="startup_custom_error">Não é possível usar esse arquivo. Escolha um vídeo ou uma imagem.</string>
+    <string name="startup_skip">Pular a animação de partida</string>
 </resources>

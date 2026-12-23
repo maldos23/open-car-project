@@ -384,4 +384,20 @@
     <string name="position_top">Top</string>
     <string name="position_bottom">Bottom</string>
     <string name="seconds_short">%1$s s</string>
+    <string name="settings_startup">Startup animation</string>
+    <string name="settings_startup_desc">Plays when the car turns on and the screen wakes up. Tap the screen to skip it; reverse gear always removes it.</string>
+    <string name="startup_off">None</string>
+    <string name="startup_custom">My own</string>
+    <string name="startup_custom_change">Change file</string>
+    <string name="startup_custom_error">That file can\'t be used. Choose a video or a picture.</string>
+    <string name="startup_skip">Skip the startup animation</string>
+    <string name="brand_kia_gt_line" translatable="false">Kia GT-Line</string>
+    <string name="brand_kia" translatable="false">Kia</string>
+    <string name="brand_jeep" translatable="false">Jeep</string>
+    <string name="brand_chevrolet" translatable="false">Chevrolet</string>
+    <string name="brand_ford" translatable="false">Ford</string>
+    <string name="brand_toyota" translatable="false">Toyota</string>
+    <string name="brand_nissan" translatable="false">Nissan</string>
+    <string name="brand_suzuki" translatable="false">Suzuki</string>
+    <string name="brand_honda" translatable="false">Honda</string>
 </resources>
