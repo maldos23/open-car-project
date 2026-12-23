@@ -16,6 +16,15 @@ import android.content.pm.PackageManager
 import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import org.opencarproject.launcher.core.model.StartupAnimation
+import org.opencarproject.launcher.data.source.StartupMediaSource
+import org.opencarproject.launcher.presentation.widget.StartupOverlay
+import org.opencarproject.launcher.presentation.widget.thumbnail
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.mutableStateOf
@@ -576,6 +585,8 @@ fun SettingsSheet(
                 }
             }
 
+            StartupAnimationSettings(settings, onChange)
+
             UpdateSettings(settings, onChange)
 
             // Attribution required by the CC BY 4.0 license of the weather data.
@@ -598,6 +609,21 @@ private val DOCK_ELEMENT_LABELS = listOf(
     DockElement.SIGNAL to R.string.element_signal,
     DockElement.VOLUME to R.string.element_volume,
     DockElement.NOTIFICATIONS to R.string.notifications,
+)
+
+/** Startup animations in the order they're shown. */
+private val STARTUP_LABELS = listOf(
+    StartupAnimation.OFF to R.string.startup_off,
+    StartupAnimation.CUSTOM to R.string.startup_custom,
+    StartupAnimation.KIA_GT_LINE to R.string.brand_kia_gt_line,
+    StartupAnimation.KIA to R.string.brand_kia,
+    StartupAnimation.JEEP to R.string.brand_jeep,
+    StartupAnimation.CHEVROLET to R.string.brand_chevrolet,
+    StartupAnimation.FORD to R.string.brand_ford,
+    StartupAnimation.TOYOTA to R.string.brand_toyota,
+    StartupAnimation.NISSAN to R.string.brand_nissan,
+    StartupAnimation.SUZUKI to R.string.brand_suzuki,
+    StartupAnimation.HONDA to R.string.brand_honda,
 )
 
 /** Accent names in the order they're shown. */
@@ -1006,6 +1032,66 @@ private fun UpdateSettings(settings: LauncherSettings, onChange: ((LauncherSetti
                 onClick = { notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS) },
                 modifier = Modifier.height(48.dp),
             ) { Text(stringResource(R.string.settings_updates_allow_notifications)) }
+        }
+    }
+}
+
+/** Startup animation: brand catalog, the driver's own file, overlay permission and a test button. */
+@Composable
+private fun StartupAnimationSettings(settings: LauncherSettings, onChange: ((LauncherSettings) -> LauncherSettings) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val selected = settings.startupAnimation
+    var canDraw by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    LifecycleResumeEffect(Unit) {
+        canDraw = Settings.canDrawOverlays(context)
+        onPauseOrDispose { }
+    }
+    fun failed() = Toast.makeText(context, R.string.startup_custom_error, Toast.LENGTH_LONG).show()
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            if (StartupMediaSource.import(context.applicationContext, uri)) {
+                onChange { it.copy(startupAnimation = StartupAnimation.CUSTOM) }
+            } else {
+                failed()
+            }
+        }
+    }
+    // Some head units ship without a file picker.
+    fun pick() { runCatching { picker.launch(arrayOf("video/*", "image/*")) }.onFailure { failed() } }
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Catalog(
+            title = stringResource(R.string.settings_startup),
+            options = STARTUP_LABELS.map { (value, label) -> value to stringResource(label) },
+            selected = selected,
+            onSelect = { v ->
+                if (v == StartupAnimation.CUSTOM && StartupMediaSource.current(context) == null) pick()
+                else onChange { it.copy(startupAnimation = v) }
+            },
+        ) { value, modifier ->
+            val thumbnail = value.thumbnail
+            if (thumbnail != null) {
+                Image(painterResource(thumbnail), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+            } else {
+                Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                    Icon(if (value == StartupAnimation.OFF) Icons.Rounded.Block else Icons.Rounded.Add, contentDescription = null)
+                }
+            }
+        }
+        Text(stringResource(R.string.settings_startup_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OverlayPermissionButton(selected != StartupAnimation.OFF)
+        if (selected != StartupAnimation.OFF) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilledTonalButton(onClick = { StartupOverlay.preview(context) }, enabled = canDraw, modifier = Modifier.height(48.dp)) {
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.settings_reverse_test))
+                }
+                if (selected == StartupAnimation.CUSTOM) {
+                    FilledTonalButton(onClick = ::pick, modifier = Modifier.height(48.dp)) { Text(stringResource(R.string.startup_custom_change)) }
+                }
+            }
         }
     }
 }

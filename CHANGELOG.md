@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Startup animation (Settings, off by default):** a full-screen animation plays when the car turns
+  on and the head unit wakes up. Choose Kia GT-Line, Kia, Jeep, Chevrolet, Ford, Toyota, Nissan,
+  Suzuki or Honda, or your own video or picture. A tap skips it and reverse gear always removes it.
+  Needs "display over other apps"
+
 ## [0.24.0] - 2026-12-23
 
 ### Added

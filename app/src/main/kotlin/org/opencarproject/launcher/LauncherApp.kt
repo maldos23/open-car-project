@@ -10,6 +10,7 @@ import org.opencarproject.launcher.presentation.update.UpdateNotifier
 import org.opencarproject.launcher.presentation.widget.ClimateOverlay
 import org.opencarproject.launcher.presentation.widget.DoorOverlay
 import org.opencarproject.launcher.presentation.widget.NativeAcPopupGuard
+import org.opencarproject.launcher.presentation.widget.StartupOverlay
 import org.opencarproject.launcher.presentation.widget.VolumeOverlay
 import org.opencarproject.launcher.presentation.widget.FloatingIsland
 import org.opencarproject.launcher.presentation.common.MusicLevels
@@ -31,6 +32,7 @@ class LauncherApp : Application() {
             NativeAcPopupGuard.apply(this@LauncherApp, it)
             DoorOverlay.apply(this@LauncherApp, it)
             VolumeOverlay.apply(this@LauncherApp, it)
+            StartupOverlay.apply(this@LauncherApp, it)
             UpdateNotifier.apply(this@LauncherApp, it)
         } }
     }
