@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-23
+
+### Changed
+
+- **Climate bar:** the blue-to-red temperature bars now sit below each zone's temperature (driver
+  and passenger) instead of next to it, and only for the zones the car reports
+
+### Screenshots
+
+**Docked climate strip:** the bars sit below each zone's temperature.
+
+![Docked climate strip with a bar row below each temperature](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.23.0/climate-bars-docked.png)
+
+**Climate popup:** same bars, in the dark and light themes.
+
+![Climate popup in the dark and light themes](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.23.0/climate-bars-popup.png)
+
 ## [0.22.0] - 2026-12-15
 
 ### Added
@@ -731,7 +748,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.22.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.23.0...develop
+[0.23.0]: https://github.com/maldos23/open-car-project/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/maldos23/open-car-project/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/maldos23/open-car-project/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/maldos23/open-car-project/compare/v0.19.2...v0.20.0
