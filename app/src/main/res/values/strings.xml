@@ -32,6 +32,11 @@
     <string name="embedded_map_app_auto">Automatic</string>
     <string name="settings_embedded_map_scale">Embedded map resolution</string>
     <string name="settings_embedded_map_scale_note">Lower uses less CPU and GPU; the map looks softer.</string>
+    <string name="module_android_auto">Android Auto</string>
+    <string name="android_auto_unavailable">Embedding Android Auto needs root adb on port 9876, which isn’t available on this device.</string>
+    <string name="android_auto_no_app">No Android Auto receiver app is installed. Install Open Headunit and connect your phone in it.</string>
+    <string name="android_auto_get_app">Get Open Headunit</string>
+    <string name="android_auto_open">Open Android Auto</string>
     <string name="percent_value">%1$d%%</string>
     <string name="module_media">Player</string>
 

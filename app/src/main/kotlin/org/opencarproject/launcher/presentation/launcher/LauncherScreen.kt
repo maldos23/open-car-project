@@ -192,9 +192,11 @@ fun LauncherScreen(
     // Decorative loops tick together on one low-rate clock (see AmbientClock).
     AmbientClockEffect(smooth = settings.smoothAnimations)
 
-    // Embedded app sessions outlive their card; close them once no such card is left.
-    val hasEmbeddedApp = state.items.any { it.kind == CatalogItemKind.EMBEDDED_MAP }
-    LaunchedEffect(hasEmbeddedApp) { if (!hasEmbeddedApp) EmbeddedAppSession.releaseAll() }
+    // Embedded app sessions outlive their card; close each one once its card is removed.
+    for (kind in listOf(CatalogItemKind.EMBEDDED_MAP, CatalogItemKind.ANDROID_AUTO)) {
+        val placed = state.items.any { it.kind == kind }
+        LaunchedEffect(kind, placed) { if (!placed) EmbeddedAppSession.release(kind) }
+    }
 
     LauncherBackground(settings.background, particles = settings.gradientParticles)
     Scaffold(

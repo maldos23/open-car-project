@@ -25,6 +25,11 @@
     <string name="embedded_map_app_auto">Automática</string>
     <string name="settings_embedded_map_scale">Resolución del mapa integrado</string>
     <string name="settings_embedded_map_scale_note">Menor resolución consume menos CPU y GPU; el mapa se ve menos nítido.</string>
+    <string name="module_android_auto">Android Auto</string>
+    <string name="android_auto_unavailable">Integrar Android Auto requiere adb root en el puerto 9876, que no está disponible en este dispositivo.</string>
+    <string name="android_auto_no_app">No hay ninguna app receptora de Android Auto instalada. Instala Open Headunit y conecta tu teléfono en ella.</string>
+    <string name="android_auto_get_app">Obtener Open Headunit</string>
+    <string name="android_auto_open">Abrir Android Auto</string>
     <string name="percent_value">%1$d %%</string>
     <string name="module_media">Reproductor</string>
 

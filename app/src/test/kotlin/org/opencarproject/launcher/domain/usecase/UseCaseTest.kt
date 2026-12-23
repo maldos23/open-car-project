@@ -47,6 +47,17 @@ class UseCaseTest {
     }
 
     @Test
+    fun addAndroidAuto_nextToEmbeddedMap_keepsBothWithoutOverlap() = runTest {
+        val addItem = AddItem(FakeWidgetHost(), FakeLayoutRepository())
+        val map = CatalogItem(CatalogItemKind.EMBEDDED_MAP, "builtin/embedded_map", "Map", "pkg")
+        val auto = CatalogItem(CatalogItemKind.ANDROID_AUTO, "builtin/android_auto", "Android Auto", "pkg")
+        val first = (addItem(map, LayoutDefinition().toFineColumns()) as AddItemResult.Success).layout
+        val items = (addItem(auto, first) as AddItemResult.Success).layout.items
+        assertEquals(listOf(CatalogItemKind.EMBEDDED_MAP, CatalogItemKind.ANDROID_AUTO), items.map { it.kind })
+        assertEquals(2, items.map { it.cell }.distinct().size)
+    }
+
+    @Test
     fun addWidget_whenBindThrows_releasesIdAndReportsUnavailable() = runTest {
         val deleted = mutableListOf<Int>()
         val host = object : WidgetHostGateway by FakeWidgetHost() {

@@ -15,12 +15,13 @@ object RootAdb {
     // ponytail: port fixed to the K706's 9876; make it a setting when another unit differs.
     private const val PORT = 9876
 
-    private var dadb: Dadb? = null
+    // One connection per owner: an error or reset in one embedded app must not cut the others off.
+    private val clients = mutableMapOf<Any, Dadb>()
 
-    /** Connected client whose shell runs as root; throws if adb is unreachable or not root. */
+    /** The [owner]'s connected client, whose shell runs as root; throws if adb is unreachable or not root. */
     @Synchronized
-    fun connect(context: Context): Dadb {
-        dadb?.let { return it }
+    fun connect(context: Context, owner: Any): Dadb {
+        clients[owner]?.let { return it }
         val private = File(context.filesDir, "adbkey")
         val public = File(context.filesDir, "adbkey.pub")
         if (!private.exists() || !public.exists()) AdbKeyPair.generate(private, public)
@@ -31,13 +32,12 @@ object RootAdb {
             client.close()
             throw e
         }
-        return client.also { dadb = it }
+        return client.also { clients[owner] = it }
     }
 
-    /** Drops the cached client after an I/O error so the next [connect] starts over. */
+    /** Drops the [owner]'s client, when it is done or after an I/O error so the next [connect] starts over. */
     @Synchronized
-    fun reset() {
-        runCatching { dadb?.close() }
-        dadb = null
+    fun reset(owner: Any) {
+        runCatching { clients.remove(owner)?.close() }
     }
 }

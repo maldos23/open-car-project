@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
@@ -108,6 +109,7 @@ private fun CatalogTile(item: CatalogItem, onClick: () -> Unit) {
         CatalogItemKind.NOTIFICATIONS -> stringResource(R.string.notifications)
         CatalogItemKind.CLIMATE -> stringResource(R.string.module_climate)
         CatalogItemKind.EMBEDDED_MAP -> stringResource(R.string.module_embedded_map)
+        CatalogItemKind.ANDROID_AUTO -> stringResource(R.string.module_android_auto)
         else -> item.title
     }
     val appIcon = if (item.kind == CatalogItemKind.APP) rememberAppIcon(item.key) else null
@@ -138,6 +140,7 @@ private fun CatalogTile(item: CatalogItem, onClick: () -> Unit) {
                         CatalogItemKind.NOTIFICATIONS -> Icons.Rounded.Notifications
                         CatalogItemKind.CLIMATE -> Icons.Rounded.AcUnit
                         CatalogItemKind.EMBEDDED_MAP -> Icons.Rounded.Map
+                        CatalogItemKind.ANDROID_AUTO -> Icons.Rounded.DirectionsCar
                         CatalogItemKind.WIDGET -> Icons.Rounded.Widgets
                         else -> Icons.Rounded.Apps
                     },

@@ -83,6 +83,7 @@ import org.opencarproject.launcher.presentation.launcher.LauncherViewModel
 import org.opencarproject.launcher.presentation.widget.GlassWidgetHostView
 import org.opencarproject.launcher.presentation.widget.MediaPlayerCard
 import org.opencarproject.launcher.presentation.widget.NavigationCard
+import org.opencarproject.launcher.presentation.widget.AndroidAutoCard
 import org.opencarproject.launcher.presentation.widget.EmbeddedMapCard
 import org.opencarproject.launcher.presentation.widget.NotificationsCard
 import org.opencarproject.launcher.presentation.widget.ClimateCard
@@ -205,9 +206,9 @@ fun PlacedItemCard(
                 val p = presence.value
                 scaleX = scale * (0.85f + 0.15f * p)
                 scaleY = scale * (0.85f + 0.15f * p)
-                // A SurfaceView (embedded map) is its own system layer: fading the card would hide
+                // A SurfaceView (embedded app) is its own system layer: fading the card would hide
                 // it until the fade ends, so that card only scales in.
-                if (item.kind != CatalogItemKind.EMBEDDED_MAP) alpha = p
+                if (item.kind != CatalogItemKind.EMBEDDED_MAP && item.kind != CatalogItemKind.ANDROID_AUTO) alpha = p
                 shadowElevation = elevation.toPx()
                 shape = cardShape
                 clip = false
@@ -244,6 +245,7 @@ fun PlacedItemCard(
                 CatalogItemKind.MEDIA -> MediaPlayerCard()
                 CatalogItemKind.NOTIFICATIONS -> NotificationsCard()
                 CatalogItemKind.CLIMATE -> ClimateCard()
+                CatalogItemKind.ANDROID_AUTO -> AndroidAutoCard()
                 CatalogItemKind.EMBEDDED_MAP -> {
                     val settings by viewModel.settings.collectAsStateWithLifecycle()
                     EmbeddedMapCard(settings.embeddedMapApp, settings.embeddedMapScale / 100f)

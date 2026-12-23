@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import dadb.AdbStream
+import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.core.pure.StackList
 import org.opencarproject.launcher.core.pure.TouchLine
 import org.opencarproject.launcher.core.pure.TouchPointer
@@ -36,6 +37,7 @@ enum class EmbedState { CONNECTING, RUNNING, UNAVAILABLE }
 class EmbeddedAppSession private constructor(
     private val context: Context,
     private val packageName: String,
+    private val keepInCard: Boolean,
 ) : SurfaceHolder.Callback {
 
     /** Last state, read by a card that (re)attaches; [listener] hears the changes. Main thread. */
@@ -121,6 +123,20 @@ class EmbeddedAppSession private constructor(
     fun pause() {
         watch?.cancel(false)
         watch = null
+        // The app itself may be what just covered the home screen (Android Auto starts its
+        // projection full screen when the phone connects). Opening it by hand from Home is not told apart.
+        // ponytail: only catches it from Home; over another app it returns to the card on the next Home.
+        if (keepInCard && !io.isShutdown) io.schedule(::returnToCard, 1, TimeUnit.SECONDS)
+    }
+
+    // Unlike [keepOnCard] it never starts the app: the user may be in another one.
+    private fun returnToCard() {
+        val displayId = display?.display?.displayId ?: return
+        if (!running) return
+        runCatching {
+            val stacks = StackList.findAll(RootAdb.connect(context, this).shell("am stack list").output, packageName)
+            if (stacks.any { it.displayId != displayId }) connect(displayId)
+        }
     }
 
     // Unavailable stays unavailable until the user retries: no silent reconnect loops.
@@ -128,7 +144,7 @@ class EmbeddedAppSession private constructor(
         val displayId = display?.display?.displayId ?: return
         if (!running) return
         runCatching {
-            val stacks = StackList.findAll(RootAdb.connect(context).shell("am stack list").output, packageName)
+            val stacks = StackList.findAll(RootAdb.connect(context, this).shell("am stack list").output, packageName)
             if (stacks.isEmpty() || stacks.any { it.displayId != displayId }) connect(displayId)
         }
     }
@@ -136,8 +152,8 @@ class EmbeddedAppSession private constructor(
     // Runs on the io thread.
     private fun connect(displayId: Int) {
         try {
-            val adb = RootAdb.connect(context)
-            touch?.close()
+            val adb = RootAdb.connect(context, this)
+            runCatching { touch?.close() } // throws if its connection is already gone
             // This ROM ignores `am start --display`: start the app (or reuse its running
             // task) on the main screen and move its stacks onto the card's display.
             fun stacks() = StackList.findAll(adb.shell("am stack list").output, packageName)
@@ -165,7 +181,7 @@ class EmbeddedAppSession private constructor(
             post(EmbedState.RUNNING)
         } catch (e: Exception) {
             running = false
-            RootAdb.reset()
+            RootAdb.reset(this)
             post(EmbedState.UNAVAILABLE)
         }
     }
@@ -188,7 +204,10 @@ class EmbeddedAppSession private constructor(
         pause()
         display?.release()
         display = null
-        io.execute { runCatching { touch?.close() } }
+        io.execute {
+            runCatching { touch?.close() }
+            RootAdb.reset(this)
+        }
         io.shutdown()
     }
 
@@ -198,18 +217,21 @@ class EmbeddedAppSession private constructor(
     }
 
     companion object {
-        private val sessions = mutableMapOf<String, EmbeddedAppSession>()
+        // One per module: the map and Android Auto run side by side.
+        private val sessions = mutableMapOf<CatalogItemKind, EmbeddedAppSession>()
 
-        /** The running session for [packageName]; sessions of other apps are released. Main thread. */
-        fun of(context: Context, packageName: String): EmbeddedAppSession {
-            sessions.keys.filter { it != packageName }.forEach { sessions.remove(it)?.release() }
-            return sessions.getOrPut(packageName) { EmbeddedAppSession(context.applicationContext, packageName) }
+        /**
+         * The running session of the [module]'s card; if it ran another app, that one is released.
+         * [keepInCard] also brings the app back when it opens itself full screen. Main thread.
+         */
+        fun of(context: Context, module: CatalogItemKind, packageName: String, keepInCard: Boolean): EmbeddedAppSession {
+            if (sessions[module]?.packageName != packageName) release(module)
+            return sessions.getOrPut(module) { EmbeddedAppSession(context.applicationContext, packageName, keepInCard) }
         }
 
-        /** Closes every session (no embedded card left on the home screen). Main thread. */
-        fun releaseAll() {
-            sessions.values.forEach { it.release() }
-            sessions.clear()
+        /** Closes the [module]'s session (its card is no longer on the home screen). Main thread. */
+        fun release(module: CatalogItemKind) {
+            sessions.remove(module)?.release()
         }
 
         private const val NAME = "OpenCarEmbed"

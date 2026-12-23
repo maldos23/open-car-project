@@ -25,6 +25,11 @@
     <string name="embedded_map_app_auto">自动</string>
     <string name="settings_embedded_map_scale">内嵌地图分辨率</string>
     <string name="settings_embedded_map_scale_note">分辨率越低，CPU 和 GPU 占用越少；地图会略显模糊。</string>
+    <string name="module_android_auto">Android Auto</string>
+    <string name="android_auto_unavailable">内嵌 Android Auto 需要端口 9876 上的 root adb，此设备不可用。</string>
+    <string name="android_auto_no_app">未安装 Android Auto 接收应用。请安装 Open Headunit 并在其中连接手机。</string>
+    <string name="android_auto_get_app">获取 Open Headunit</string>
+    <string name="android_auto_open">打开 Android Auto</string>
     <string name="percent_value">%1$d%%</string>
     <string name="module_media">播放器</string>
 

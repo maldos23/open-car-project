@@ -129,6 +129,6 @@ object ClimateOverlay {
 
     // ponytail: no retry; if root adb is unreachable the bar still shows, it just covers the app.
     private fun overscan(app: Context, area: String) = shell.execute {
-        runCatching { RootAdb.connect(app).shell("wm overscan $area") }.onFailure { RootAdb.reset() }
+        runCatching { RootAdb.connect(app, this).shell("wm overscan $area") }.onFailure { RootAdb.reset(this) }
     }
 }

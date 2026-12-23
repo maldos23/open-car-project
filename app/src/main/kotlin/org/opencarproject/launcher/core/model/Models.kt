@@ -251,6 +251,7 @@ object BuiltinKeys {
     const val NOTIFICATIONS = "builtin/notifications"
     const val CLIMATE = "builtin/climate"
     const val EMBEDDED_MAP = "builtin/embedded_map"
+    const val ANDROID_AUTO = "builtin/android_auto"
 }
 
 /**

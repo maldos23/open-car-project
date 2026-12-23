@@ -1,9 +1,10 @@
 # Embedding other apps' windows (research notes)
 
 Goal: show another app (e.g. a navigation app) *running inside* an area of the launcher.
-This is **not implemented** and **not possible for a regular third-party launcher**; these
-notes collect the options for OEMs or system-app builds. Today the launcher instead reads
-next-turn guidance from navigation notifications and opens the nav app full-screen.
+This is **not possible for a regular third-party launcher**; these notes collect the options for
+OEMs or system-app builds. On head units whose adbd runs as root the launcher does it with a
+VirtualDisplay (`data/embed/EmbeddedAppSession.kt`: the embedded map and Android Auto modules);
+elsewhere it reads next-turn guidance from notifications and opens the nav app full-screen.
 
 > API names below are a guide. Several are `@SystemApi`/hidden and change between platform
 > releases — use the AOSP source for your branch as the reference.
@@ -41,3 +42,20 @@ aren't yours.
 
 On AAOS the OEM launcher already embeds apps (`CarLauncher` + `TaskView`). The practical
 path there is to extend the system launcher rather than replace it.
+
+## Decision: Android Auto module
+
+**Status:** accepted, 2026-12-23. **Goal:** the phone's Android Auto inside the home screen,
+without covering the climate strip.
+
+| Option | Result |
+|---|---|
+| **Host an installed receiver app** in a card | **Chosen.** Reuses `EmbeddedAppSession`; the receiver's authors keep up with protocol changes. Needs root adb and a second app. |
+| Copy a receiver's code (Open Headunit) | Rejected: it is AGPL-3.0 and this project is Apache-2.0, so the combined APK would have to be AGPL. |
+| Write our own receiver | Rejected: large (USB, Bluetooth, Wi-Fi, TLS, video, audio) and Google changes the undocumented protocol. |
+
+- **Climate:** the card is part of the grid, so it ends above the docked strip; the pop-up bar is
+  drawn over it. No Android Auto-specific code is needed.
+- **Full screen:** receivers open their projection themselves when the phone connects. If that
+  covers Home (also when opened by hand), the app is moved back to the card; over another app, on the next return to Home.
+- **Unverified:** how each receiver behaves while its card is hidden (its display is off then).

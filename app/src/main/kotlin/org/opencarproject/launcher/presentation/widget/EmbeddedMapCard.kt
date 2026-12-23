@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.opencarproject.launcher.R
+import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.data.embed.EmbedState
 import org.opencarproject.launcher.data.embed.EmbeddedAppSession
 
@@ -46,22 +47,37 @@ fun EmbeddedMapCard(chosenPackage: String, renderScale: Float = 1f, modifier: Mo
     // The app chosen in Settings if still installed, else the default navigation app.
     val packageName = remember(chosenPackage) {
         chosenPackage.takeIf { pkg -> context.installedNavigationApps().any { it.packageName == pkg } }
-            ?: context.defaultNavigationApp()?.packageName
+            // Receivers also answer `geo:`, but they belong to the Android Auto module: an app can't be in two cards.
+            ?: context.defaultNavigationApp()?.packageName?.takeIf { it !in ANDROID_AUTO_RECEIVERS }
+            ?: context.installedNavigationApps().firstOrNull()?.packageName
     }
     if (packageName == null) {
         EmbedMessage(R.string.embedded_map_no_app, modifier, onOpen = { context.openNavigationApp(null) })
         return
     }
     // A new app means a new display and session: the old app's task closes with its display.
-    key(packageName) { EmbeddedApp(packageName, renderScale, modifier) }
+    key(packageName) {
+        EmbeddedApp(
+            CatalogItemKind.EMBEDDED_MAP, packageName, R.string.embedded_map_unavailable, R.string.embedded_map_open,
+            modifier, renderScale,
+        )
+    }
 }
 
 // Every touch is replayed in the embedded app, which does its own click handling.
 @SuppressLint("ClickableViewAccessibility")
 @Composable
-private fun EmbeddedApp(packageName: String, renderScale: Float, modifier: Modifier) {
+internal fun EmbeddedApp(
+    module: CatalogItemKind,
+    packageName: String,
+    @StringRes unavailable: Int,
+    @StringRes openLabel: Int,
+    modifier: Modifier = Modifier,
+    renderScale: Float = 1f,
+    keepInCard: Boolean = false,
+) {
     val context = LocalContext.current
-    val session = remember(packageName) { EmbeddedAppSession.of(context, packageName) }
+    val session = remember(packageName) { EmbeddedAppSession.of(context, module, packageName, keepInCard) }
     SideEffect { session.renderScale = renderScale }
     var state by remember(session) { mutableStateOf(session.state) }
     // Leaving composition only detaches: the app keeps running on the session's display.
@@ -92,7 +108,8 @@ private fun EmbeddedApp(packageName: String, renderScale: Float, modifier: Modif
             EmbedState.RUNNING -> Unit
             EmbedState.CONNECTING -> EmbedMessage(R.string.embedded_map_connecting)
             EmbedState.UNAVAILABLE -> EmbedMessage(
-                R.string.embedded_map_unavailable,
+                unavailable,
+                openLabel = openLabel,
                 onRetry = { session.start() },
                 onOpen = { context.openNavigationApp(packageName) },
             )
@@ -101,9 +118,10 @@ private fun EmbeddedApp(packageName: String, renderScale: Float, modifier: Modif
 }
 
 @Composable
-private fun EmbedMessage(
+internal fun EmbedMessage(
     @StringRes text: Int,
     modifier: Modifier = Modifier,
+    @StringRes openLabel: Int = R.string.embedded_map_open,
     onRetry: (() -> Unit)? = null,
     onOpen: (() -> Unit)? = null,
 ) {
@@ -129,7 +147,7 @@ private fun EmbedMessage(
             }
             onOpen?.let {
                 Button(onClick = it, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.embedded_map_open))
+                    Text(stringResource(openLabel))
                 }
             }
         }

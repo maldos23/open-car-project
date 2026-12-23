@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Android Auto module:** your phone's Android Auto inside a card on the home screen, above the
+  climate strip. It hosts a receiver app: Open Headunit if installed, otherwise the head unit's own
+  (such as ZLink). If the app opens full screen from Home when the phone connects, it returns to the
+  card. Needs root adb, like the embedded map; both can be on the home screen at once
+
 ## [0.22.0] - 2026-12-15
 
 ### Added
