@@ -2,8 +2,11 @@ package org.opencarproject.launcher.presentation.widget
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.graphics.Point
+import android.graphics.Rect
 import android.provider.Settings
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -25,6 +28,7 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.ThemeMode
+import org.opencarproject.launcher.core.pure.KeyboardSpace
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
 import org.opencarproject.launcher.core.ui.theme.LauncherTheme
@@ -36,6 +40,7 @@ import org.opencarproject.launcher.core.ui.theme.LauncherTheme
  *
  * Docked, the bar is a full-width strip that is always shown, and `wm overscan` (through [RootAdb])
  * shrinks the area every app lays out in so nothing ends up under it. Android 10 and older only.
+ * It hides while the on-screen keyboard is open, which would otherwise cut it in half.
  */
 object ClimateOverlay {
 
@@ -55,6 +60,7 @@ object ClimateOverlay {
     private var scope: CoroutineScope? = null
     private var view: ComposeView? = null
     private var owner: OverlayOwner? = null
+    private var keyboardProbe: View? = null
 
     /** Follows the settings: called on every change from process start. */
     fun apply(context: Context, next: LauncherSettings) {
@@ -119,13 +125,52 @@ object ClimateOverlay {
         }
         if (runCatching { wm.addView(compose, p) }.isFailure) return lifecycle.destroy()
         view = compose
-        if (docked) overscan(app, "0,0,0,$overscanPx").also { reserved = true }
+        if (docked) {
+            overscan(app, "0,0,0,$overscanPx").also { reserved = true }
+            keyboardProbe = addKeyboardProbe(app, wm) { open ->
+                compose.visibility = if (open) View.INVISIBLE else View.VISIBLE
+            }
+        }
         lifecycle.resume()
         _active.value = true
     }
 
+    /**
+     * Overlays get no keyboard callbacks, but the visible part of one laid out as normal content ends
+     * at the keyboard: an invisible full-height 1 px column tells when it opens and closes.
+     * A keyboard in full-screen (extract) mode takes no space, so it is not detected.
+     */
+    private fun addKeyboardProbe(app: Context, wm: WindowManager, onChange: (Boolean) -> Unit): View? {
+        val p = WindowManager.LayoutParams(
+            1,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+            alpha = 0f
+        }
+        val probe = View(app)
+        probe.viewTreeObserver.addOnGlobalLayoutListener {
+            @Suppress("DEPRECATION")
+            val displayPx = Point().also { probe.display?.getRealSize(it) }.y
+            // Not the view's height: depending on the system bars Android shrinks the window or only its visible part.
+            val visible = Rect().also(probe::getWindowVisibleDisplayFrame)
+            val open = KeyboardSpace.isKeyboardOpen(displayPx, visible.height())
+            // Posted: the change belongs to another window, not to this layout pass.
+            probe.post { if (keyboardProbe === probe) onChange(open) }
+        }
+        return probe.takeIf { runCatching { wm.addView(it, p) }.isSuccess }
+    }
+
     private fun hide(app: Context) {
-        view?.let { runCatching { app.getSystemService(WindowManager::class.java).removeView(it) } }
+        val wm = app.getSystemService(WindowManager::class.java)
+        listOfNotNull(view, keyboardProbe).forEach { runCatching { wm.removeView(it) } }
+        keyboardProbe = null
         owner?.destroy()
         view = null; owner = null
         if (reserved) overscan(app, "reset").also { reserved = false }
