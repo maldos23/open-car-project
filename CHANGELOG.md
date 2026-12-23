@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.24.1] - 2026-12-23
+
+### Fixed
+
+- **Climate bar:** it no longer covers the on-screen keyboard while typing in any app; the keyboard now opens over the bar. The docked strip hides while the keyboard is open and comes back when it closes
+
 ## [0.24.0] - 2026-12-23
 
 ### Added
@@ -774,7 +780,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.24.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.24.1...develop
+[0.24.1]: https://github.com/maldos23/open-car-project/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/maldos23/open-car-project/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/maldos23/open-car-project/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/maldos23/open-car-project/compare/v0.21.0...v0.22.0
