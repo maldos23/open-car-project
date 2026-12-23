@@ -136,6 +136,8 @@ data class LauncherSettings(
     val volumeSize: VolumeSize = VolumeSize.MEDIUM,
     /** How long the volume indicator stays on screen after the last change. */
     val volumeShowMs: Int = 2_500,
+    /** Full-screen animation when the car turns on (needs "display over other apps"). */
+    val startupAnimation: StartupAnimation = StartupAnimation.OFF,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */

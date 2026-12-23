@@ -361,4 +361,11 @@
     <string name="position_top">En haut</string>
     <string name="position_bottom">En bas</string>
     <string name="seconds_short">%1$s s</string>
+    <string name="settings_startup">Animation de démarrage</string>
+    <string name="settings_startup_desc">S\'affiche quand la voiture démarre et que l\'écran se réveille. Touchez l\'écran pour la passer ; la marche arrière la retire toujours.</string>
+    <string name="startup_off">Aucune</string>
+    <string name="startup_custom">La mienne</string>
+    <string name="startup_custom_change">Changer de fichier</string>
+    <string name="startup_custom_error">Ce fichier ne peut pas être utilisé. Choisissez une vidéo ou une image.</string>
+    <string name="startup_skip">Passer l\'animation de démarrage</string>
 </resources>

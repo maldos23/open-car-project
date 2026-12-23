@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-23
+
+### Added
+
+- **Startup animation (Settings, off by default):** a full-screen animation plays when the car turns
+  on and the head unit wakes up. Choose Kia GT-Line, Kia, Jeep, Chevrolet, Ford, Toyota, Nissan,
+  Suzuki or Honda, or your own video or picture. A tap skips it and reverse gear always removes it.
+  Needs "display over other apps"
+
+### Screenshots
+
+**When the car turns on:** the animation covers the whole screen, system bars included, then fades
+to the app you left open. Shown here with Kia GT-Line.
+
+![Kia GT-Line startup animation](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.25.0/startup-animation.png)
+
+**Nine animations:** each one follows its brand's emblem.
+
+![The nine built-in startup animations](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.25.0/startup-animation-brands.png)
+
+**The setting:** choose an animation, or your own video or picture, and try it with the Test button.
+
+![Startup animation options in Settings](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.25.0/startup-animation-setting.png)
+
 ## [0.24.1] - 2026-12-23
 
 ### Fixed
@@ -780,7 +804,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.24.1...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.25.0...develop
+[0.25.0]: https://github.com/maldos23/open-car-project/compare/v0.24.1...v0.25.0
 [0.24.1]: https://github.com/maldos23/open-car-project/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/maldos23/open-car-project/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/maldos23/open-car-project/compare/v0.22.0...v0.23.0

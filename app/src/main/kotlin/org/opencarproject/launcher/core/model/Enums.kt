@@ -278,3 +278,6 @@ enum class VolumePosition { TOP, CENTER, BOTTOM }
 
 /** Size of the launcher's volume indicator. */
 enum class VolumeSize { SMALL, MEDIUM, LARGE }
+
+/** Animation shown when the car turns on; [CUSTOM] is the driver's own video or picture. */
+enum class StartupAnimation { OFF, KIA_GT_LINE, KIA, JEEP, CHEVROLET, FORD, TOYOTA, NISSAN, SUZUKI, HONDA, CUSTOM }
