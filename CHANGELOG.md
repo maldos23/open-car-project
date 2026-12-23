@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-23
+
+### Added
+
+- **Android Auto and CarPlay in the home screen:** when your phone connects through the head unit's
+  ZLink app, its screen appears by itself between the top bar and the dock, above the climate strip.
+  Your home screen comes back when it disconnects. Needs root adb, like the embedded map
+- **Larger Android Auto / CarPlay (Settings, off by default):** the phone also takes the place of the
+  weather and speedometer, which stop updating (GPS included) until it disconnects
+
+### Screenshots
+
+**Phone between the bars:** the phone's view takes the place of the modules, under the weather and
+speedometer. Shown here with ZLink's start page, before the phone sends its picture.
+
+![Phone view between the top bar and the dock](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.24.0/phone-between-bars.png)
+
+**Larger view:** the phone also covers the weather and speedometer. Car alerts, like an open door,
+still show on top.
+
+![Larger phone view with an open door alert on top](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.24.0/phone-larger.png)
+
+**The setting:** off by default, in Settings below the embedded map options.
+
+![Larger Android Auto / CarPlay switch in Settings](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.24.0/phone-larger-setting.png)
+
 ## [0.23.0] - 2026-12-23
 
 ### Changed
@@ -748,7 +774,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.23.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.24.0...develop
+[0.24.0]: https://github.com/maldos23/open-car-project/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/maldos23/open-car-project/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/maldos23/open-car-project/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/maldos23/open-car-project/compare/v0.20.0...v0.21.0

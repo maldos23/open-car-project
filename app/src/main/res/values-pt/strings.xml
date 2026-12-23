@@ -25,6 +25,10 @@
     <string name="embedded_map_app_auto">Automático</string>
     <string name="settings_embedded_map_scale">Resolução do mapa integrado</string>
     <string name="settings_embedded_map_scale_note">Menor resolução usa menos CPU e GPU; o mapa fica menos nítido.</string>
+    <string name="phone_projection_unavailable">Mostrar seu telefone aqui requer adb root na porta 9876, que não está disponível agora.</string>
+    <string name="phone_projection_open">Abrir em tela cheia</string>
+    <string name="settings_phone_covers_top">Android Auto / CarPlay maior</string>
+    <string name="settings_phone_covers_top_desc">Com o telefone conectado, ele também cobre o clima e o velocímetro. Eles são pausados para economizar recursos, e as notificações do launcher ficam ocultas</string>
     <string name="percent_value">%1$d%%</string>
     <string name="module_media">Player</string>
 

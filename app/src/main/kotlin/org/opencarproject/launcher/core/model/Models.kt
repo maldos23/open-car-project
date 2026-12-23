@@ -124,6 +124,8 @@ data class LauncherSettings(
     val climateBarEverywhere: Boolean = false,
     /** The climate bar stays docked at the bottom over every app, which are resized above it (wm overscan, root adb). */
     val climateBarDocked: Boolean = false,
+    /** A connected phone (Android Auto / CarPlay) also takes the top bar's place, which stops its weather and speed updates and the decorative animations. */
+    val phoneCoversTopBar: Boolean = false,
     /** The user turned the stereo's own AC popup off here; the launcher keeps it off. */
     val hideNativeAcPopup: Boolean = false,
     /** Door/trunk/hood alert drawn by the launcher over every app instead of the stereo's own. */

@@ -25,6 +25,10 @@
     <string name="embedded_map_app_auto">自动</string>
     <string name="settings_embedded_map_scale">内嵌地图分辨率</string>
     <string name="settings_embedded_map_scale_note">分辨率越低，CPU 和 GPU 占用越少；地图会略显模糊。</string>
+    <string name="phone_projection_unavailable">在此显示手机画面需要端口 9876 上的 root adb，目前不可用。</string>
+    <string name="phone_projection_open">全屏打开</string>
+    <string name="settings_phone_covers_top">放大 Android Auto / CarPlay</string>
+    <string name="settings_phone_covers_top_desc">手机连接时，画面还会覆盖天气和车速表。它们会暂停以节省资源，桌面通知也会隐藏</string>
     <string name="percent_value">%1$d%%</string>
     <string name="module_media">播放器</string>
 
