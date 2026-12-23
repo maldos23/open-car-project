@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Climate bar:** the blue-to-red temperature bars now sit below each zone's temperature (driver
+  and passenger) instead of next to it, and only for the zones the car reports
+
 ## [0.22.0] - 2026-12-15
 
 ### Added

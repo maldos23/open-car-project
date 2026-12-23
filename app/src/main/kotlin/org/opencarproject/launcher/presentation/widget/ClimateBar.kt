@@ -10,11 +10,13 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -158,12 +160,15 @@ private val OFF = ClimateState(
     fanSpeed = 0, leftTemp = ClimateTemp.Unknown, rightTemp = ClimateTemp.Unknown,
 )
 
-/** "22°" next to [TEMP_BARS] rising bars lit up to the temperature, blue (cold) to red (hot). */
+/**
+ * "22°" over a horizontal strip of [TEMP_BARS] bars lit up to the temperature, blue (cold) to red
+ * (hot). The bars are gray while the climate is off and hidden when the car doesn't report a
+ * temperature for that zone.
+ */
 @Composable
 private fun TempWithBars(temp: ClimateTemp, on: Boolean, modifier: Modifier = Modifier) {
     val warmth = ClimateProtocol.warmth(temp)
-    val lit = warmth?.let { (it * (TEMP_BARS - 1)).toInt() + 1 } ?: 0
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = when (temp) {
                 ClimateTemp.Low -> stringResource(R.string.climate_temp_low)
@@ -174,18 +179,16 @@ private fun TempWithBars(temp: ClimateTemp, on: Boolean, modifier: Modifier = Mo
             style = MaterialTheme.typography.headlineMedium,
             color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.width(12.dp))
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            val off = MaterialTheme.colorScheme.outlineVariant
-            repeat(TEMP_BARS) { i ->
-                val target = if (on && i < lit) lerp(Cold, Hot, i / (TEMP_BARS - 1f)) else off
-                val color by animateColorAsState(target, tween(400), label = "bar$i")
-                Box(
-                    Modifier
-                        .width(6.dp)
-                        .height((10 + i * 3).dp)
-                        .background(color, RoundedCornerShape(3.dp)),
-                )
+        if (warmth != null) {
+            val lit = (warmth * (TEMP_BARS - 1)).toInt() + 1
+            Spacer(Modifier.height(2.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                val off = MaterialTheme.colorScheme.outlineVariant
+                repeat(TEMP_BARS) { i ->
+                    val target = if (on && i < lit) lerp(Cold, Hot, i / (TEMP_BARS - 1f)) else off
+                    val color by animateColorAsState(target, tween(400), label = "bar$i")
+                    Box(Modifier.size(width = 10.dp, height = 5.dp).background(color, RoundedCornerShape(3.dp)))
+                }
             }
         }
     }
