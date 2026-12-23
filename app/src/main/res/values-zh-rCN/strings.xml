@@ -357,4 +357,11 @@
     <string name="position_top">顶部</string>
     <string name="position_bottom">底部</string>
     <string name="seconds_short">%1$s 秒</string>
+    <string name="settings_startup">开机动画</string>
+    <string name="settings_startup_desc">车辆启动、屏幕唤醒时播放。点按屏幕可跳过；挂入倒挡时会立即关闭。</string>
+    <string name="startup_off">无</string>
+    <string name="startup_custom">自定义</string>
+    <string name="startup_custom_change">更换文件</string>
+    <string name="startup_custom_error">无法使用该文件，请选择视频或图片。</string>
+    <string name="startup_skip">跳过开机动画</string>
 </resources>
