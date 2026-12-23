@@ -3,6 +3,7 @@ package org.opencarproject.launcher
 import android.app.Application
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import org.opencarproject.launcher.data.source.PhoneLinkSource
 import org.opencarproject.launcher.data.source.SettingsDataSource
 import org.opencarproject.launcher.presentation.reverse.ReverseOverlay
 import org.opencarproject.launcher.presentation.update.UpdateNotifier
@@ -21,6 +22,7 @@ import org.opencarproject.launcher.presentation.common.MusicLevels
 class LauncherApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        PhoneLinkSource.start(this)
         MainScope().launch { SettingsDataSource(this@LauncherApp).settingsFlow.collect {
             ReverseOverlay.apply(this@LauncherApp, it)
             FloatingIsland.apply(this@LauncherApp, it)

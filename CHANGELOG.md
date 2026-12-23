@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Android Auto and CarPlay in the home screen:** when your phone connects through the head unit's
+  ZLink app, its screen appears by itself between the top bar and the dock, above the climate strip.
+  Your home screen comes back when it disconnects. Needs root adb, like the embedded map
+- **Larger Android Auto / CarPlay (Settings, off by default):** the phone also takes the place of the
+  weather and speedometer, which stop updating (GPS included) until it disconnects
+
 ## [0.23.0] - 2026-12-23
 
 ### Changed

@@ -15,6 +15,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -39,7 +41,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.navigationBarsPadding
 import org.opencarproject.launcher.core.util.requestUninstall
+import org.opencarproject.launcher.data.embed.EmbedSlot
 import org.opencarproject.launcher.data.embed.EmbeddedAppSession
+import org.opencarproject.launcher.data.source.PhoneLinkSource
 import org.opencarproject.launcher.presentation.common.AmbientClockEffect
 import org.opencarproject.launcher.presentation.common.MotionGlowOverlay
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -136,6 +140,7 @@ import org.opencarproject.launcher.presentation.widget.ClimateBar
 import org.opencarproject.launcher.presentation.widget.ClimateOverlay
 import org.opencarproject.launcher.data.source.ClimateSource
 import org.opencarproject.launcher.presentation.widget.NotificationsCard
+import org.opencarproject.launcher.presentation.widget.PhoneProjection
 import kotlinx.coroutines.launch
 
 /**
@@ -189,12 +194,17 @@ fun LauncherScreen(
     // "Back" ends editing.
     BackHandler(enabled = state.layoutMode == LayoutMode.EDIT) { viewModel.toggleEditMode() }
 
-    // Decorative loops tick together on one low-rate clock (see AmbientClock).
-    AmbientClockEffect(smooth = settings.smoothAnimations)
+    // Embedded app sessions outlive their card; close the map's once no such card is left.
+    val hasEmbeddedMap = state.items.any { it.kind == CatalogItemKind.EMBEDDED_MAP }
+    LaunchedEffect(hasEmbeddedMap) { if (!hasEmbeddedMap) EmbeddedAppSession.release(EmbedSlot.MAP) }
+    // A connected phone (Android Auto / CarPlay) takes the grid's place between the bars.
+    val phoneConnected by PhoneLinkSource.projecting.collectAsStateWithLifecycle()
+    val showPhone = phoneConnected && state.layoutMode == LayoutMode.NORMAL
+    val phoneCoversTopBar = showPhone && settings.phoneCoversTopBar
 
-    // Embedded app sessions outlive their card; close them once no such card is left.
-    val hasEmbeddedApp = state.items.any { it.kind == CatalogItemKind.EMBEDDED_MAP }
-    LaunchedEffect(hasEmbeddedApp) { if (!hasEmbeddedApp) EmbeddedAppSession.releaseAll() }
+    // Decorative loops tick together on one low-rate clock (see AmbientClock). Under a phone that
+    // covers nearly everything they freeze: each tick redraws the whole window.
+    if (!phoneCoversTopBar) AmbientClockEffect(smooth = settings.smoothAnimations)
 
     LauncherBackground(settings.background, particles = settings.gradientParticles)
     Scaffold(
@@ -235,9 +245,11 @@ fun LauncherScreen(
                 val shown = { element: DockElement -> element !in settings.hiddenElements }
                 // With no weather and not editing, the top bar would be empty: it collapses.
                 AnimatedVisibility(
-                    visible = shown(DockElement.WEATHER) || settings.speedScene || settings.showSpeedDial || state.layoutMode == LayoutMode.EDIT,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
+                    visible = !phoneCoversTopBar &&
+                        (shown(DockElement.WEATHER) || settings.speedScene || settings.showSpeedDial || state.layoutMode == LayoutMode.EDIT),
+                    // At once while the phone shows: each step would resize the embedded app.
+                    enter = if (showPhone) EnterTransition.None else expandVertically() + fadeIn(),
+                    exit = if (showPhone) ExitTransition.None else shrinkVertically() + fadeOut(),
                 ) {
                     TopBar(
                         layoutMode = state.layoutMode,
@@ -255,7 +267,8 @@ fun LauncherScreen(
                 // top and bottom bars stay fixed. Without that mode (or while editing) it doesn't slide.
                 HorizontalPager(
                     state = pagerState,
-                    userScrollEnabled = swipeMenu && state.layoutMode == LayoutMode.NORMAL,
+                    // Swipes on the phone's screen belong to the phone.
+                    userScrollEnabled = swipeMenu && state.layoutMode == LayoutMode.NORMAL && !showPhone,
                     // Swiping a fifth (not half) is enough to change pages: short
                     // gestures while driving.
                     flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapPositionalThreshold = 0.2f),
@@ -279,7 +292,8 @@ fun LauncherScreen(
                             LocalShowAppLabels provides settings.showAppLabels,
                             LocalModuleShape provides moduleShape,
                         ) {
-                            WidgetGrid(state = state, widgetHost = widgetHost, viewModel = viewModel)
+                            if (showPhone) PhoneProjection()
+                            else WidgetGrid(state = state, widgetHost = widgetHost, viewModel = viewModel)
                         }
                     }
                 }
@@ -384,7 +398,8 @@ fun LauncherScreen(
             }
 
             // Notification island at top center (above everything except the sheets).
-            NotificationIsland(Modifier.align(Alignment.TopCenter).padding(top = 8.dp), maxWidth = islandMaxWidth)
+            // Not over a phone that reaches the top edge: it shows its own calls, music and alerts there.
+            if (!phoneCoversTopBar) NotificationIsland(Modifier.align(Alignment.TopCenter).padding(top = 8.dp), maxWidth = islandMaxWidth)
 
             // The launcher's own climate popup, just above the dock (unless it floats over every app).
             val climateFloating by ClimateOverlay.active.collectAsStateWithLifecycle()

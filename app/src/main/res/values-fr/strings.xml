@@ -25,6 +25,10 @@
     <string name="embedded_map_app_auto">Automatique</string>
     <string name="settings_embedded_map_scale">Résolution de la carte intégrée</string>
     <string name="settings_embedded_map_scale_note">Plus basse, elle utilise moins le CPU et le GPU ; la carte est moins nette.</string>
+    <string name="phone_projection_unavailable">Afficher votre téléphone ici nécessite adb root sur le port 9876, indisponible pour le moment.</string>
+    <string name="phone_projection_open">Ouvrir en plein écran</string>
+    <string name="settings_phone_covers_top">Android Auto / CarPlay agrandi</string>
+    <string name="settings_phone_covers_top_desc">Quand votre téléphone est connecté, il couvre aussi la météo et le compteur. Ils sont mis en pause pour économiser les ressources, et les notifications du launcher sont masquées</string>
     <string name="percent_value">%1$d %%</string>
     <string name="module_media">Lecteur</string>
 

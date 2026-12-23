@@ -3,6 +3,7 @@ package org.opencarproject.launcher.presentation.settings
 import androidx.compose.material3.Button
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import org.opencarproject.launcher.data.source.PhoneLinkSource
 import org.opencarproject.launcher.core.pure.AppVersion
 import org.opencarproject.launcher.data.source.AppRelease
 import org.opencarproject.launcher.data.source.ForegroundSource
@@ -463,6 +464,12 @@ fun SettingsSheet(
                     onSelect = { v -> onChange { it.copy(embeddedMapScale = v) } },
                     note = stringResource(R.string.settings_embedded_map_scale_note),
                 )
+            }
+            val hasZLink = remember { context.packageManager.getLaunchIntentForPackage(PhoneLinkSource.ZLINK) != null }
+            if (hasZLink) {
+                SwitchRow(stringResource(R.string.settings_phone_covers_top), stringResource(R.string.settings_phone_covers_top_desc), settings.phoneCoversTopBar) { v ->
+                    onChange { it.copy(phoneCoversTopBar = v) }
+                }
             }
 
             Choice(
