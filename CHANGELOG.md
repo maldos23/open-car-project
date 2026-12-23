@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
   Suzuki or Honda, or your own video or picture. A tap skips it and reverse gear always removes it.
   Needs "display over other apps"
 
+### Fixed
+
+- **Climate bar:** it no longer covers the on-screen keyboard while typing in any app; the keyboard now opens over the bar. The docked strip hides while the keyboard is open and comes back when it closes
+
 ## [0.24.0] - 2026-12-23
 
 ### Added
