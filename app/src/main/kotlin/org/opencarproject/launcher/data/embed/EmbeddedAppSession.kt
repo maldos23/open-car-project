@@ -9,7 +9,6 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import dadb.AdbStream
-import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.core.pure.StackList
 import org.opencarproject.launcher.core.pure.TouchLine
 import org.opencarproject.launcher.core.pure.TouchPointer
@@ -20,6 +19,9 @@ import java.util.concurrent.TimeUnit
 
 /** Lifecycle of an [EmbeddedAppSession] as shown by the card. */
 enum class EmbedState { CONNECTING, RUNNING, UNAVAILABLE }
+
+/** Where on the home screen an app is embedded; each one has its own session. */
+enum class EmbedSlot { MAP, PHONE }
 
 /**
  * Runs [packageName] inside a SurfaceView: its surface backs a VirtualDisplay owned by the
@@ -123,8 +125,8 @@ class EmbeddedAppSession private constructor(
     fun pause() {
         watch?.cancel(false)
         watch = null
-        // The app itself may be what just covered the home screen (Android Auto starts its
-        // projection full screen when the phone connects). Opening it by hand from Home is not told apart.
+        // The app itself may be what just covered the home screen (the phone receiver may
+        // open its projection full screen). Opening it by hand from Home is not told apart.
         // ponytail: only catches it from Home; over another app it returns to the card on the next Home.
         if (keepInCard && !io.isShutdown) io.schedule(::returnToCard, 1, TimeUnit.SECONDS)
     }
@@ -162,7 +164,10 @@ class EmbeddedAppSession private constructor(
                 if (cold) {
                     val component = context.packageManager.getLaunchIntentForPackage(packageName)
                         ?.component?.flattenToShortString() ?: error("no launcher activity")
-                    adb.shell("am start -W -n $component")
+                    // Navigation apps: wait for the first draw (-W), as their splash hands off late.
+                    // The phone receiver: don't, so it starts at the card's size; ZLink crashes if
+                    // the move recreates its activity seconds after starting.
+                    adb.shell(if (keepInCard) "am start -n $component" else "am start -W -n $component")
                 }
                 // A splash activity hands off to a new task a moment later, so a cold start
                 // re-checks for a few seconds; later stray tasks are caught by [keepOnCard].
@@ -217,21 +222,21 @@ class EmbeddedAppSession private constructor(
     }
 
     companion object {
-        // One per module: the map and Android Auto run side by side.
-        private val sessions = mutableMapOf<CatalogItemKind, EmbeddedAppSession>()
+        // One per slot: the map keeps running while the phone is on screen.
+        private val sessions = mutableMapOf<EmbedSlot, EmbeddedAppSession>()
 
         /**
-         * The running session of the [module]'s card; if it ran another app, that one is released.
+         * The running session of the [slot]; if it ran another app, that one is released.
          * [keepInCard] also brings the app back when it opens itself full screen. Main thread.
          */
-        fun of(context: Context, module: CatalogItemKind, packageName: String, keepInCard: Boolean): EmbeddedAppSession {
-            if (sessions[module]?.packageName != packageName) release(module)
-            return sessions.getOrPut(module) { EmbeddedAppSession(context.applicationContext, packageName, keepInCard) }
+        fun of(context: Context, slot: EmbedSlot, packageName: String, keepInCard: Boolean): EmbeddedAppSession {
+            if (sessions[slot]?.packageName != packageName) release(slot)
+            return sessions.getOrPut(slot) { EmbeddedAppSession(context.applicationContext, packageName, keepInCard) }
         }
 
-        /** Closes the [module]'s session (its card is no longer on the home screen). Main thread. */
-        fun release(module: CatalogItemKind) {
-            sessions.remove(module)?.release()
+        /** Closes the [slot]'s session (its card is no longer on the home screen). Main thread. */
+        fun release(slot: EmbedSlot) {
+            sessions.remove(slot)?.release()
         }
 
         private const val NAME = "OpenCarEmbed"

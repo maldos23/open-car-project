@@ -64,7 +64,6 @@ class SystemCatalogSource(
         builtin(CatalogItemKind.CLIMATE, BuiltinKeys.CLIMATE, "Clima", "Temperatura y modos del aire acondicionado")
             .takeIf { ClimateSource.isAvailable(context) },
         builtin(CatalogItemKind.EMBEDDED_MAP, BuiltinKeys.EMBEDDED_MAP, "Mapa integrado", "Google Maps dentro de la tarjeta (requiere adb root)"),
-        builtin(CatalogItemKind.ANDROID_AUTO, BuiltinKeys.ANDROID_AUTO, "Android Auto", "Android Auto del teléfono dentro de la tarjeta (requiere adb root)"),
     )
 
     private fun builtin(kind: CatalogItemKind, key: String, title: String, description: String) = CatalogItem(

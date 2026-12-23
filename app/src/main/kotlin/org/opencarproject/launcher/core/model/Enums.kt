@@ -62,9 +62,6 @@ enum class CatalogItemKind {
 
     /** Maps app running inside the card on a virtual display (needs root adb on the device). */
     EMBEDDED_MAP,
-
-    /** The phone's Android Auto: a receiver app running inside the card, like [EMBEDDED_MAP]. */
-    ANDROID_AUTO,
 }
 
 /** Weather condition (groups Open-Meteo WMO codes). */

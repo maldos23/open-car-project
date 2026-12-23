@@ -8,10 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- **Android Auto module:** your phone's Android Auto inside a card on the home screen, above the
-  climate strip. It hosts a receiver app: Open Headunit if installed, otherwise the head unit's own
-  (such as ZLink). If the app opens full screen from Home when the phone connects, it returns to the
-  card. Needs root adb, like the embedded map; both can be on the home screen at once
+- **Android Auto and CarPlay in the home screen:** when your phone connects through the head unit's
+  ZLink app, its screen appears by itself between the top bar and the dock, above the climate strip.
+  Your home screen comes back when it disconnects. Needs root adb, like the embedded map
+- **Larger Android Auto / CarPlay (Settings, off by default):** the phone also takes the place of the
+  weather and speedometer, which stop updating (GPS included) until it disconnects
 
 ## [0.22.0] - 2026-12-15
 

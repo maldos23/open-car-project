@@ -35,6 +35,10 @@ object RootAdb {
         return client.also { clients[owner] = it }
     }
 
+    /** Whether a root shell is reachable (blocking I/O). */
+    fun available(context: Context): Boolean =
+        runCatching { connect(context, this) }.isSuccess.also { reset(this) }
+
     /** Drops the [owner]'s client, when it is done or after an I/O error so the next [connect] starts over. */
     @Synchronized
     fun reset(owner: Any) {

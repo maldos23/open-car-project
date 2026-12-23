@@ -32,9 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.opencarproject.launcher.R
-import org.opencarproject.launcher.core.model.CatalogItemKind
+import org.opencarproject.launcher.data.embed.EmbedSlot
 import org.opencarproject.launcher.data.embed.EmbedState
 import org.opencarproject.launcher.data.embed.EmbeddedAppSession
+import org.opencarproject.launcher.data.source.PhoneLinkSource
 
 /**
  * Navigation app (Google Maps/Waze) running live inside the card. Works only where the device's
@@ -47,8 +48,8 @@ fun EmbeddedMapCard(chosenPackage: String, renderScale: Float = 1f, modifier: Mo
     // The app chosen in Settings if still installed, else the default navigation app.
     val packageName = remember(chosenPackage) {
         chosenPackage.takeIf { pkg -> context.installedNavigationApps().any { it.packageName == pkg } }
-            // Receivers also answer `geo:`, but they belong to the Android Auto module: an app can't be in two cards.
-            ?: context.defaultNavigationApp()?.packageName?.takeIf { it !in ANDROID_AUTO_RECEIVERS }
+            // ZLink also answers `geo:`, but it belongs to [PhoneProjection]: an app can't be in two places.
+            ?: context.defaultNavigationApp()?.packageName?.takeIf { it != PhoneLinkSource.ZLINK }
             ?: context.installedNavigationApps().firstOrNull()?.packageName
     }
     if (packageName == null) {
@@ -58,7 +59,7 @@ fun EmbeddedMapCard(chosenPackage: String, renderScale: Float = 1f, modifier: Mo
     // A new app means a new display and session: the old app's task closes with its display.
     key(packageName) {
         EmbeddedApp(
-            CatalogItemKind.EMBEDDED_MAP, packageName, R.string.embedded_map_unavailable, R.string.embedded_map_open,
+            EmbedSlot.MAP, packageName, R.string.embedded_map_unavailable, R.string.embedded_map_open,
             modifier, renderScale,
         )
     }
@@ -68,7 +69,7 @@ fun EmbeddedMapCard(chosenPackage: String, renderScale: Float = 1f, modifier: Mo
 @SuppressLint("ClickableViewAccessibility")
 @Composable
 internal fun EmbeddedApp(
-    module: CatalogItemKind,
+    slot: EmbedSlot,
     packageName: String,
     @StringRes unavailable: Int,
     @StringRes openLabel: Int,
@@ -77,7 +78,7 @@ internal fun EmbeddedApp(
     keepInCard: Boolean = false,
 ) {
     val context = LocalContext.current
-    val session = remember(packageName) { EmbeddedAppSession.of(context, module, packageName, keepInCard) }
+    val session = remember(packageName) { EmbeddedAppSession.of(context, slot, packageName, keepInCard) }
     SideEffect { session.renderScale = renderScale }
     var state by remember(session) { mutableStateOf(session.state) }
     // Leaving composition only detaches: the app keeps running on the session's display.
