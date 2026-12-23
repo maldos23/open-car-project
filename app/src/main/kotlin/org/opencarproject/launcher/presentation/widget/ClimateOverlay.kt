@@ -87,7 +87,12 @@ object ClimateOverlay {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             // Not FLAG_NOT_TOUCHABLE: Android 12+ fades such windows to 80% (touch occlusion rules).
             // Docked: no limits, so the offset below can push it into the overscan strip.
+            // ALT_FOCUSABLE_IM with NOT_FOCUSABLE: still no focus, but the window stays behind the keyboard,
+            // which Android otherwise puts right above the app being typed in, so under every overlay.
+            // LAYOUT_IN_SCREEN: the keyboard shrinks the area below it, and would push the bar up.
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 if (docked) WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS else 0,
             PixelFormat.TRANSLUCENT,
         ).apply {

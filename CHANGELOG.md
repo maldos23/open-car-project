@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Climate bar:** it no longer covers the on-screen keyboard while typing in any app; the keyboard now opens over the bar
+
 ## [0.22.0] - 2026-12-15
 
 ### Added
