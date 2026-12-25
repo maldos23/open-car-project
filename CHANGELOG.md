@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-25
+
+### Added
+
+- **Navigation bar (Settings, off by default):** the launcher's own back, home and recents buttons,
+  simpler and matching its theme, drawn exactly over Android's in every app. Turn it on with one tap
+  on units with root, or in Accessibility. It uses an accessibility service that can't read the
+  screen; Android's own buttons stay underneath, so you are never left without them
+- **Your buttons, your way:** three icon styles, three sizes, four positions, black or theme-colored
+  bar, accent color, back on the right, fading when idle, and a fourth button for notifications, quick
+  settings or the assistant
+- **Gestures on the navigation bar:** hold Home for the assistant or Recents for split screen, and
+  swipe along the bar for the previous app. Every icon has its own small animation, the back arrow
+  turns down while the keyboard is open, and a dot tells you about new notifications
+
+### Screenshots
+
+**The new buttons:** simple icons on the launcher's own background; the home icon fills in on the home screen.
+
+![The launcher's back, home and recents buttons under the home screen](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.29.0/nav-bar-home.png)
+
+**In every app:** the back arrow turns down while the keyboard is open.
+
+![The navigation bar under the keyboard in another app](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.29.0/nav-bar-keyboard.png)
+
+**The setting:** a live preview, with one tap to turn it on with root.
+
+![Navigation bar options in Settings](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.29.0/nav-bar-setting.png)
+
 ## [0.28.0] - 2026-12-25
 
 ### Added
@@ -900,7 +929,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.28.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.29.0...develop
+[0.29.0]: https://github.com/maldos23/open-car-project/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/maldos23/open-car-project/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/maldos23/open-car-project/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/maldos23/open-car-project/compare/v0.25.2...v0.26.0

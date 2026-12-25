@@ -36,6 +36,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -102,6 +104,10 @@ object StartupOverlay {
     /** Lives as long as the window: time limit, reverse watch and picture loading. */
     private var scope: CoroutineScope? = null
     private var started = false
+
+    private val _covering = MutableStateFlow(false)
+    /** The animation has the whole screen: windows above it (the navigation bar) give way. */
+    val covering: StateFlow<Boolean> = _covering
 
     /** Follows the settings: called on every change from process start. */
     fun apply(context: Context, next: LauncherSettings) {
@@ -190,6 +196,7 @@ object StartupOverlay {
         }
         if (runCatching { windowManager(app).addView(view, params) }.isFailure) return false
         root = view
+        _covering.value = true
         return true
     }
 
@@ -286,6 +293,7 @@ object StartupOverlay {
         player?.release(); player = null
         root?.let { runCatching { windowManager(it.context).removeViewImmediate(it) } }
         root = null
+        _covering.value = false
     }
 
     private fun windowManager(context: Context) = context.getSystemService(WindowManager::class.java)

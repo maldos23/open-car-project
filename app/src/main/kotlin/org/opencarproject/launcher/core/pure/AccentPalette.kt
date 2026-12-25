@@ -65,6 +65,26 @@ object AccentPalette {
         return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
     }
 
+    /** The most legible of near-black and near-white over an opaque [background]. */
+    fun legibleOn(background: Int): Int = maxOf(INK_DARK, INK_LIGHT, compareBy { contrast(it, background) })
+
+    /** [preferred] if it stands out enough on [background] for an icon (WCAG 3:1), else the legible ink. */
+    fun iconOn(background: Int, preferred: Int): Int =
+        if (contrast(preferred, background) >= 3.0) preferred else legibleOn(background)
+
+    /** How far [icon] can fade over [background], down to half, and still be told apart (WCAG 3:1). */
+    fun dimAlpha(icon: Int, background: Int): Float =
+        (10..19).map { it / 20f }.firstOrNull { contrast(blend(icon, background, it), background) >= 3.0 } ?: 1f
+
+    private fun blend(over: Int, under: Int, alpha: Float): Int = listOf(16, 8, 0).fold(0xFF shl 24) { argb, shift ->
+        val a = (over shr shift) and 0xFF
+        val b = (under shr shift) and 0xFF
+        argb or ((b + (a - b) * alpha).toInt() shl shift)
+    }
+
+    private const val INK_DARK = 0xFF171C20.toInt()
+    private const val INK_LIGHT = 0xFFDEE4EA.toInt()
+
     private fun luminance(argb: Int): Double {
         fun lin(channel: Int): Double {
             val c = channel / 255.0
