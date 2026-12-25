@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AppBlocking
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
@@ -60,13 +61,15 @@ fun DockFavorites(
     onRemove: (String) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Shortcuts whose app is gone: shown as unavailable; tapping one offers to remove it. */
+    missing: Set<String> = emptySet(),
 ) {
     val visible = apps.take(capacity)
     // In edit mode, each free space shows as an outlined slot, making the limit visible.
     val freeSlots = if (editing) (capacity - visible.size).coerceAtLeast(0) else 0
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (plusFirst) repeat(freeSlots) { EmptySlot(size, onAdd) }
-        visible.forEach { key -> FavoriteIcon(key, size, editing, onLaunch, onRemove) }
+        visible.forEach { key -> FavoriteIcon(key, size, editing, key in missing, onLaunch, onRemove) }
         if (!plusFirst) repeat(freeSlots) { EmptySlot(size, onAdd) }
     }
 }
@@ -102,12 +105,14 @@ private fun FavoriteIcon(
     key: String,
     size: DockIconSize,
     editing: Boolean,
+    missing: Boolean,
     onLaunch: (String) -> Unit,
     onRemove: (String) -> Unit,
 ) {
     val iconSize = size.iconDp.dp
-    // Just the logo, without the adaptive icon's background shape.
-    val icon = rememberAppIcon(key, sizePx = with(LocalDensity.current) { iconSize.roundToPx() }, withoutBackground = true)
+    // Just the logo, without the adaptive icon's background shape. Not asked for while the app is
+    // gone: the cache would still have it, and asking again on return loads the reinstalled app's.
+    val icon = if (missing) null else rememberAppIcon(key, sizePx = with(LocalDensity.current) { iconSize.roundToPx() }, withoutBackground = true)
     Box(Modifier.size(size.slotDp.dp), contentAlignment = Alignment.Center) {
         Box(
             Modifier
@@ -116,7 +121,14 @@ private fun FavoriteIcon(
                 .clickable(enabled = !editing) { onLaunch(key) },
             contentAlignment = Alignment.Center,
         ) {
-            if (icon != null) {
+            if (missing) {
+                Icon(
+                    Icons.Rounded.AppBlocking,
+                    contentDescription = stringResource(R.string.app_missing),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(iconSize),
+                )
+            } else if (icon != null) {
                 Image(icon, contentDescription = null, modifier = Modifier.size(iconSize))
             } else {
                 Icon(Icons.Rounded.Apps, contentDescription = null, modifier = Modifier.size(iconSize))

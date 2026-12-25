@@ -57,13 +57,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AppBlocking
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -72,6 +75,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -114,6 +118,7 @@ import org.opencarproject.launcher.core.model.TemperatureUnit
 import org.opencarproject.launcher.core.model.WeatherPosition
 import org.opencarproject.launcher.core.pure.IslandGap
 import org.opencarproject.launcher.core.pure.IslandSpot
+import org.opencarproject.launcher.core.pure.MissingApps
 import org.opencarproject.launcher.core.pure.SpeedUnits
 import org.opencarproject.launcher.core.pure.TopBarSides
 import org.opencarproject.launcher.core.model.PanelState
@@ -240,6 +245,10 @@ fun LauncherScreen(
         val pagerState = rememberPagerState(initialPage = HOME_PAGE) { 2 }
         val scope = rememberCoroutineScope()
         val apps = remember(state.catalog) { state.catalog.filter { it.kind == CatalogItemKind.APP } }
+        val missingApps = remember(state.catalog, state.items, settings.dockLeftApps, settings.dockRightApps) {
+            val placed = state.items.filter { it.kind == CatalogItemKind.APP }.map { it.componentKey }
+            MissingApps.of(placed + settings.dockLeftApps + settings.dockRightApps, state.catalog)
+        }
         val launchFromMenu = { app: CatalogItem ->
             viewModel.onLaunchApp(app.key)
             drawerOpen = false
@@ -327,7 +336,7 @@ fun LauncherScreen(
                             LocalModuleShape provides moduleShape,
                         ) {
                             if (showPhone) PhoneProjection()
-                            else WidgetGrid(state = state, widgetHost = widgetHost, viewModel = viewModel)
+                            else WidgetGrid(state = state, widgetHost = widgetHost, viewModel = viewModel, missingApps = missingApps)
                         }
                     }
                 }
@@ -384,6 +393,7 @@ fun LauncherScreen(
                             onLaunch = viewModel::onLaunchApp,
                             onRemove = { viewModel.onDockAppRemove(DockSide.LEFT, it) },
                             onAdd = { dockPickerSide = DockSide.LEFT },
+                            missing = missingApps,
                         )
                     }
                     // Fully qualified name: inside the Column the ColumnScope variant would be resolved.
@@ -413,6 +423,7 @@ fun LauncherScreen(
                             onLaunch = viewModel::onLaunchApp,
                             onRemove = { viewModel.onDockAppRemove(DockSide.RIGHT, it) },
                             onAdd = { dockPickerSide = DockSide.RIGHT },
+                            missing = missingApps,
                         )
                         Spacer(Modifier.width(8.dp))
                         Row(Modifier.onSizeChanged { rightFixed = it.width }, verticalAlignment = Alignment.CenterVertically) {
@@ -495,6 +506,12 @@ fun LauncherScreen(
                         glowDemo = true
                     },
                     onElementVisibilityChange = viewModel::onElementVisibilityChange,
+                    onLockLayoutChange = viewModel::onLockLayoutChange,
+                    onEditHome = {
+                        settingsOpen = false
+                        scope.launch { pagerState.scrollToPage(HOME_PAGE) }
+                        viewModel.enterEditMode()
+                    },
                     onGridChange = { viewModel.onGridChange(it.copy(columns = it.columns * LayoutDefinition.COLUMN_SCALE)) },
                     onDismiss = { settingsOpen = false },
                     nativeAcPopup = nativeAcPopup,
@@ -521,6 +538,11 @@ fun LauncherScreen(
                     },
                     onDismiss = { dockPickerSide = null },
                 )
+            }
+
+            val brokenShortcut by viewModel.brokenShortcut.collectAsStateWithLifecycle()
+            if (brokenShortcut != null) {
+                BrokenShortcutDialog(onRemove = viewModel::onBrokenShortcutRemove, onDismiss = viewModel::onBrokenShortcutDismiss)
             }
 
             if (!swipeMenu && drawerOpen) {
@@ -708,6 +730,26 @@ private fun DockItem(visible: Boolean, content: @Composable () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) { content() }
     }
+}
+
+/** A shortcut whose app can't be opened: explains why and offers to remove it. */
+@Composable
+private fun BrokenShortcutDialog(onRemove: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Rounded.AppBlocking, contentDescription = null) },
+        title = { Text(stringResource(R.string.app_missing)) },
+        text = {
+            MatchSystemBarsInDialog()
+            Text(stringResource(R.string.app_missing_desc))
+        },
+        confirmButton = {
+            Button(onClick = onRemove, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.app_missing_remove)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.close)) }
+        },
+    )
 }
 
 /** Dock bell with the total notification count in a badge. */

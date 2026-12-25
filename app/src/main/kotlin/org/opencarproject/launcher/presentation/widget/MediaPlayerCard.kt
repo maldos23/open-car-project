@@ -92,6 +92,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.scale
 import org.opencarproject.launcher.core.pure.VibrantColor
+import org.opencarproject.launcher.core.util.hasMusicApp
+import org.opencarproject.launcher.core.util.openMusicApp
 import org.opencarproject.launcher.data.source.MediaSessionSource
 import org.opencarproject.launcher.data.source.NowPlaying
 import org.opencarproject.launcher.presentation.common.rememberAppIcon
@@ -119,6 +121,7 @@ fun MediaPlayerCard(modifier: Modifier = Modifier) {
         onDispose { MediaSessionSource.stop() }
     }
     val current by MediaSessionSource.nowPlaying.collectAsStateWithLifecycle()
+    val hasMusicApp = rememberOnResume { hasMusicApp() }
 
     // Background: an animated gradient of the artwork's colors (or the theme primary); each color
     // blends smoothly into the next track's.
@@ -151,7 +154,11 @@ fun MediaPlayerCard(modifier: Modifier = Modifier) {
                 drawBlob(c, 0.5f + 0.45f * cos(2 * t + 2.1f), 0.5f + 0.4f * sin(t + 2.1f))
                 drawBlob(a, 0.5f + 0.35f * cos(t + 4.2f), 0.5f + 0.45f * sin(t + 4.2f))
             }
-            .clickable { openPlayer(context, current) },
+            // With nothing to resume it opens the music app; without one it isn't a button.
+            .clickable(
+                enabled = current != null || hasMusicApp,
+                onClickLabel = if (current == null) stringResource(R.string.media_open_app) else null,
+            ) { if (current != null) openPlayer(context, current) else context.openMusicApp() },
     ) {
         CompositionLocalProvider(LocalContentColor provides onBg) {
             AnimatedContent(

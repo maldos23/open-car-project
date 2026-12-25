@@ -6,6 +6,41 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-25
+
+### Added
+
+- **Edit home screen (Settings):** a visible way to start editing, besides holding a finger on the
+  home screen
+- **Lock home screen (Settings, off by default):** holding a finger on the home screen no longer
+  starts editing it
+- **Music card:** with nothing playing, tapping it opens your music app
+
+### Changed
+
+- **Editing the home screen** now needs a longer hold (0.8 s), so a slow press on a bumpy road doesn't
+  start it by accident. Over the built-in map it stays as it was
+
+### Fixed
+
+- **Shortcuts to uninstalled or disabled apps** no longer stay blank and dead: they are marked as not
+  available, and tapping one offers to remove it from the home screen and the bar
+
+### Screenshots
+
+**Edit and lock:** both are in Settings, below the grid size.
+
+![Edit home screen button and Lock home screen switch in Settings](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.30.0/edit-and-lock-settings.png)
+
+**On the home screen:** a shortcut whose app is gone keeps its name and gets a mark, here and in the bar.
+Tapping the idle music card opens your music app.
+
+![A marked shortcut next to the music card with nothing playing](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.30.0/idle-player-and-missing-app.png)
+
+**Clean up with a tap:** tapping a marked shortcut offers to remove it.
+
+![Dialog offering to remove the shortcuts of an app that is not available](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.30.0/remove-shortcut.png)
+
 ## [0.29.2] - 2026-12-25
 
 ### Fixed
@@ -956,7 +991,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.29.2...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.30.0...develop
+[0.30.0]: https://github.com/maldos23/open-car-project/compare/v0.29.2...v0.30.0
 [0.29.2]: https://github.com/maldos23/open-car-project/compare/v0.29.1...v0.29.2
 [0.29.1]: https://github.com/maldos23/open-car-project/compare/v0.29.0...v0.29.1
 [0.29.0]: https://github.com/maldos23/open-car-project/compare/v0.28.0...v0.29.0

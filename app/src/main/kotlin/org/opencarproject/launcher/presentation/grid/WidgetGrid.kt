@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -39,15 +40,19 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.core.model.Cell
 import org.opencarproject.launcher.core.model.DragPhase
 import org.opencarproject.launcher.core.model.GridSpec
 import org.opencarproject.launcher.core.model.LauncherUiState
 import org.opencarproject.launcher.core.model.LayoutMode
 import org.opencarproject.launcher.core.model.PlacedItem
+import org.opencarproject.launcher.core.pure.EditHold
 import org.opencarproject.launcher.core.pure.GridMath
+import org.opencarproject.launcher.core.pure.MissingApps
 import org.opencarproject.launcher.core.ui.theme.Dimens
 import org.opencarproject.launcher.data.widget.LauncherAppWidgetHost
 import org.opencarproject.launcher.presentation.launcher.LauncherViewModel
@@ -70,17 +75,23 @@ fun WidgetGrid(
     widgetHost: LauncherAppWidgetHost?,
     viewModel: LauncherViewModel,
     modifier: Modifier = Modifier,
+    /** Shortcuts whose app is gone (see [MissingApps]). */
+    missingApps: Set<String> = emptySet(),
 ) {
     val view = LocalView.current
+    val current by rememberUpdatedState(state)
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .testTag("widget-grid")
             .then(
                 if (state.layoutMode == LayoutMode.NORMAL) {
-                    Modifier.longPressAnywhere {
-                        view.haptic(EditHaptic.PICK_UP)
-                        viewModel.enterEditMode()
+                    Modifier.longPressAnywhere(
+                        holdMillis = { at, size, system ->
+                            EditHold.millis(at.x, at.y, size.width, size.height, current.grid, current.items, system)
+                        },
+                    ) {
+                        view.haptic(if (viewModel.enterEditMode()) EditHaptic.PICK_UP else EditHaptic.REJECT)
                     }
                 } else {
                     Modifier
@@ -156,6 +167,7 @@ fun WidgetGrid(
                     layoutMode = state.layoutMode,
                     lifted = moving || resizing,
                     invalid = invalid && (moving || resizing),
+                    missing = item.kind == CatalogItemKind.APP && item.componentKey in missingApps,
                     onDragOffset = { dragOffset = it },
                     widgetHost = widgetHost,
                     viewModel = viewModel,
@@ -205,13 +217,17 @@ private fun GridDots(grid: GridSpec, cellWidthDp: Dp, cellHeightDp: Dp) {
 /**
  * Long press anywhere (cards, their buttons, system widgets or empty slots).
  * Observes in the `Initial` pass, before the children, without consuming: a normal tap reaches them
- * intact. Only if the finger stays still for the long-press timeout does the action fire and
- * the rest of the gesture get consumed, so the child doesn't also receive a click.
+ * intact. Only if the finger stays still for [holdMillis] (given where it is, the grid's size and the
+ * system's long-press timeout) does the action fire and the rest of the gesture get consumed, so the
+ * child doesn't also receive a click.
  */
-private fun Modifier.longPressAnywhere(onLongPress: () -> Unit): Modifier = pointerInput(Unit) {
+private fun Modifier.longPressAnywhere(
+    holdMillis: (Offset, IntSize, Long) -> Long,
+    onLongPress: () -> Unit,
+): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+        val released = withTimeoutOrNull(holdMillis(down.position, size, viewConfiguration.longPressTimeoutMillis)) {
             while (true) {
                 val change = awaitPointerEvent(PointerEventPass.Initial).changes
                     .firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true

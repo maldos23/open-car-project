@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AppBlocking
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -111,6 +112,8 @@ fun PlacedItemCard(
     layoutMode: LayoutMode,
     lifted: Boolean,
     invalid: Boolean,
+    /** App shortcut whose app is gone: shown as unavailable; tapping it offers to remove it. */
+    missing: Boolean,
     onDragOffset: (Offset) -> Unit,
     widgetHost: LauncherAppWidgetHost?,
     viewModel: LauncherViewModel,
@@ -239,7 +242,7 @@ fun PlacedItemCard(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-                CatalogItemKind.APP -> AppContent(item, span)
+                CatalogItemKind.APP -> if (missing) MissingAppContent(item) else AppContent(item, span)
                 CatalogItemKind.MAP -> NavigationCard()
                 CatalogItemKind.MEDIA -> MediaPlayerCard()
                 CatalogItemKind.NOTIFICATIONS -> NotificationsCard()
@@ -417,6 +420,27 @@ private fun AppContent(item: PlacedItem, span: Cell) {
         // Just the logo (no background shape), like the bar shortcuts.
         val icon = rememberAppIcon(item.componentKey, sizePx = with(LocalDensity.current) { iconSize.roundToPx() }, withoutBackground = true)
         AppIconAndLabel(item, icon, iconSize, showLabel)
+    }
+}
+
+/** Shortcut to an app that is gone: a dimmed glyph and always its name, to tell which one it was. */
+@Composable
+private fun MissingAppContent(item: PlacedItem) {
+    Column(
+        Modifier.fillMaxSize().padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        Icon(Icons.Rounded.AppBlocking, contentDescription = stringResource(R.string.app_missing), tint = color, modifier = Modifier.size(36.dp))
+        Text(
+            text = item.title,
+            color = color,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
