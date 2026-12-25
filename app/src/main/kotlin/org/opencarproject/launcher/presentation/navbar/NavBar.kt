@@ -12,11 +12,10 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -41,6 +40,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -196,13 +196,16 @@ private fun Bar(settings: LauncherSettings, state: NavBarState, onCommand: (NavC
     var dragged by remember { mutableFloatStateOf(0f) }
     val swipePx = with(LocalDensity.current) { SWIPE.toPx() }
     val pullPx = with(LocalDensity.current) { PULL.toPx() }
-    val drag = rememberDraggableState { delta ->
+    val follow = { delta: Float ->
         val before = abs(dragged) >= swipePx
         dragged += delta
         // A tick where letting go starts to count.
         if (abs(dragged) >= swipePx != before) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         scope.launch { pull.snapTo(NavBarMath.rubberBand(dragged, pullPx)) }
+        Unit
     }
+    val release = { scope.launch { pull.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium)) }; Unit }
+    val command by rememberUpdatedState(onCommand)
     BoxWithConstraints(
         modifier
             .fillMaxSize()
@@ -210,17 +213,15 @@ private fun Bar(settings: LauncherSettings, state: NavBarState, onCommand: (NavC
             // Only watches: the buttons still get every touch.
             .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); touches++ } },
     ) {
-        val swipe = Modifier.draggable(
-            drag,
-            if (maxHeight > maxWidth) Orientation.Vertical else Orientation.Horizontal,
-            onDragStarted = { dragged = 0f },
-            onDragStopped = {
-                if (abs(dragged) >= swipePx) onCommand(NavCommand.PREVIOUS_APP)
-                pull.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
-            },
-        )
         // On a side bar back stays at the bottom, the nearest to the hand, as on Android's.
         val vertical = maxHeight > maxWidth
+        val swipe = Modifier.pointerInput(vertical, swipePx) {
+            val start = { _: Offset -> dragged = 0f }
+            // Only a lifted finger counts: the system also ends the gesture, when an app goes full screen.
+            val end = { if (abs(dragged) >= swipePx) command(NavCommand.PREVIOUS_APP); release() }
+            if (vertical) detectVerticalDragGestures(start, end, release) { change, delta -> change.consume(); follow(delta) }
+            else detectHorizontalDragGestures(start, end, release) { change, delta -> change.consume(); follow(delta) }
+        }
         val buttons = buttonsOf(settings).let { if (settings.navBackOnRight != vertical) it.reversed() else it }
         val length = if (vertical) maxHeight.value else maxWidth.value
         val slot = NavBarMath.slot(buttons.size, length, settings.navIconSize.slotDp.toFloat())

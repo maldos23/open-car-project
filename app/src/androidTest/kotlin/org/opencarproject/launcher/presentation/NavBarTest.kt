@@ -91,6 +91,17 @@ class NavBarTest {
     }
 
     @Test
+    fun aSwipeCutShortByTheSystemDoesNothing() {
+        show()
+        button(R.string.nav_home).performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(-30 * density, 0f)) }
+            cancel()
+        }
+        rule.runOnIdle { assertEquals(emptyList<NavCommand>(), commands) }
+    }
+
+    @Test
     fun backSaysThatItHidesTheKeyboard() {
         show()
         state = NavBarState(keyboardOpen = true)
