@@ -40,6 +40,7 @@
     <string name="edit_done">Terminer la modification</string>
     <string name="grid_no_space">Plus de place sur la grille. Retirez ou réduisez un élément d\'abord.</string>
     <string name="widget_unavailable">Ce widget n\'est plus disponible.</string>
+    <string name="layout_locked">L\'écran d\'accueil est verrouillé. Déverrouillez-le dans les Paramètres.</string>
     <string name="app_missing">App indisponible</string>
     <string name="app_missing_desc">Elle a peut-être été désinstallée ou désactivée. Retirer ses raccourcis de l\'écran d\'accueil et de la barre ?</string>
     <string name="app_missing_remove">Retirer</string>
@@ -225,6 +226,9 @@
     <string name="settings_columns">Colonnes</string>
     <string name="settings_rows">Lignes</string>
     <string name="settings_grid_error">Tous les éléments ne tiennent pas en %1$d × %2$d. Retirez-en un d\'abord.</string>
+    <string name="settings_edit_home">Modifier l\'écran d\'accueil</string>
+    <string name="settings_lock_layout">Verrouiller l\'écran d\'accueil</string>
+    <string name="settings_lock_layout_desc">Garder le doigt sur l\'écran d\'accueil n\'ouvre plus la modification.</string>
     <string name="settings_weather_attribution">Données météo : Open-Meteo.com (CC BY 4.0)</string>
     <string name="stepper_decrease">Moins de %1$s</string>
     <string name="stepper_increase">Plus de %1$s</string>

@@ -62,6 +62,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -172,6 +173,9 @@ fun SettingsSheet(
     onMotionGlowSmoothnessChange: (Float) -> Unit,
     onMotionGlowTest: () -> Unit,
     onElementVisibilityChange: (DockElement, Boolean) -> Unit,
+    onLockLayoutChange: (Boolean) -> Unit,
+    /** Closes the settings and opens the home screen's edit mode. */
+    onEditHome: () -> Unit,
     onGridChange: (GridSpec) -> Unit,
     onDismiss: () -> Unit,
     /** The head unit's own AC popup (null: no vendor CAN app, the option is hidden). */
@@ -596,6 +600,14 @@ fun SettingsSheet(
                     )
                 }
             }
+
+            // The visible way into edit mode, besides the long press.
+            FilledTonalButton(onClick = onEditHome, enabled = !settings.lockLayout, modifier = Modifier.height(48.dp)) {
+                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_edit_home))
+            }
+            SwitchRow(stringResource(R.string.settings_lock_layout), stringResource(R.string.settings_lock_layout_desc), settings.lockLayout, onCheckedChange = onLockLayoutChange)
 
             if (nativeAcPopup != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

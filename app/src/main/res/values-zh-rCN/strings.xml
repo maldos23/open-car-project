@@ -40,6 +40,7 @@
     <string name="edit_done">完成编辑</string>
     <string name="grid_no_space">网格中没有空间。请先移除或缩小某个项目。</string>
     <string name="widget_unavailable">该小组件已不可用。</string>
+    <string name="layout_locked">主屏幕已锁定。请在设置中解锁。</string>
     <string name="app_missing">应用不可用</string>
     <string name="app_missing_desc">该应用可能已被卸载或停用。要从主屏幕和底栏移除其快捷方式吗？</string>
     <string name="app_missing_remove">移除</string>
@@ -225,6 +226,9 @@
     <string name="settings_columns">列</string>
     <string name="settings_rows">行</string>
     <string name="settings_grid_error">%1$d × %2$d 放不下所有项目。请先移除一些。</string>
+    <string name="settings_edit_home">编辑主屏幕</string>
+    <string name="settings_lock_layout">锁定主屏幕</string>
+    <string name="settings_lock_layout_desc">长按主屏幕不再进入编辑模式。</string>
     <string name="settings_weather_attribution">天气数据：Open-Meteo.com（CC BY 4.0）</string>
     <string name="stepper_decrease">减少%1$s</string>
     <string name="stepper_increase">增加%1$s</string>

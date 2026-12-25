@@ -6,6 +6,7 @@ import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.core.model.Cell
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.LayoutDefinition
+import org.opencarproject.launcher.core.model.LayoutMode
 import org.opencarproject.launcher.core.model.PlacedItem
 import org.opencarproject.launcher.domain.repository.CatalogRepository
 import org.opencarproject.launcher.domain.repository.LayoutRepository
@@ -40,7 +41,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -86,6 +89,41 @@ class LauncherViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf("app-pkg/c"), repo.state.value.items.map { it.id })
+    }
+
+    @Test
+    fun lockedLayout_rejectsEditMode() = runTest(dispatcher) {
+        val vm = viewModel(SlowLayoutRepository(LayoutDefinition()), LauncherSettings(lockLayout = true))
+        val messages = mutableListOf<Int>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
+        advanceUntilIdle()
+
+        assertFalse(vm.enterEditMode())
+        advanceUntilIdle()
+        assertEquals(LayoutMode.NORMAL, vm.uiState.value.layoutMode)
+        assertEquals(listOf(R.string.layout_locked), messages)
+
+        vm.onLockLayoutChange(false)
+        advanceUntilIdle()
+        assertTrue(vm.enterEditMode())
+        advanceUntilIdle()
+        assertEquals(LayoutMode.EDIT, vm.uiState.value.layoutMode)
+    }
+
+    @Test
+    fun locking_endsTheEditInProgress() = runTest(dispatcher) {
+        val vm = viewModel(SlowLayoutRepository(LayoutDefinition()))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        advanceUntilIdle()
+        vm.enterEditMode()
+        advanceUntilIdle()
+        assertEquals(LayoutMode.EDIT, vm.uiState.value.layoutMode)
+
+        vm.onLockLayoutChange(true)
+        advanceUntilIdle()
+        assertEquals(LayoutMode.NORMAL, vm.uiState.value.layoutMode)
+        assertTrue(vm.settings.value.lockLayout)
     }
 
     @Test
