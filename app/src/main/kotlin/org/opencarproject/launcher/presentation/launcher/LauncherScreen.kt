@@ -1,5 +1,9 @@
 package org.opencarproject.launcher.presentation.launcher
 
+import kotlinx.coroutines.delay
+import org.opencarproject.launcher.presentation.common.undoTimeoutMs
+import org.opencarproject.launcher.presentation.common.UndoBar
+import org.opencarproject.launcher.core.model.Removal
 import org.opencarproject.launcher.presentation.common.SceneHeight
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntOffset
@@ -474,9 +478,38 @@ fun LauncherScreen(
                 onShownChange = { islandShown = it },
             )
 
-            // The launcher's own climate popup, just above the dock (unless it floats over every app).
-            val climateFloating by ClimateOverlay.active.collectAsStateWithLifecycle()
-            if (settings.climateBar && !climateFloating) ClimateBar(Modifier.align(Alignment.BottomCenter).padding(bottom = 104.dp))
+            // What was just removed can be put back for a few seconds; each removal starts the wait again.
+            val removals by viewModel.removals.collectAsStateWithLifecycle()
+            val undoMs = undoTimeoutMs(UNDO_REMOVAL_MS)
+            LaunchedEffect(removals) {
+                if (removals.isNotEmpty()) {
+                    delay(undoMs)
+                    viewModel.onRemovalsExpired()
+                }
+            }
+            // Kept while the bar fades out, when there is nothing left to undo.
+            var lastRemoval by remember { mutableStateOf<Removal?>(null) }
+            removals.lastOrNull()?.let { lastRemoval = it }
+            // Just above the dock, one over the other so neither hides the other.
+            Column(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 104.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AnimatedVisibility(
+                    visible = removals.isNotEmpty(),
+                    enter = fadeIn() + slideInVertically { it / 2 },
+                    exit = fadeOut() + slideOutVertically { it / 2 },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                ) {
+                    UndoBar(
+                        text = stringResource(if (lastRemoval is Removal.DockShortcut) R.string.removed_from_bar else R.string.removed_from_home),
+                        onUndo = viewModel::onUndoRemoval,
+                    )
+                }
+                // The launcher's own climate popup (unless it floats over every app).
+                val climateFloating by ClimateOverlay.active.collectAsStateWithLifecycle()
+                if (settings.climateBar && !climateFloating) ClimateBar(Modifier.padding(top = 8.dp))
+            }
 
             if (settingsOpen) {
                 val nativeAcPopup by remember(context) { ClimateSource.nativePopup(context) }.collectAsStateWithLifecycle(null)
@@ -785,6 +818,9 @@ private fun NotificationsSheet(onDismiss: () -> Unit) {
         NotificationsCard(Modifier.fillMaxWidth().fillMaxHeight(0.8f).padding(horizontal = 12.dp))
     }
 }
+
+/** Time to put back a card or shortcut after removing it. */
+private const val UNDO_REMOVAL_MS = 6_000L
 
 /** Horizontal pager pages: the apps to the right of the home screen. */
 private const val HOME_PAGE = 0

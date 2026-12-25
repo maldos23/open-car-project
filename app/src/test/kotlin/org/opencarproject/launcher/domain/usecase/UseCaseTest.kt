@@ -1,5 +1,7 @@
 package org.opencarproject.launcher.domain.usecase
 
+import org.opencarproject.launcher.core.pure.JsonLayoutCodec
+import org.opencarproject.launcher.core.model.GridSpec
 import org.opencarproject.launcher.core.model.CatalogItem
 import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.core.model.Cell
@@ -154,7 +156,6 @@ class UseCaseTest {
     @Test
     fun removeItem_deletesEntry() = runTest {
         val repo = FakeLayoutRepository()
-        val host = FakeWidgetHost()
         val current = LayoutDefinition(
             items = listOf(
                 PlacedItem(
@@ -169,10 +170,41 @@ class UseCaseTest {
                 ),
             ),
         )
-        val removeItem = RemoveItem(host, repo)
+        val removeItem = RemoveItem(repo)
 
         val result = removeItem(current, "widget-7")
         assertTrue(result.items.isEmpty())
+        // Still allocated, so it can be put back; the saved layout remembers it.
+        assertEquals(listOf(7), result.removedWidgetIds)
+        assertEquals(result, JsonLayoutCodec().decode(JsonLayoutCodec().encode(result)))
+
+        val restored = RestoreItem(repo)(result, current.items.single())
+        assertEquals(current, restored)
+    }
+
+    @Test
+    fun restoreItem_goesToTheNearestFreeCell_orNowhereIfFull() = runTest {
+        val restore = RestoreItem(FakeLayoutRepository())
+        val removed = item("a", Cell(0, 0))
+        val taken = LayoutDefinition(grid = GridSpec(columns = 2, rows = 1), items = listOf(item("b", Cell(0, 0))))
+        assertEquals(Cell(0, 1), restore(taken, removed)?.items?.last()?.cell)
+
+        val full = taken.copy(items = taken.items + item("c", Cell(0, 1)))
+        assertEquals(null, restore(full, removed))
+    }
+
+    @Test
+    fun releaseRemovedWidgets_neverFreesOneOnTheHomeScreen() = runTest {
+        val deleted = mutableListOf<Int>()
+        val host = object : WidgetHostGateway by FakeWidgetHost() {
+            override fun deleteWidget(appWidgetId: Int) { deleted += appWidgetId }
+        }
+        val placed = item("w", Cell(0, 0)).copy(kind = CatalogItemKind.WIDGET, widgetId = 7)
+        val release = ReleaseRemovedWidgets(host, FakeLayoutRepository())
+
+        val result = release(LayoutDefinition(items = listOf(placed), removedWidgetIds = listOf(7, 8)))
+        assertEquals(listOf(8), deleted)
+        assertEquals(emptyList<Int>(), result.removedWidgetIds)
     }
 
     private fun item(id: String, cell: Cell, span: Cell = Cell(1, 1)) = PlacedItem(

@@ -134,20 +134,24 @@ object GridMath {
     fun refit(items: List<PlacedItem>, grid: GridSpec): List<PlacedItem>? {
         val placed = mutableListOf<PlacedItem>()
         for (item in items.sortedWith(compareBy({ it.cell.row }, { it.cell.column }))) {
-            val maxSpan = Cell(item.span.row.coerceIn(1, grid.rows), item.span.column.coerceIn(1, grid.columns))
-            val home = clampCell(item.cell, maxSpan, grid)
-            val fitted = if (placed.none { overlaps(it, home, maxSpan) }) {
-                item.copy(cell = home, span = maxSpan)
-            } else {
-                // From largest to smallest area: shrink only as much as needed.
-                shrinkingSpans(maxSpan).firstNotNullOfOrNull { span ->
-                    nearestFreeCell(grid, placed, span, item.cell)?.let { item.copy(cell = it, span = span) }
-                } ?: return null
-            }
-            placed += fitted
+            placed += fit(item, placed, grid) ?: return null
         }
         val byId = placed.associateBy { it.id }
         return items.map { byId.getValue(it.id) }
+    }
+
+    /**
+     * [item] where it is if that is free among [placed]; otherwise in the nearest free slot,
+     * shrinking if needed. `null` if there isn't a single free cell.
+     */
+    fun fit(item: PlacedItem, placed: List<PlacedItem>, grid: GridSpec): PlacedItem? {
+        val maxSpan = Cell(item.span.row.coerceIn(1, grid.rows), item.span.column.coerceIn(1, grid.columns))
+        val home = clampCell(item.cell, maxSpan, grid)
+        if (placed.none { overlaps(it, home, maxSpan) }) return item.copy(cell = home, span = maxSpan)
+        // From largest to smallest area: shrink only as much as needed.
+        return shrinkingSpans(maxSpan).firstNotNullOfOrNull { span ->
+            nearestFreeCell(grid, placed, span, item.cell)?.let { item.copy(cell = it, span = span) }
+        }
     }
 
     private fun shrinkingSpans(max: Cell): List<Cell> =

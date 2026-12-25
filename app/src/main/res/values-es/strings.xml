@@ -2,6 +2,7 @@
     <string name="close">Cerrar</string>
     <string name="add">Agregar</string>
     <string name="delete">Eliminar</string>
+    <string name="undo">Deshacer</string>
     <string name="option_system">Sistema</string>
     <string name="option_auto">Automático</string>
     <string name="notifications">Notificaciones</string>
@@ -39,6 +40,8 @@
     <string name="dock_remove">Quitar de la barra</string>
     <string name="edit_done">Terminar edición</string>
     <string name="grid_no_space">No hay espacio en la cuadrícula. Quita o achica algo primero.</string>
+    <string name="removed_from_home">Quitado de la pantalla de inicio</string>
+    <string name="removed_from_bar">Quitado de la barra</string>
     <string name="widget_unavailable">Ese widget ya no está disponible.</string>
     <string name="layout_locked">La pantalla de inicio está bloqueada. Desbloquéala en Configuración.</string>
     <string name="app_missing">App no disponible</string>

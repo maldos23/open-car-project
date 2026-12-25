@@ -7,6 +7,7 @@
     <string name="close">Close</string>
     <string name="add">Add</string>
     <string name="delete">Delete</string>
+    <string name="undo">Undo</string>
     <string name="option_system">System</string>
     <string name="option_auto">Automatic</string>
     <string name="notifications">Notifications</string>
@@ -47,6 +48,8 @@
     <string name="dock_remove">Remove from the bar</string>
     <string name="edit_done">Finish editing</string>
     <string name="grid_no_space">There\'s no room on the grid. Remove or shrink something first.</string>
+    <string name="removed_from_home">Removed from the home screen</string>
+    <string name="removed_from_bar">Removed from the bar</string>
     <string name="widget_unavailable">That widget is no longer available.</string>
     <string name="layout_locked">The home screen is locked. Unlock it in Settings.</string>
     <string name="app_missing">App not available</string>

@@ -2,6 +2,7 @@
     <string name="close">Fermer</string>
     <string name="add">Ajouter</string>
     <string name="delete">Supprimer</string>
+    <string name="undo">Annuler</string>
     <string name="option_system">Système</string>
     <string name="option_auto">Automatique</string>
     <string name="notifications">Notifications</string>
@@ -39,6 +40,8 @@
     <string name="dock_remove">Retirer de la barre</string>
     <string name="edit_done">Terminer la modification</string>
     <string name="grid_no_space">Plus de place sur la grille. Retirez ou réduisez un élément d\'abord.</string>
+    <string name="removed_from_home">Retiré de l\'écran d\'accueil</string>
+    <string name="removed_from_bar">Retiré de la barre</string>
     <string name="widget_unavailable">Ce widget n\'est plus disponible.</string>
     <string name="layout_locked">L\'écran d\'accueil est verrouillé. Déverrouillez-le dans les Paramètres.</string>
     <string name="app_missing">App indisponible</string>
