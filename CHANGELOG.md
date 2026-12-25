@@ -19,6 +19,40 @@ All notable changes to this project are documented here. The format follows
   swipe along the bar for the previous app. Every icon has its own small animation, the back arrow
   turns down while the keyboard is open, and a dot tells you about new notifications
 
+## [0.28.0] - 2026-12-25
+
+### Added
+
+- **Routes in the notification bubble:** while Google Maps, Waze or another navigation app guides you,
+  the bubble shows the next turn and opens a preview at each new one. Tap it for the full instruction,
+  the arrival and the app's buttons; tap again to open the app, or swipe it away until the next turn
+
+### Fixed
+
+- **News and other grouped notifications:** those sent only as a group summary now appear, and the open
+  preview no longer cuts off the buttons under a picture with long text
+
+### Changed
+
+- **Android Auto / CarPlay:** while the phone is on the home screen, the notification bubble moves to
+  the bottom, in the assistant button's place, and opens upward. The assistant returns when there is
+  nothing to show; swipe the bubble down to dismiss it. It now also shows with the larger view
+
+### Screenshots
+
+**In the assistant's place:** with a phone on the home screen, the bubble rests in the dock. Shown here
+with a simulated route, before the phone sends its picture.
+
+![Next turn in the bubble at the center of the dock](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.28.0/route-in-dock.png)
+
+**Open route:** tap the bubble for the instruction, the arrival and the app's buttons.
+
+![Open route above the dock, with an exit button](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.28.0/route-open-in-dock.png)
+
+**Without a phone:** the bubble stays at the top, as before.
+
+![Open route at the top of the home screen](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.28.0/route-open.png)
+
 ## [0.27.0] - 2026-12-25
 
 ### Added
@@ -879,7 +913,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.26.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.28.0...develop
+[0.28.0]: https://github.com/maldos23/open-car-project/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/maldos23/open-car-project/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/maldos23/open-car-project/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/maldos23/open-car-project/compare/v0.25.1...v0.25.2
