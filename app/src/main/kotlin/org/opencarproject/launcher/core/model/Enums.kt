@@ -162,13 +162,41 @@ enum class VehicleColor(val argb: Long) {
     PURPLE(0xFF8E24AA),
 }
 
-/** Shape of the top bar speedometer. */
+/** Look of the top bar speedometer (stored by name: append new ones, never rename). */
 enum class SpeedDialStyle {
     /** Circle with the number and the unit below. */
     CIRCLE,
 
     /** Large number and unit on a single line (pill). */
     INLINE,
+
+    /** Pixel art: big digits, a blocky tachometer, rising bars, hearts and a handheld console screen. */
+    PIXEL_DIGITS,
+    PIXEL_TACH,
+    PIXEL_STAIRS,
+    PIXEL_HEARTS,
+    PIXEL_HANDHELD,
+
+    /** Minimalist: the number alone, a thin arc, a needle, a line and a ring of dots. */
+    MINIMAL_NUMBER,
+    MINIMAL_ARC,
+    MINIMAL_NEEDLE,
+    MINIMAL_LINE,
+    MINIMAL_DOTS,
+
+    /** Tachometers: analog needle, racing arc, shift lights and an 80s rising curve. */
+    CLASSIC_TACH,
+    SPORT_TACH,
+    SHIFT_LIGHTS,
+    RISING_TACH,
+
+    /** Other looks. */
+    SEVEN_SEGMENT,
+    NEON,
+    HUD,
+    VINTAGE,
+    ODOMETER,
+    TERMINAL,
 }
 
 /** Speedometer unit. */

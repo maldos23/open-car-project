@@ -110,6 +110,7 @@ import org.opencarproject.launcher.core.model.TemperatureUnit
 import org.opencarproject.launcher.core.model.WeatherPosition
 import org.opencarproject.launcher.core.pure.IslandGap
 import org.opencarproject.launcher.core.pure.SpeedUnits
+import org.opencarproject.launcher.core.pure.TopBarSides
 import org.opencarproject.launcher.core.model.PanelState
 import org.opencarproject.launcher.core.ui.theme.Dimens
 import org.opencarproject.launcher.data.widget.LauncherAppWidgetHost
@@ -430,6 +431,7 @@ fun LauncherScreen(
                     gridError = gridError,
                     onChange = viewModel::onSettingsChange,
                     onWeatherPositionChange = viewModel::onWeatherPositionChange,
+                    onSpeedDialPositionChange = viewModel::onSpeedDialPositionChange,
                     onSpeedSceneChange = viewModel::onSpeedSceneChange,
                     onRocketKmhChange = viewModel::onRocketKmhChange,
                     onUltraTakeoffKmhChange = viewModel::onUltraTakeoffKmhChange,
@@ -519,6 +521,12 @@ fun LauncherScreen(
     }
 }
 
+private fun WeatherPosition.alignment(): Alignment = when (this) {
+    WeatherPosition.LEFT -> Alignment.CenterStart
+    WeatherPosition.CENTER -> Alignment.Center
+    WeatherPosition.RIGHT -> Alignment.CenterEnd
+}
+
 /**
  * Top bar: weather on the left, center or right (configurable); ✓ and + on the
  * right only while editing (entered via long press). The island appears above, centered.
@@ -564,13 +572,7 @@ private fun TopBar(
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier
-                .align(
-                    when (weatherPosition) {
-                        WeatherPosition.LEFT -> Alignment.CenterStart
-                        WeatherPosition.CENTER -> Alignment.Center
-                        WeatherPosition.RIGHT -> Alignment.CenterEnd
-                    },
-                )
+                .align(weatherPosition.alignment())
                 .padding(horizontal = 8.dp)
                 .padding(end = editEndPadding)
                 .side("weather"),
@@ -583,10 +585,10 @@ private fun TopBar(
             if (sceneOnRight && layoutMode == LayoutMode.EDIT) 120.dp else 0.dp,
             label = "scenePad",
         )
-        // Without the scene, the speedometer goes alone on that same side (on the right if the weather is centered).
-        val dialOnRight = weatherPosition != WeatherPosition.RIGHT
+        // Without the scene, the speedometer goes alone in its own spot.
+        val dialPosition = TopBarSides.speedometer(settings.speedDialPosition, weatherPosition)
         val dialEndPadding by animateDpAsState(
-            if (dialOnRight && layoutMode == LayoutMode.EDIT) 120.dp else 0.dp,
+            if (dialPosition == WeatherPosition.RIGHT && layoutMode == LayoutMode.EDIT) 120.dp else 0.dp,
             label = "dialPad",
         )
         AnimatedVisibility(
@@ -594,7 +596,7 @@ private fun TopBar(
             enter = fadeIn() + scaleIn(initialScale = 0.8f),
             exit = fadeOut() + scaleOut(targetScale = 0.8f),
             modifier = Modifier
-                .align(if (dialOnRight) Alignment.CenterEnd else Alignment.CenterStart)
+                .align(dialPosition.alignment())
                 .padding(horizontal = 8.dp)
                 .padding(end = dialEndPadding)
                 .side("dial"),

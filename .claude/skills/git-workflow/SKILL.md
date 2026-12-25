@@ -46,17 +46,22 @@ git switch -c release/X.Y.Z
 git commit -am "chore(release): X.Y.Z"
 git push -u origin release/X.Y.Z && gh pr create --base main --title "chore(release): X.Y.Z"
 # after merge (merge commit, not squash):
-git switch main && git pull && git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z
+# release.yml tags the merge commit and publishes the APK; check that both appeared:
+git ls-remote --tags origin vX.Y.Z
 gh pr create --base develop --head main --title "chore(release): merge X.Y.Z back into develop"
 ```
 
-Pushing the tag runs `.github/workflows/release.yml`: it checks the tag is on `main` and equals
-`versionName`, builds the signed APK and publishes the GitHub Release with CHANGELOG notes.
+**Every merge into `main` is tagged, always, releases and hotfixes alike.** The merge runs
+`.github/workflows/release.yml`: it reads `versionName`, builds the signed APK and creates the tag
+`vX.Y.Z` together with the GitHub Release (CHANGELOG notes). If that version is already tagged the run
+fails, so always bump `versionName`. The tag is created last: after a failed run, fix the cause and
+re-run it. If GitHub refuses to create the tag because `release.yml` itself changed, merge back into
+`develop` (the default branch) first and then re-run. Pushing the tag by hand also publishes.
 
 ## Hotfix
 
-Branch `hotfix/<name>` from `main`, fix + bump patch version + CHANGELOG, PR into `main`, tag,
-then merge `main` back into `develop` — same as a release.
+Branch `hotfix/<name>` from `main`, fix + bump patch version + CHANGELOG, PR into `main` (tagged
+automatically), then merge `main` back into `develop` — same as a release.
 
 ## Before pushing
 
