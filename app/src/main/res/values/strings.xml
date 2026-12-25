@@ -434,4 +434,5 @@
     <string name="settings_nav_bar_dim_desc">The icons fade after 5 seconds and light up again when you touch the bar</string>
     <string name="settings_nav_bar_gestures">Hold Home for the assistant or Recents for split screen. Swipe along the bar for the previous app.</string>
     <string name="nav_previous_app">Previous app</string>
+    <string name="settings_nav_bar_not_started">Root works, but the service didn\'t start. Turn it on in Accessibility</string>
 </resources>

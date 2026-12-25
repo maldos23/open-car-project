@@ -402,4 +402,5 @@
     <string name="settings_nav_bar_dim_desc">Les icônes s\'estompent après 5 secondes et se rallument quand vous touchez la barre</string>
     <string name="settings_nav_bar_gestures">Maintenez Accueil pour l\'assistant ou Récents pour l\'écran partagé. Balayez la barre pour revenir à l\'appli précédente.</string>
     <string name="nav_previous_app">Appli précédente</string>
+    <string name="settings_nav_bar_not_started">Le root fonctionne, mais le service n\'a pas démarré. Activez-la dans Accessibilité</string>
 </resources>

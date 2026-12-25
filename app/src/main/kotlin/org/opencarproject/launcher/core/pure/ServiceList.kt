@@ -10,5 +10,10 @@ object ServiceList {
      * command, so anything that doesn't look like a component is dropped.
      */
     fun add(current: String?, component: String): String =
-        (current.orEmpty().split(':') + component).filter(COMPONENT::matches).distinct().joinToString(":")
+        (services(current) + component).filter(COMPONENT::matches).distinct().joinToString(":")
+
+    /** [current] without [component], as safe for a shell as [add]. */
+    fun remove(current: String?, component: String): String = services(current).filter { it != component }.joinToString(":")
+
+    private fun services(list: String?) = list.orEmpty().split(':').filter(COMPONENT::matches)
 }

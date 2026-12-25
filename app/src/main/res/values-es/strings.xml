@@ -402,4 +402,5 @@
     <string name="settings_nav_bar_dim_desc">Los iconos se atenúan a los 5 segundos y se iluminan de nuevo al tocar la barra</string>
     <string name="settings_nav_bar_gestures">Mantén pulsado Inicio para el asistente o Recientes para la pantalla dividida. Desliza por la barra para volver a la app anterior.</string>
     <string name="nav_previous_app">App anterior</string>
+    <string name="settings_nav_bar_not_started">Hay acceso root, pero el servicio no arrancó. Actívala en Accesibilidad</string>
 </resources>

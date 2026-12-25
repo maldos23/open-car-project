@@ -44,6 +44,7 @@ import org.opencarproject.launcher.presentation.navbar.NavBar
 import org.opencarproject.launcher.presentation.navbar.NavBarService
 import org.opencarproject.launcher.presentation.navbar.NavBarState
 import org.opencarproject.launcher.presentation.navbar.NavGlyph
+import org.opencarproject.launcher.presentation.navbar.RootResult
 import org.opencarproject.launcher.presentation.navbar.action
 
 /** The launcher's navigation bar: switch and, while its service is off, the way to turn it on. */
@@ -157,14 +158,14 @@ private fun NavBarActivation() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf(RootResult.ON) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilledTonalButton(
                 onClick = {
                     busy = true
                     scope.launch {
-                        failed = !NavBarService.enableWithRoot(context)
+                        result = NavBarService.enableWithRoot(context)
                         busy = false
                     }
                 },
@@ -180,9 +181,9 @@ private fun NavBarActivation() {
                 modifier = Modifier.height(48.dp),
             ) { Text(stringResource(R.string.settings_nav_bar_permission)) }
         }
-        AnimatedVisibility(failed) {
+        AnimatedVisibility(result != RootResult.ON) {
             Text(
-                stringResource(R.string.settings_nav_bar_root_failed),
+                stringResource(if (result == RootResult.NOT_STARTED) R.string.settings_nav_bar_not_started else R.string.settings_nav_bar_root_failed),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )

@@ -398,4 +398,5 @@
     <string name="settings_nav_bar_dim_desc">图标在 5 秒后淡化，触摸导航栏时恢复</string>
     <string name="settings_nav_bar_gestures">长按主屏幕键打开助理，长按最近应用键进入分屏。沿导航栏滑动可返回上一个应用。</string>
     <string name="nav_previous_app">上一个应用</string>
+    <string name="settings_nav_bar_not_started">已获取 root 权限，但服务未启动。请在无障碍中开启</string>
 </resources>

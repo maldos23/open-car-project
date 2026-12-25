@@ -12,6 +12,13 @@ class ServiceListTest {
     fun `adding twice changes nothing`() = assertEquals("x.y/.N", ServiceList.add("x.y/.N", "x.y/.N"))
 
     @Test
+    fun `removing keeps the others`() {
+        assertEquals("a.b/.C", ServiceList.remove("a.b/.C:x.y/.N", "x.y/.N"))
+        assertEquals("", ServiceList.remove(null, "x.y/.N"))
+        assertEquals("", ServiceList.remove("a/b'; reboot; '", "x.y/.N"))
+    }
+
+    @Test
     fun `an empty or missing list holds only the new one`() {
         assertEquals("x.y/.N", ServiceList.add(null, "x.y/.N"))
         assertEquals("x.y/.N", ServiceList.add("null", "x.y/.N"))
