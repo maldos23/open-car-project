@@ -172,7 +172,14 @@ private fun NavButton(
                 indication = null, // The halo below replaces the rectangular ripple.
                 role = Role.Button,
                 onLongClickLabel = action.holdLabel?.let { stringResource(it) },
-                onLongClick = action.hold?.let { { onCommand(it) } },
+                onLongClick = action.hold?.let { hold ->
+                    {
+                        // Stronger than the touch: the second action has started, the finger can go.
+                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        onCommand(hold)
+                    }
+                },
+                hapticFeedbackEnabled = false, // Done above, through the view's own setting.
                 onClick = { onCommand(action.tap) },
             )
             .semantics {
