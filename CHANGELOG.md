@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Takeoff at ultra speed (Settings, off by default):** when the car reaches the speed you choose
+  (120 km/h by default), the whole screen shakes, shoots up over its engines' fire into hyperspace
+  and lands back in place. It plays once per run, a tap skips it, and it never plays over a connected
+  phone. Try it with the Test button
+
 ## [0.25.0] - 2026-12-23
 
 ### Added

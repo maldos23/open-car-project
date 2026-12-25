@@ -116,6 +116,9 @@
     <string name="settings_speed_scene">Cena de velocidade</string>
     <string name="settings_speed_scene_desc">Um carro na cidade que vira foguete quando você anda rápido, do lado oposto ao clima.</string>
     <string name="settings_rocket_from">Foguete a partir de (%1$s)</string>
+    <string name="settings_ultra_takeoff">Decolagem em velocidade ultra</string>
+    <string name="settings_ultra_takeoff_desc">A tela inteira decola para o espaço ao atingir a velocidade que você escolher. Toque para pular.</string>
+    <string name="settings_ultra_takeoff_from">Decolar a partir de (%1$s)</string>
     <string name="settings_vehicle_shape">Silhueta</string>
     <string name="vehicle_car">Carro</string>
     <string name="vehicle_suv">SUV</string>

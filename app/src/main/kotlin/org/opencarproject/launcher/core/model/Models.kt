@@ -78,6 +78,9 @@ data class LauncherSettings(
     val speedSource: SpeedSource = SpeedSource.GPS,
     /** Above this speed the car turns into a rocket. */
     val rocketKmh: Int = 90,
+    /** The whole screen takes off when the car reaches [ultraTakeoffKmh]. */
+    val ultraTakeoff: Boolean = false,
+    val ultraTakeoffKmh: Int = 120,
     /** Circle showing the speed inside the top scene. */
     val showSpeedDial: Boolean = true,
     val speedDialStyle: SpeedDialStyle = SpeedDialStyle.CIRCLE,
