@@ -48,7 +48,7 @@ directly by composables; that is a deliberate simplification over a full reposit
 | `presentation.launcher` | Activity, ViewModel, root screen, bars | `LauncherActivity`, `LauncherViewModel`, `LauncherScreen` |
 | `presentation.grid` | Grid, cards, gestures, haptics | `WidgetGrid`, `PlacedItemCard`, `Haptics` |
 | `presentation.widget` | Built-in modules & widget bridge | `NavigationCard`, `MediaPlayerCard`, `NotificationsCard`, `NotificationIsland`, `GlassWidgetHostView` |
-| `presentation.common` | Top/bottom bar pieces | `WeatherIndicator`, `SpeedScene`, `StatusIndicators`, `VolumeControl`, `DockFavorites`, `GoogleAssistantButton` |
+| `presentation.common` | Top/bottom bar pieces | `WeatherIndicator`, `SpeedScene`, `SpeedGauges` (speedometer styles), `StatusIndicators`, `VolumeControl`, `DockFavorites`, `GoogleAssistantButton` |
 | `presentation.drawer` / `settings` / `picker` | App menu, settings sheet, add panel | `AppDrawerSheet`, `AppsPage`, `SettingsSheet`, `WidgetPickerPanel` |
 | `debug` (debug source set) | Test-only helpers | `FakeMediaSessionReceiver` |
 
