@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Startup animation:** it now covers the whole screen when the climate bar is docked; a strip was left uncovered at the bottom
+
 ## [0.25.0] - 2026-12-23
 
 ### Added
