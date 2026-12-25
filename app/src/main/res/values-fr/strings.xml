@@ -228,6 +228,7 @@
 
     <string name="media_access_prompt">Autorisez l\'accès aux notifications pour contrôler la musique</string>
     <string name="media_nothing_playing">Aucune lecture</string>
+    <string name="media_open_app">Ouvrir l\'app de musique</string>
     <string name="media_unknown">Inconnu</string>
     <string name="media_previous">Précédent</string>
     <string name="media_next">Suivant</string>

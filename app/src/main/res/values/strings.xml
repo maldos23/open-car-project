@@ -248,6 +248,7 @@
     <!-- Media -->
     <string name="media_access_prompt">Allow notification access to control the music</string>
     <string name="media_nothing_playing">Nothing playing</string>
+    <string name="media_open_app">Open the music app</string>
     <string name="media_unknown">Unknown</string>
     <string name="media_previous">Previous</string>
     <string name="media_next">Next</string>

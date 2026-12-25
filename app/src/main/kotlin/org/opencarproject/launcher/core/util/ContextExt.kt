@@ -2,6 +2,7 @@ package org.opencarproject.launcher.core.util
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -77,6 +78,17 @@ fun Context.appIcon(packageName: String, sizeDp: Float): ImageBitmap? = runCatch
 /** Opens the system uninstall confirmation for [packageName] (no-op if there is no installer UI). */
 fun Context.requestUninstall(packageName: String) {
     runCatching { startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null))) }
+}
+
+/** The default music app, or the system's chooser between several. */
+private fun musicAppIntent(): Intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC)
+
+/** `true` if [openMusicApp] has something to open. */
+fun Context.hasMusicApp(): Boolean =
+    musicAppIntent().selector?.let { packageManager.resolveActivity(it, PackageManager.MATCH_DEFAULT_ONLY) } != null
+
+fun Context.openMusicApp() {
+    runCatching { startActivity(musicAppIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
 /** `true` if the user granted notification access (also required to read MediaSessions). */
