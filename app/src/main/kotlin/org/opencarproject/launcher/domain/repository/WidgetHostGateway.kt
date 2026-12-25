@@ -16,8 +16,8 @@ interface WidgetHostGateway {
     /** Releases an `appWidgetId` when a widget is removed. */
     fun deleteWidget(appWidgetId: Int)
 
-    /** Launches an app by its "package/activity" component. */
-    fun launchApp(component: String)
+    /** Launches an app by its "package/activity" component; `false` if it can't be opened. */
+    fun launchApp(component: String): Boolean
 
     /** Invokes the voice assistant (Google Assistant). */
     fun launchAssistant()

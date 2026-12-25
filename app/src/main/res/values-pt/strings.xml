@@ -40,6 +40,9 @@
     <string name="edit_done">Concluir edição</string>
     <string name="grid_no_space">Não há espaço na grade. Remova ou reduza algo primeiro.</string>
     <string name="widget_unavailable">Esse widget não está mais disponível.</string>
+    <string name="app_missing">App indisponível</string>
+    <string name="app_missing_desc">Ele pode ter sido desinstalado ou desativado. Remover seus atalhos da tela inicial e da barra?</string>
+    <string name="app_missing_remove">Remover</string>
     <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
     <string name="speed_needs_gps">GPS</string>
     <string name="speed_value">%1$d %2$s</string>

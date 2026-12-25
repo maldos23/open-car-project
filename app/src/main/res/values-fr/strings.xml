@@ -40,6 +40,9 @@
     <string name="edit_done">Terminer la modification</string>
     <string name="grid_no_space">Plus de place sur la grille. Retirez ou réduisez un élément d\'abord.</string>
     <string name="widget_unavailable">Ce widget n\'est plus disponible.</string>
+    <string name="app_missing">App indisponible</string>
+    <string name="app_missing_desc">Elle a peut-être été désinstallée ou désactivée. Retirer ses raccourcis de l\'écran d\'accueil et de la barre ?</string>
+    <string name="app_missing_remove">Retirer</string>
     <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
     <string name="speed_needs_gps">GPS</string>
     <string name="speed_value">%1$d %2$s</string>

@@ -31,13 +31,13 @@ class WidgetHostGatewayImpl(
         host.deleteAppWidgetId(appWidgetId)
     }
 
-    override fun launchApp(component: String) {
-        val cn = ComponentName.unflattenFromString(component) ?: return
+    override fun launchApp(component: String): Boolean {
+        val cn = ComponentName.unflattenFromString(component) ?: return false
         val intent = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .setComponent(cn)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { context.startActivity(intent) }
+        return runCatching { context.startActivity(intent) }.isSuccess
     }
 
     // Fallback for when Activity.showAssist finds no default assistant (see LauncherScreen).

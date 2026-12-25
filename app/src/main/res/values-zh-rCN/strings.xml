@@ -40,6 +40,9 @@
     <string name="edit_done">完成编辑</string>
     <string name="grid_no_space">网格中没有空间。请先移除或缩小某个项目。</string>
     <string name="widget_unavailable">该小组件已不可用。</string>
+    <string name="app_missing">应用不可用</string>
+    <string name="app_missing_desc">该应用可能已被卸载或停用。要从主屏幕和底栏移除其快捷方式吗？</string>
+    <string name="app_missing_remove">移除</string>
     <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
     <string name="speed_needs_gps">GPS</string>
     <string name="speed_value">%1$d %2$s</string>
