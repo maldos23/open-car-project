@@ -427,4 +427,39 @@
     <string name="brand_nissan" translatable="false">Nissan</string>
     <string name="brand_suzuki" translatable="false">Suzuki</string>
     <string name="brand_honda" translatable="false">Honda</string>
+    <string name="nav_back">Back</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_recents">Recent apps</string>
+    <string name="settings_nav_bar">Navigation bar</string>
+    <string name="settings_nav_bar_desc">Replaces the look of Android\'s back, home and recents buttons with simpler ones that match the launcher</string>
+    <string name="settings_nav_bar_permission">Turn on in Accessibility</string>
+    <string name="nav_bar_service_summary">Draws the launcher\'s navigation buttons</string>
+    <string name="nav_bar_service_desc">Draws the launcher\'s back, home and recents buttons over Android\'s and presses them for you. It can\'t read what is on the screen or what you type.</string>
+    <string name="settings_nav_bar_root">Turn on with root</string>
+    <string name="settings_nav_bar_root_failed">Root isn\'t available. Turn it on in Accessibility</string>
+    <string name="settings_nav_bar_background">Bar color</string>
+    <string name="nav_bar_background_launcher">Launcher\'s background</string>
+    <string name="nav_bar_background_black">Black</string>
+    <string name="settings_nav_icon_style">Button icons</string>
+    <string name="nav_icon_line">Line</string>
+    <string name="nav_icon_solid">Solid</string>
+    <string name="nav_icon_minimal">Minimal</string>
+    <string name="settings_nav_icon_size">Button size</string>
+    <string name="settings_nav_bar_align">Button position</string>
+    <string name="nav_bar_spread">Spread out</string>
+    <string name="settings_nav_back_right">Back on the right</string>
+    <string name="settings_nav_back_right_desc">Swaps the back and recents buttons</string>
+    <string name="settings_nav_bar_accent">Icons in the accent color</string>
+    <string name="nav_hide_keyboard">Hide keyboard</string>
+    <string name="nav_split_screen">Split screen</string>
+    <string name="nav_no_assistant">No assistant installed</string>
+    <string name="settings_nav_extra">Fourth button</string>
+    <string name="nav_extra_none">None</string>
+    <string name="nav_quick_settings">Quick settings</string>
+    <string name="nav_unread">Notifications waiting</string>
+    <string name="settings_nav_bar_dim">Dim when idle</string>
+    <string name="settings_nav_bar_dim_desc">The icons fade after 5 seconds and light up again when you touch the bar</string>
+    <string name="settings_nav_bar_gestures">Hold Home for the assistant or Recents for split screen. Swipe along the bar for the previous app.</string>
+    <string name="nav_previous_app">Previous app</string>
+    <string name="settings_nav_bar_not_started">Root works, but the service didn\'t start. Turn it on in Accessibility</string>
 </resources>

@@ -24,6 +24,11 @@ import org.opencarproject.launcher.core.model.GlowColor
 import org.opencarproject.launcher.core.model.ModuleShape
 import org.opencarproject.launcher.core.model.MotionSource
 import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.model.NavExtraButton
+import org.opencarproject.launcher.core.model.NavBarAlign
+import org.opencarproject.launcher.core.model.NavIconSize
+import org.opencarproject.launcher.core.model.NavIconStyle
+import org.opencarproject.launcher.core.model.NavBarBackground
 import org.opencarproject.launcher.core.model.SceneTheme
 import org.opencarproject.launcher.core.model.SpeedDialStyle
 import org.opencarproject.launcher.core.model.SpeedSource
@@ -101,6 +106,15 @@ class SettingsDataSource(private val context: Context) {
     private val volumeSizeKey = stringPreferencesKey("volume_size")
     private val volumeShowMsKey = intPreferencesKey("volume_show_ms")
     private val startupAnimationKey = stringPreferencesKey("startup_animation")
+    private val navBarKey = booleanPreferencesKey("nav_bar")
+    private val navBarBackgroundKey = stringPreferencesKey("nav_bar_background")
+    private val navIconStyleKey = stringPreferencesKey("nav_icon_style")
+    private val navIconSizeKey = stringPreferencesKey("nav_icon_size")
+    private val navBarAlignKey = stringPreferencesKey("nav_bar_align")
+    private val navBackOnRightKey = booleanPreferencesKey("nav_back_on_right")
+    private val navBarAccentKey = booleanPreferencesKey("nav_bar_accent")
+    private val navExtraButtonKey = stringPreferencesKey("nav_extra_button")
+    private val navBarDimKey = booleanPreferencesKey("nav_bar_dim")
     private val updateNotifyKey = booleanPreferencesKey("update_notify")
     private val reverseOverlayKey = booleanPreferencesKey("reverse_overlay")
     private val reverseCameraIdKey = stringPreferencesKey("reverse_camera_id")
@@ -174,6 +188,15 @@ class SettingsDataSource(private val context: Context) {
             prefs[volumeSizeKey] = next.volumeSize.name
             prefs[volumeShowMsKey] = next.volumeShowMs
             prefs[startupAnimationKey] = next.startupAnimation.name
+            prefs[navBarKey] = next.navBar
+            prefs[navBarBackgroundKey] = next.navBarBackground.name
+            prefs[navIconStyleKey] = next.navIconStyle.name
+            prefs[navIconSizeKey] = next.navIconSize.name
+            prefs[navBarAlignKey] = next.navBarAlign.name
+            prefs[navBackOnRightKey] = next.navBackOnRight
+            prefs[navBarAccentKey] = next.navBarAccent
+            prefs[navExtraButtonKey] = next.navExtraButton.name
+            prefs[navBarDimKey] = next.navBarDim
             prefs[updateNotifyKey] = next.updateNotify
             prefs[reverseOverlayKey] = next.reverseOverlay
             prefs[reverseCameraIdKey] = next.reverseCameraId
@@ -247,6 +270,15 @@ class SettingsDataSource(private val context: Context) {
         volumeSize = enumOr(this[volumeSizeKey], VolumeSize.MEDIUM),
         volumeShowMs = (this[volumeShowMsKey] ?: 2_500).coerceIn(1_000, 10_000),
         startupAnimation = enumOr(this[startupAnimationKey], StartupAnimation.OFF),
+        navBar = this[navBarKey] ?: false,
+        navBarBackground = enumOr(this[navBarBackgroundKey], NavBarBackground.LAUNCHER),
+        navIconStyle = enumOr(this[navIconStyleKey], NavIconStyle.LINE),
+        navIconSize = enumOr(this[navIconSizeKey], NavIconSize.MEDIUM),
+        navBarAlign = enumOr(this[navBarAlignKey], NavBarAlign.CENTER),
+        navBackOnRight = this[navBackOnRightKey] ?: false,
+        navBarAccent = this[navBarAccentKey] ?: false,
+        navExtraButton = enumOr(this[navExtraButtonKey], NavExtraButton.NONE),
+        navBarDim = this[navBarDimKey] ?: false,
         updateNotify = this[updateNotifyKey] ?: true,
         reverseOverlay = this[reverseOverlayKey] ?: false,
         reverseCameraId = this[reverseCameraIdKey] ?: "1",

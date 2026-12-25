@@ -309,3 +309,37 @@ enum class VolumeSize { SMALL, MEDIUM, LARGE }
 
 /** Animation shown when the car turns on; [CUSTOM] is the driver's own video or picture. */
 enum class StartupAnimation { OFF, KIA_GT_LINE, KIA, JEEP, CHEVROLET, FORD, TOYOTA, NISSAN, SUZUKI, HONDA, CUSTOM }
+
+/** Color behind the launcher's navigation buttons. */
+enum class NavBarBackground {
+    /** The launcher's own background color. */
+    LAUNCHER,
+
+    /** Always black, like most stereos' bezels. */
+    BLACK,
+}
+
+/** Drawing of the navigation icons. */
+enum class NavIconStyle {
+    /** Thin rounded outline. */
+    LINE,
+
+    /** Filled shapes. */
+    SOLID,
+
+    /** The fewest strokes: chevron, pill and three bars (two would read as pause). */
+    MINIMAL,
+}
+
+/** Size of the navigation icons ([iconDp]) and the width that answers to a touch ([slotDp]). */
+enum class NavIconSize(val iconDp: Int, val slotDp: Int) {
+    SMALL(20, 80),
+    MEDIUM(24, 96),
+    LARGE(32, 120),
+}
+
+/** Where the navigation buttons sit along their bar ([START] is the left, or the top of a side bar). */
+enum class NavBarAlign { START, CENTER, END, SPREAD }
+
+/** Optional fourth button of the navigation bar. */
+enum class NavExtraButton { NONE, NOTIFICATIONS, QUICK_SETTINGS, ASSISTANT }

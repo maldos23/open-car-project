@@ -25,4 +25,29 @@ class AccentPaletteTest {
             assertTrue("tonal h=$hue dark=$dark", AccentPalette.contrast(t.secondaryContainer, t.onSecondaryContainer) >= 4.5)
         }
     }
+
+    @Test
+    fun `icons are legible on every launcher background`() {
+        for (background in listOf(0xFF000000, 0xFF0F2A1E, 0xFF808080, 0xFFF2F2F7, 0xFFFFEB3B).map { it.toInt() }) {
+            assertTrue(AccentPalette.contrast(AccentPalette.legibleOn(background), background) >= 4.0)
+        }
+    }
+
+    @Test
+    fun `an accent that would vanish into the background is not used`() {
+        val black = 0xFF000000.toInt()
+        val blue = 0xFF8CD0FF.toInt()
+        assertEquals(blue, AccentPalette.iconOn(black, blue))
+        assertEquals(AccentPalette.legibleOn(blue), AccentPalette.iconOn(blue, blue))
+    }
+
+    @Test
+    fun `dimmed icons fade to half only where they stay visible`() {
+        val white = 0xFFFFFFFF.toInt()
+        val black = 0xFF000000.toInt()
+        assertEquals(0.5f, AccentPalette.dimAlpha(white, black), 0f)
+        // Mid-gray leaves little room; no contrast at all leaves none.
+        assertTrue(AccentPalette.dimAlpha(black, 0xFF808080.toInt()) >= 0.6f)
+        assertEquals(1f, AccentPalette.dimAlpha(white, white), 0f)
+    }
 }
