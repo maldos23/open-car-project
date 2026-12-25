@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
@@ -27,12 +28,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.AppLanguage
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.pure.KeyboardSpace
 import org.opencarproject.launcher.core.pure.NavBarBounds
 import org.opencarproject.launcher.core.pure.NavBarMath
 import org.opencarproject.launcher.core.ui.theme.LauncherTheme
+import org.opencarproject.launcher.core.util.openAssistant
 import org.opencarproject.launcher.data.source.SettingsDataSource
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
@@ -123,14 +126,16 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         view = null; owner = null; language = null
     }
 
-    private fun perform(action: NavAction) {
-        service.performGlobalAction(
-            when (action) {
-                NavAction.BACK -> AccessibilityService.GLOBAL_ACTION_BACK
-                NavAction.HOME -> AccessibilityService.GLOBAL_ACTION_HOME
-                NavAction.RECENTS -> AccessibilityService.GLOBAL_ACTION_RECENTS
-            },
-        )
+    private fun perform(command: NavCommand) {
+        when (command) {
+            NavCommand.BACK -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+            NavCommand.HOME -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            NavCommand.RECENTS -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
+            NavCommand.SPLIT_SCREEN -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
+            NavCommand.ASSISTANT -> if (!service.openAssistant()) {
+                Toast.makeText(service, service.localized(settings.value.appLanguage).getString(R.string.nav_no_assistant), Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     /**

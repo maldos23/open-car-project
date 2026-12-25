@@ -388,4 +388,6 @@
     <string name="settings_nav_back_right_desc">交换返回键和最近应用键的位置</string>
     <string name="settings_nav_bar_accent">图标使用强调色</string>
     <string name="nav_hide_keyboard">隐藏键盘</string>
+    <string name="nav_split_screen">分屏</string>
+    <string name="nav_no_assistant">未安装语音助手</string>
 </resources>

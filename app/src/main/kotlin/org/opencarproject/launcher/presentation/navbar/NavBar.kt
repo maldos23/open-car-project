@@ -1,7 +1,7 @@
 package org.opencarproject.launcher.presentation.navbar
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -30,11 +30,14 @@ import org.opencarproject.launcher.core.model.NavBarBackground
 import org.opencarproject.launcher.core.pure.AccentPalette
 import org.opencarproject.launcher.core.pure.NavBarMath
 
-/** What a button of the navigation bar does. */
-enum class NavAction(val label: Int) {
-    BACK(R.string.nav_back),
-    HOME(R.string.nav_home),
-    RECENTS(R.string.nav_recents),
+/** What the bar asks the system to do. */
+enum class NavCommand { BACK, HOME, RECENTS, ASSISTANT, SPLIT_SCREEN }
+
+/** A button of the navigation bar: its name, what a tap does and, for some, what holding it does. */
+enum class NavAction(val label: Int, val tap: NavCommand, val holdLabel: Int? = null, val hold: NavCommand? = null) {
+    BACK(R.string.nav_back, NavCommand.BACK),
+    HOME(R.string.nav_home, NavCommand.HOME, R.string.element_assistant, NavCommand.ASSISTANT),
+    RECENTS(R.string.nav_recents, NavCommand.RECENTS, R.string.nav_split_screen, NavCommand.SPLIT_SCREEN),
 }
 
 /** What the bar reflects besides the settings. */
@@ -54,7 +57,7 @@ private fun barColor(settings: LauncherSettings): Color = when (settings.navBarB
 
 /** The launcher's navigation bar: three plain line icons on the launcher's background color. */
 @Composable
-fun NavBar(settings: LauncherSettings, state: NavBarState, onAction: (NavAction) -> Unit, modifier: Modifier = Modifier) {
+fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavCommand) -> Unit, modifier: Modifier = Modifier) {
     val background = barColor(settings)
     val ink = Color(
         if (settings.navBarAccent) AccentPalette.iconOn(background.toArgb(), MaterialTheme.colorScheme.primary.toArgb())
@@ -69,7 +72,7 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onAction: (NavAction)
         buttons.forEachIndexed { index, action ->
             val at = NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp
             val place = if (vertical) Modifier.offset(y = at).fillMaxWidth().height(slot.dp) else Modifier.offset(x = at).fillMaxHeight().width(slot.dp)
-            NavButton(action, settings, state, ink, place) { onAction(action) }
+            NavButton(action, settings, state, ink, place, onCommand)
         }
     }
 }
@@ -82,13 +85,18 @@ private fun NavButton(
     state: NavBarState,
     ink: Color,
     modifier: Modifier,
-    onClick: () -> Unit,
+    onCommand: (NavCommand) -> Unit,
 ) {
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     Box(
         modifier
-            .clickable(role = Role.Button, onClick = onClick)
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = action.holdLabel?.let { stringResource(it) },
+                onLongClick = action.hold?.let { { onCommand(it) } },
+                onClick = { onCommand(action.tap) },
+            )
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
