@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-25
+
 ### Added
 
 - **Takeoff at ultra speed (Settings, off by default):** when the car reaches the speed you choose
@@ -13,6 +15,20 @@ All notable changes to this project are documented here. The format follows
   seconds while stars, planets and alien ships go by, and lands back in place. It plays once per run,
   a tap skips it, and it never plays over a connected phone. The Test button tries it with the car
   parked
+
+### Screenshots
+
+**The speed in big numbers:** planets, stars and alien ships go by while the screen is away.
+
+![The speed in big numbers in space, with a planet and two alien ships](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.27.0/takeoff-speed.png)
+
+**Takeoff:** the whole screen lifts off when you reach the speed you choose.
+
+![The home screen lifting off over a warm light](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.27.0/takeoff-lift.png)
+
+**The setting:** choose the speed, or try it with the Test button.
+
+![Takeoff at ultra speed in Settings](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.27.0/takeoff-setting.png)
 
 ## [0.26.0] - 2026-12-25
 
@@ -851,6 +867,7 @@ First public release.
   builds.
 
 [Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.26.0...develop
+[0.27.0]: https://github.com/maldos23/open-car-project/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/maldos23/open-car-project/compare/v0.25.2...v0.26.0
 [0.25.2]: https://github.com/maldos23/open-car-project/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/maldos23/open-car-project/compare/v0.25.0...v0.25.1
