@@ -15,6 +15,7 @@ object TakeoffMath {
 
     private const val AWAY_SCALE = 0.9f
     private const val SPACE_FADE = 0.1f
+    private const val LANDED_FADE = 0.04f
     private const val DEMO_TOP_SPEED_AT = 0.6f
 
     /** Vertical position in screen heights: 0 in place, negative above, positive below. */
@@ -40,9 +41,12 @@ object TakeoffMath {
     /** Engine fire 0..1: on from ignition until the screen is gone. */
     fun thrust(progress: Float): Float = if (progress >= LIFT_END) 0f else stage(progress, 0f, IGNITION_END)
 
-    /** Opacity of the space behind the screen. */
+    /**
+     * Opacity of the space behind the screen: opaque from before the screen moves until it is
+     * nearly back, so the system wallpaper never shows around it.
+     */
     fun space(progress: Float): Float =
-        stage(progress, IGNITION_END, IGNITION_END + SPACE_FADE) * (1f - stage(progress, 1f - SPACE_FADE, 1f))
+        stage(progress, IGNITION_END - SPACE_FADE, IGNITION_END) * (1f - stage(progress, 1f - LANDED_FADE, 1f))
 
     /** Opacity of the big speed number: it shows while the screen is away. */
     fun readout(progress: Float): Float =

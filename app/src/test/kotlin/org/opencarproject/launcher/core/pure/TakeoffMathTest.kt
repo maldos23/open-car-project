@@ -27,6 +27,14 @@ class TakeoffMathTest {
     }
 
     @Test
+    fun spaceIsOpaqueWheneverTheScreenIsClearlyOutOfPlace() {
+        for (i in 0..1000) {
+            val p = i / 1000f
+            if (kotlin.math.abs(TakeoffMath.offset(p)) > 0.02f) assertEquals(1f, TakeoffMath.space(p), 1e-4f)
+        }
+    }
+
+    @Test
     fun jumpsFromAboveToBelowOnlyWhileOutOfView() {
         // The scaled screen is out of view when its near edge is past the display's edge.
         val before = TakeoffMath.LANDING_START - 1e-4f
