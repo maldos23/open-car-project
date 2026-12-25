@@ -2,6 +2,7 @@ package org.opencarproject.launcher.presentation.navbar
 
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -40,11 +41,14 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -102,6 +106,9 @@ private const val IDLE_MS = 5_000L
 private const val IDLE_ALPHA = 0.5f
 
 private const val TAP_MS = 110
+
+/** A plain tap ends before the ring starts. */
+private const val HOLD_DELAY_MS = 120L
 
 /** Same color as the launcher's flat background, or the theme's surface behind the other styles. */
 @Composable
@@ -167,6 +174,15 @@ private fun NavButton(
     // Gives under the finger and springs back.
     val scale by animateFloatAsState(if (pressed) 0.82f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "press")
     val halo by animateFloatAsState(if (pressed) 1f else 0f, tween(if (pressed) 80 else 260), label = "halo")
+    // Buttons with a second action show how long is left to hold.
+    val hold = remember { Animatable(0f) }
+    val holdMs = LocalViewConfiguration.current.longPressTimeoutMillis.toInt()
+    LaunchedEffect(pressed) {
+        if (!pressed) return@LaunchedEffect hold.snapTo(0f)
+        if (action.hold == null) return@LaunchedEffect
+        delay(HOLD_DELAY_MS)
+        hold.animateTo(1f, tween((holdMs - HOLD_DELAY_MS.toInt()).coerceAtLeast(0), easing = LinearEasing))
+    }
     // 0..1..0 after each tap; every icon turns it into its own small gesture.
     val tap = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -205,6 +221,11 @@ private fun NavButton(
                 val pill = Size(72.dp.toPx() * (0.7f + 0.3f * halo), 40.dp.toPx()).let { Size(minOf(it.width, size.width), minOf(it.height, size.height)) }
                 val corner = Offset((size.width - pill.width) / 2, (size.height - pill.height) / 2)
                 drawRoundRect(ink.copy(alpha = 0.14f * halo), corner, pill, CornerRadius(pill.minDimension / 2))
+                if (hold.value > 0f) {
+                    val stroke = 2.5f.dp.toPx()
+                    val ring = Size(pill.height - stroke, pill.height - stroke)
+                    drawArc(ink, -90f, 360f * hold.value, useCenter = false, Offset(center.x - ring.width / 2, center.y - ring.height / 2), ring, style = Stroke(stroke, cap = StrokeCap.Round))
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
