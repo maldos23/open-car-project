@@ -88,7 +88,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         ContextCompat.registerReceiver(service, screen, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         checkLock()
         scope = MainScope().apply {
-            launch { LauncherNotificationListener.notifications.collect { all -> state.update { it.copy(unread = all.isNotEmpty()) } } }
+            launch { LauncherNotificationListener.notifications.collect { all -> state.update { it.copy(unread = all.size) } } }
             launch { FloatingIsland.launcherVisible.collect { home -> state.update { it.copy(homeInFront = home) } } }
             launch { SettingsDataSource(service).settingsFlow.collect { settings.value = it } }
             launch {

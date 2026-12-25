@@ -41,6 +41,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -94,8 +95,8 @@ private fun buttonsOf(settings: LauncherSettings): List<NavAction> = listOfNotNu
 data class NavBarState(
     /** Back closes the on-screen keyboard first, and looks like it. */
     val keyboardOpen: Boolean = false,
-    /** Notifications are waiting: a dot on their button. */
-    val unread: Boolean = false,
+    /** How many notifications are waiting: a dot on their button, which rings when one arrives. */
+    val unread: Int = 0,
     /** The launcher is in front: the home icon stays lit. */
     val homeInFront: Boolean = false,
 )
@@ -204,6 +205,16 @@ private fun NavButton(
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
     // The arrow turns down, to where the keyboard goes.
     val turn by animateFloatAsState(if (hidesKeyboard) -90f else 0f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow), label = "turn")
+    val swing = remember { Animatable(0f) }
+    if (action == NavAction.NOTIFICATIONS) {
+        var known by remember { mutableIntStateOf(state.unread) }
+        LaunchedEffect(state.unread) {
+            val arrived = state.unread > known
+            known = state.unread
+            // Dies out like a bell.
+            if (arrived) for (degrees in listOf(16f, -13f, 9f, -5f, 0f)) swing.animateTo(degrees, tween(90)) else swing.snapTo(0f)
+        }
+    }
     val lit by animateFloatAsState(if (action == NavAction.HOME && state.homeInFront) 1f else 0f, tween(300), label = "lit")
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     val unread = stringResource(R.string.nav_unread)
@@ -232,7 +243,7 @@ private fun NavButton(
             )
             .semantics {
                 contentDescription = label
-                if (action == NavAction.NOTIFICATIONS && state.unread) stateDescription = unread
+                if (action == NavAction.NOTIFICATIONS && state.unread > 0) stateDescription = unread
             }
             .drawBehind {
                 // A soft pill that opens from the middle while the button is held down.
@@ -247,13 +258,17 @@ private fun NavButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        val hasDot = action == NavAction.NOTIFICATIONS && state.unread
+        val hasDot = action == NavAction.NOTIFICATIONS && state.unread > 0
         Box(Modifier.size(settings.navIconSize.iconDp.dp).graphicsLayer { scaleX = scale; scaleY = scale }) {
             NavGlyph(
                 action,
                 settings.navIconStyle,
                 ink,
-                Modifier.fillMaxSize().graphicsLayer { rotationZ = turn },
+                Modifier.fillMaxSize().graphicsLayer {
+                    rotationZ = turn + swing.value
+                    // The bell hangs from its top.
+                    if (action == NavAction.NOTIFICATIONS) transformOrigin = TransformOrigin(0.5f, 0.1f)
+                },
                 tap = { tap.value },
                 lit = { lit },
             )
