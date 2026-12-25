@@ -1,6 +1,7 @@
 package org.opencarproject.launcher.core.pure
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +30,18 @@ class NavBarMathTest {
         assertEquals(694, bottom(apps = 694)) // Full-screen app: only the strip is left, no buttons.
         assertEquals(720, bottom(apps = 672)) // The strip could not be reserved.
         assertEquals(720, bottom(apps = 672, reserved = 0))
+    }
+
+    @Test
+    fun `whatever is taller than a bar is a keyboard`() {
+        fun keyboard(gap: Int, bar: Int = 48) = NavBarMath.hasKeyboard(gap, bar, fallback = 96)
+        assertFalse(keyboard(gap = 0))
+        assertFalse(keyboard(gap = 48))
+        assertFalse(keyboard(gap = 56)) // Firmware bars don't always match the dimension.
+        assertTrue(keyboard(gap = 96)) // The strip of a hardware keyboard.
+        assertTrue(keyboard(gap = 318)) // Under 30 % of a tall screen.
+        assertFalse(keyboard(gap = 72, bar = 0))
+        assertTrue(keyboard(gap = 200, bar = 0))
     }
 
     @Test

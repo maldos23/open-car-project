@@ -35,6 +35,13 @@ object NavBarMath {
         return if (applied) displayHeight - reserved else displayHeight
     }
 
+    /**
+     * Whether what is missing at the bottom ([gap]) is more than a bar of [barHeight] ([fallback] if
+     * unknown): a keyboard, or the strip shown with a hardware one. The buttons must never cover it.
+     */
+    fun hasKeyboard(gap: Int, barHeight: Int, fallback: Int): Boolean =
+        gap > (if (barHeight > 0) barHeight * 3 / 2 else fallback)
+
     /** How far the buttons follow a finger that moved [distance]: less and less, never past [limit]. */
     fun rubberBand(distance: Float, limit: Float): Float =
         if (limit <= 0f) 0f else sign(distance) * limit * (1f - exp(-abs(distance) / limit))

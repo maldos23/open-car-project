@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Point
 import android.graphics.Rect
@@ -90,6 +91,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         scope = MainScope().apply {
             launch { LauncherNotificationListener.notifications.collect { all -> state.update { it.copy(unread = all.size) } } }
             launch { FloatingIsland.launcherVisible.collect { home -> state.update { it.copy(homeInFront = home) } } }
+            launch { ClimateOverlay.reservedPx.collect { probe?.let(::measure) } }
             launch { SettingsDataSource(service).settingsFlow.collect { settings.value = it } }
             launch {
                 combine(settings, bounds, locked, StartupOverlay.covering) { s, b, locked, covered -> s to b.takeUnless { locked || covered } }.collectLatest { (s, b) ->
@@ -207,22 +209,28 @@ internal class NavBarWindow(private val service: AccessibilityService) {
     }
 
     private fun measure(v: View) {
+        // The device can lock with the screen on, which sends no broadcast.
+        checkLock()
         @Suppress("DEPRECATION")
         val display = Point().also { v.display?.getRealSize(it) ?: return }
         val apps = Rect().also(v::getWindowVisibleDisplayFrame)
-        val keyboard = KeyboardSpace.isKeyboardOpen(display.y, apps.height())
+        val barHeight = systemBarHeight()
+        val bottom = NavBarMath.usableBottom(display.y, apps.bottom, ClimateOverlay.reservedPx.value, barHeight)
+        val tallest = (MAX_BAR_DP * service.resources.displayMetrics.density).toInt()
+        val keyboard = KeyboardSpace.isKeyboardOpen(display.y, apps.height()) || NavBarMath.hasKeyboard(bottom - apps.bottom, barHeight, tallest)
         state.update { it.copy(keyboardOpen = keyboard) }
         // The keyboard sits above the bar, which stays where it was.
         if (keyboard) return
-        val bottom = NavBarMath.usableBottom(display.y, apps.bottom, ClimateOverlay.reservedPx, systemBarHeight())
         bounds.value = if (usesGestures()) null else NavBarMath.bounds(display.x, bottom, apps.left, apps.right, apps.bottom)
     }
 
     /** Android's own dimension for the bar at the bottom; 0 if the firmware dropped it. */
     @SuppressLint("DiscouragedApi", "InternalInsetResource") // No public API before Android 11.
     private fun systemBarHeight(): Int {
-        val id = service.resources.getIdentifier("navigation_bar_height", "dimen", "android")
-        return if (id == 0) 0 else service.resources.getDimensionPixelSize(id)
+        val res = service.resources
+        val landscape = res.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        return listOfNotNull("navigation_bar_height_landscape".takeIf { landscape }, "navigation_bar_height")
+            .map { res.getIdentifier(it, "dimen", "android") }.firstOrNull { it != 0 }?.let(res::getDimensionPixelSize) ?: 0
     }
 
     /** With gesture navigation (Android 10+) there are no buttons to replace, only a thin handle. */
@@ -236,6 +244,8 @@ internal class NavBarWindow(private val service: AccessibilityService) {
 
     private companion object {
         const val NAV_MODE_GESTURES = 2
+        /** Taller than any bar, for firmware that dropped the dimension. */
+        const val MAX_BAR_DP = 96
         const val ENTER_MS = 220
         const val EXIT_MS = 140
         const val RECENTS_TWICE_MS = 250L

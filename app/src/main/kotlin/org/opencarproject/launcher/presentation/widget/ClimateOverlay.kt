@@ -50,9 +50,9 @@ object ClimateOverlay {
     /** Root shell calls in order, off the main thread. */
     private val shell = Executors.newSingleThreadExecutor()
     private var reserved = false
+    private val _reservedPx = MutableStateFlow(0)
     /** Pixels asked to be kept free at the bottom of the display for the docked strip. */
-    var reservedPx = 0
-        private set
+    val reservedPx: StateFlow<Int> = _reservedPx
     private var docked = false
 
     private val _active = MutableStateFlow(false)
@@ -129,7 +129,7 @@ object ClimateOverlay {
         if (runCatching { wm.addView(compose, p) }.isFailure) return lifecycle.destroy()
         view = compose
         if (docked) {
-            reservedPx = overscanPx
+            _reservedPx.value = overscanPx
             overscan(app, "0,0,0,$overscanPx").also { reserved = true }
             keyboardProbe = addKeyboardProbe(app, wm) { open ->
                 compose.visibility = if (open) View.INVISIBLE else View.VISIBLE
@@ -177,7 +177,7 @@ object ClimateOverlay {
         keyboardProbe = null
         owner?.destroy()
         view = null; owner = null
-        if (reserved) overscan(app, "reset").also { reserved = false; reservedPx = 0 }
+        if (reserved) overscan(app, "reset").also { reserved = false; _reservedPx.value = 0 }
         _active.value = false
     }
 
