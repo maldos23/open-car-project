@@ -9,12 +9,17 @@ data class NavBarBounds(val x: Int, val y: Int, val width: Int, val height: Int)
 object NavBarMath {
 
     /**
-     * The bar the system keeps below the area left for apps ([appBottom] on a display
-     * [displayWidth] x [displayHeight]), or `null` while it is hidden.
+     * The bar the system keeps out of the area left for apps ([left], [right], [bottom]) on a display
+     * [displayWidth] x [displayHeight]: at the bottom, or on a side as small screens do in
+     * landscape. `null` while it is hidden.
      */
-    fun bounds(displayWidth: Int, displayHeight: Int, appBottom: Int): NavBarBounds? =
-        if (displayWidth <= 0 || appBottom !in 1 until displayHeight) null
-        else NavBarBounds(0, appBottom, displayWidth, displayHeight - appBottom)
+    fun bounds(displayWidth: Int, displayHeight: Int, left: Int, right: Int, bottom: Int): NavBarBounds? = when {
+        displayWidth <= 0 || displayHeight <= 0 || right <= left || bottom <= 0 -> null
+        bottom < displayHeight -> NavBarBounds(0, bottom, displayWidth, displayHeight - bottom)
+        right < displayWidth -> NavBarBounds(right, 0, displayWidth - right, displayHeight)
+        left > 0 -> NavBarBounds(0, 0, left, displayHeight)
+        else -> null
+    }
 
     /** Length each of [count] buttons takes in a bar [length] long: [wanted], or less if they don't fit. */
     fun slot(count: Int, length: Float, wanted: Float): Float = minOf(wanted, length / count.coerceAtLeast(1))

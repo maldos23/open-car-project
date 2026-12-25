@@ -8,15 +8,17 @@ import org.opencarproject.launcher.core.model.NavBarAlign
 class NavBarMathTest {
 
     @Test
-    fun `the bar takes what the system keeps below the apps`() {
-        assertEquals(NavBarBounds(0, 672, 1280, 48), NavBarMath.bounds(1280, 720, appBottom = 672))
+    fun `the bar takes what the system keeps out of the apps`() {
+        assertEquals(NavBarBounds(0, 672, 1280, 48), NavBarMath.bounds(1280, 720, left = 0, right = 1280, bottom = 672))
+        assertEquals(NavBarBounds(1208, 0, 72, 720), NavBarMath.bounds(1280, 720, left = 0, right = 1208, bottom = 720))
+        assertEquals(NavBarBounds(0, 0, 72, 720), NavBarMath.bounds(1280, 720, left = 72, right = 1280, bottom = 720))
     }
 
     @Test
-    fun `no bar when apps reach the bottom edge or nothing was measured yet`() {
-        assertNull(NavBarMath.bounds(1280, 720, appBottom = 720))
-        assertNull(NavBarMath.bounds(1280, 720, appBottom = 0))
-        assertNull(NavBarMath.bounds(0, 0, appBottom = 0))
+    fun `no bar when apps fill the display or nothing was measured yet`() {
+        assertNull(NavBarMath.bounds(1280, 720, left = 0, right = 1280, bottom = 720))
+        assertNull(NavBarMath.bounds(1280, 720, left = 0, right = 0, bottom = 0))
+        assertNull(NavBarMath.bounds(0, 0, left = 0, right = 0, bottom = 0))
     }
 
     private fun offsets(align: NavBarAlign, count: Int = 3, length: Float = 1200f, slot: Float = 100f) =

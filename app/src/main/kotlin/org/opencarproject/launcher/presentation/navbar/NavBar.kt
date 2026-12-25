@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,22 +54,25 @@ fun NavBar(settings: LauncherSettings, onAction: (NavAction) -> Unit, modifier: 
         else AccentPalette.legibleOn(background.toArgb()),
     )
     BoxWithConstraints(modifier.fillMaxSize().background(background)) {
-        val buttons = NavAction.entries.let { if (settings.navBackOnRight) it.reversed() else it }
-        val slot = NavBarMath.slot(buttons.size, maxWidth.value, settings.navIconSize.slotDp.toFloat())
+        // On a side bar back stays at the bottom, the nearest to the hand, as on Android's.
+        val vertical = maxHeight > maxWidth
+        val buttons = NavAction.entries.let { if (settings.navBackOnRight != vertical) it.reversed() else it }
+        val length = if (vertical) maxHeight.value else maxWidth.value
+        val slot = NavBarMath.slot(buttons.size, length, settings.navIconSize.slotDp.toFloat())
         buttons.forEachIndexed { index, action ->
-            val x = NavBarMath.offset(index, buttons.size, maxWidth.value, slot, settings.navBarAlign)
-            NavButton(action, settings, ink, Modifier.offset(x = x.dp).width(slot.dp)) { onAction(action) }
+            val at = NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp
+            val place = if (vertical) Modifier.offset(y = at).fillMaxWidth().height(slot.dp) else Modifier.offset(x = at).fillMaxHeight().width(slot.dp)
+            NavButton(action, settings, ink, place) { onAction(action) }
         }
     }
 }
 
-/** As tall as the bar and wide enough to hit without looking. */
+/** As thick as the bar and long enough to hit without looking. */
 @Composable
 private fun NavButton(action: NavAction, settings: LauncherSettings, ink: Color, modifier: Modifier, onClick: () -> Unit) {
     val label = stringResource(action.label)
     Box(
         modifier
-            .fillMaxHeight()
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

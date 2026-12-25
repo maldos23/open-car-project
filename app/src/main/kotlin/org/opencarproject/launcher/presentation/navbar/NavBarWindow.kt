@@ -134,7 +134,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         val apps = Rect().also(v::getWindowVisibleDisplayFrame)
         // The keyboard sits above the bar, which stays where it was.
         if (KeyboardSpace.isKeyboardOpen(display.y, apps.height())) return
-        bounds.value = NavBarMath.bounds(display.x, display.y, apps.bottom)
+        bounds.value = NavBarMath.bounds(display.x, display.y, apps.left, apps.right, apps.bottom)
     }
 
     private fun removeProbe() {
