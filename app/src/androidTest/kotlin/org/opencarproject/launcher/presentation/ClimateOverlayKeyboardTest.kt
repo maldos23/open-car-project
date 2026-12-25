@@ -61,7 +61,7 @@ class ClimateOverlayKeyboardTest {
     private fun checkBarHidesWithKeyboard() {
         ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
             applySettings(LauncherSettings(climateBar = true, climateBarEverywhere = true, climateBarDocked = true))
-            val before = bounds(waitFor("climate bar") { bar() })
+            val before = settledBounds()
             assertTrue(
                 "The bar must ask to stay behind the keyboard",
                 (barView().layoutParams as LayoutParams).flags and LayoutParams.FLAG_ALT_FOCUSABLE_IM != 0,
@@ -81,6 +81,30 @@ class ClimateOverlayKeyboardTest {
             scenario.onActivity { inputMethods.hideSoftInputFromWindow(field.windowToken, 0) }
             waitFor("closed keyboard") { true.takeIf { keyboard() == null } }
             assertEquals("The bar must come back in its place", before, bounds(waitFor("climate bar again") { bar() }))
+        }
+    }
+
+    /** The system's buttons sit above every overlay, so the bar must not share their place. */
+    @Test
+    fun dockedBarStaysClearOfTheSystemButtons() {
+        ActivityScenario.launch(ComponentActivity::class.java).use {
+            applySettings(LauncherSettings(climateBar = true, climateBarEverywhere = true, climateBarDocked = true))
+            val bar = settledBounds()
+            val buttons = waitFor("navigation bar") {
+                windows().filter { it.type == AccessibilityWindowInfo.TYPE_SYSTEM }.map(::bounds).firstOrNull { it.top > bar.height() }
+            }
+            assertTrue("$bar is under the buttons at $buttons", !Rect.intersects(bar, buttons))
+        }
+    }
+
+    /** Where the bar rests: it moves once root answered and the system's buttons were seen. */
+    private fun settledBounds(): Rect {
+        var last = bounds(waitFor("climate bar") { bar() })
+        var since = System.currentTimeMillis()
+        return waitFor("climate bar at rest") {
+            val now = bar()?.let(::bounds)
+            if (now != null && now != last) { last = now; since = System.currentTimeMillis() }
+            last.takeIf { System.currentTimeMillis() - since > 5_000 }
         }
     }
 

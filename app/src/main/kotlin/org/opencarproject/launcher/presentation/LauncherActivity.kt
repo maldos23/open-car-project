@@ -13,7 +13,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import org.opencarproject.launcher.presentation.widget.ClimateOverlay
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -119,11 +125,14 @@ class LauncherActivity : ComponentActivity() {
 
             LauncherTheme(themeMode = settings.themeMode, accent = settings.accentColor) {
                 CompositionLocalProvider(LocalFullscreen provides settings.fullscreen) {
-                    LauncherScreen(
-                        viewModel = viewModel,
-                        widgetHost = container.widgetHost,
-                        initialSettingsOpen = openSettings,
-                    )
+                    val doubled by ClimateOverlay.doubledPx.collectAsStateWithLifecycle()
+                    Box(Modifier.consumeWindowInsets(PaddingValues(bottom = with(LocalDensity.current) { doubled.toDp() }))) {
+                        LauncherScreen(
+                            viewModel = viewModel,
+                            widgetHost = container.widgetHost,
+                            initialSettingsOpen = openSettings,
+                        )
+                    }
                 }
             }
         }

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-25
+
 ### Added
 
 - **Edit home screen (Settings):** a visible way to start editing, besides holding a finger on the
@@ -23,6 +25,48 @@ All notable changes to this project are documented here. The format follows
 
 - **Shortcuts to uninstalled or disabled apps** no longer stay blank and dead: they are marked as not
   available, and tapping one offers to remove it from the home screen and the bar
+
+### Screenshots
+
+**Edit and lock:** both are in Settings, below the grid size.
+
+![Edit home screen button and Lock home screen switch in Settings](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.30.0/edit-and-lock-settings.png)
+
+**On the home screen:** a shortcut whose app is gone keeps its name and gets a mark, here and in the bar.
+Tapping the idle music card opens your music app.
+
+![A marked shortcut next to the music card with nothing playing](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.30.0/idle-player-and-missing-app.png)
+
+**Clean up with a tap:** tapping a marked shortcut offers to remove it.
+
+![Dialog offering to remove the shortcuts of an app that is not available](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.30.0/remove-shortcut.png)
+
+## [0.29.2] - 2026-12-25
+
+### Fixed
+
+- **Docked climate bar:** on units with back, home and recents buttons, it no longer hides behind them:
+  the whole bar now sits below the buttons, and apps end above both. It also works on units rooted with
+  `su`; before, it needed root adb. Units without buttons keep it as it was
+
+### Screenshots
+
+**Below the buttons:** the whole climate bar at the bottom, with the buttons and the app above it.
+
+![The climate bar below the navigation buttons on the home screen](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.29.2/climate-below-buttons.png)
+
+## [0.29.1] - 2026-12-25
+
+### Fixed
+
+- **Centered speedometer:** the notification bubble no longer covers it; it opens on the free side of the
+  top bar, or just below the bar on narrow screens
+
+### Screenshots
+
+**The bubble beside the speedometer:** at rest and open.
+
+![The notification bubble on the free side of a centered speedometer](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.29.1/bubble-beside-speedometer.png)
 
 ## [0.29.0] - 2026-12-25
 
@@ -947,7 +991,10 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.29.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.30.0...develop
+[0.30.0]: https://github.com/maldos23/open-car-project/compare/v0.29.2...v0.30.0
+[0.29.2]: https://github.com/maldos23/open-car-project/compare/v0.29.1...v0.29.2
+[0.29.1]: https://github.com/maldos23/open-car-project/compare/v0.29.0...v0.29.1
 [0.29.0]: https://github.com/maldos23/open-car-project/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/maldos23/open-car-project/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/maldos23/open-car-project/compare/v0.26.0...v0.27.0

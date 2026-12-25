@@ -1,5 +1,9 @@
 package org.opencarproject.launcher.presentation.launcher
 
+import org.opencarproject.launcher.presentation.common.SceneHeight
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.absoluteOffset
 import org.opencarproject.launcher.presentation.common.rememberAmbientFloat
 import org.opencarproject.launcher.R
 import androidx.compose.ui.res.stringResource
@@ -113,6 +117,7 @@ import org.opencarproject.launcher.core.model.LayoutMode
 import org.opencarproject.launcher.core.model.TemperatureUnit
 import org.opencarproject.launcher.core.model.WeatherPosition
 import org.opencarproject.launcher.core.pure.IslandGap
+import org.opencarproject.launcher.core.pure.IslandSpot
 import org.opencarproject.launcher.core.pure.MissingApps
 import org.opencarproject.launcher.core.pure.SpeedUnits
 import org.opencarproject.launcher.core.pure.TopBarSides
@@ -173,8 +178,8 @@ fun LauncherScreen(
     var glowDemo by remember { mutableStateOf(false) }
     val settingsScroll = rememberScrollState()
     var notificationsOpen by rememberSaveable { mutableStateOf(false) }
-    // Free width between the top bar's side elements: the island never grows past it.
-    var islandMaxWidth by remember { mutableStateOf(Dp.Unspecified) }
+    // Free room in the top bar: the island never covers its side elements nor a centered speedometer.
+    var islandSpot by remember { mutableStateOf(IslandSpot()) }
     // Side of the bar a shortcut is being added to (null = picker closed).
     var dockPickerSide by remember { mutableStateOf<DockSide?>(null) }
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -297,7 +302,7 @@ fun LauncherScreen(
                         temperatureUnit = settings.temperatureUnit,
                         onToggleEdit = viewModel::toggleEditMode,
                         onAdd = viewModel::openPanel,
-                        onCenterGap = { islandMaxWidth = it },
+                        onIslandSpot = { islandSpot = it },
                     )
                 }
                 // Only the middle content slides: with the "page to the right" menu, swiping
@@ -455,12 +460,15 @@ fun LauncherScreen(
                     val centering = with(density) { (dockHeight.toDp() - IslandCompactHeight) / 2 }.coerceAtLeast(0.dp)
                     Modifier.align(Alignment.BottomCenter).padding(bottom = Dimens.ScreenPadding + centering)
                 } else {
-                    Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = if (islandSpot.below) Dimens.ScreenPadding + SceneHeight + 8.dp else 8.dp)
+                        .absoluteOffset { IntOffset(islandSpot.offset.roundToInt(), 0) }
                 },
                 maxWidth = if (showPhone) {
                     with(density) { (dockWidth - 2 * maxOf(dockLeft, dockRight)).toDp() } - 16.dp
                 } else {
-                    islandMaxWidth
+                    islandSpot.maxWidth?.let { with(density) { it.toDp() } } ?: Dp.Unspecified
                 },
                 atBottom = showPhone,
                 onShownChange = { islandShown = it },
@@ -588,7 +596,8 @@ private fun WeatherPosition.alignment(): Alignment = when (this) {
 
 /**
  * Top bar: weather on the left, center or right (configurable); ✓ and + on the
- * right only while editing (entered via long press). The island appears above, centered.
+ * right only while editing (entered via long press). The island appears above, centered
+ * or beside a centered speedometer.
  */
 @Composable
 private fun TopBar(
@@ -599,18 +608,17 @@ private fun TopBar(
     temperatureUnit: TemperatureUnit,
     onToggleEdit: () -> Unit,
     onAdd: () -> Unit,
-    onCenterGap: (Dp) -> Unit,
+    onIslandSpot: (IslandSpot) -> Unit,
 ) {
-    // Bounds of the side elements (root x), so the island stays in the free middle.
+    // Bounds of the side elements (root x), so the island stays in the free room.
     val sides = remember { mutableStateMapOf<String, Pair<Float, Float>>() }
-    var center by remember { mutableFloatStateOf(0f) }
+    var bar by remember { mutableStateOf(0f to 0f) }
     val density = LocalDensity.current
     fun Modifier.side(key: String) = onGloballyPositioned { sides[key] = it.boundsInRoot().let { b -> b.left to b.right } }
-    val gap = IslandGap.width(center, sides.values, with(density) { 8.dp.toPx() })
-    val gapDp = gap?.let { with(density) { it.toDp() } } ?: Dp.Unspecified
-    LaunchedEffect(gapDp) { onCenterGap(gapDp) }
+    val spot = with(density) { IslandGap.spot(bar, sides.values, sides["dial"], IslandMinWidth.toPx(), 8.dp.toPx()) }
+    LaunchedEffect(spot) { onIslandSpot(spot) }
     // Without the bar (collapsed), nothing limits the island.
-    DisposableEffect(Unit) { onDispose { onCenterGap(Dp.Unspecified) } }
+    DisposableEffect(Unit) { onDispose { onIslandSpot(IslandSpot()) } }
 
     Box(
         // Same bottom margin as top (ScreenPadding), so the weather is centered between edge and cards.
@@ -618,7 +626,7 @@ private fun TopBar(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .padding(bottom = Dimens.ScreenPadding)
-            .onGloballyPositioned { center = it.boundsInRoot().center.x },
+            .onGloballyPositioned { bar = it.boundsInRoot().let { b -> b.left to b.right } },
         contentAlignment = Alignment.Center,
     ) {
         // On the right, it shifts while editing so it doesn't sit under ✓ and +.
