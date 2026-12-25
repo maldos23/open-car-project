@@ -53,6 +53,11 @@ gh pr create --base develop --head main --title "chore(release): merge X.Y.Z bac
 Pushing the tag runs `.github/workflows/release.yml`: it checks the tag is on `main` and equals
 `versionName`, builds the signed APK and publishes the GitHub Release with CHANGELOG notes.
 
+**Every merge into `main` is tagged, always, releases and hotfixes alike.** Right after the merge, tag
+the merge commit with `v` + its `versionName`, push the tag and check it arrived
+(`git ls-remote --tags origin vX.Y.Z`). A merge without its tag is an unfinished release: no APK is
+published. If the tag can't be pushed (some cloud sessions reject tags), say so and hand over the commands.
+
 ## Hotfix
 
 Branch `hotfix/<name>` from `main`, fix + bump patch version + CHANGELOG, PR into `main`, tag,

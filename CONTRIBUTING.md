@@ -91,7 +91,8 @@ git config core.hooksPath .githooks
 
 Maintainers cut releases with a `release/X.Y.Z` branch (version bump + CHANGELOG), merge it
 into `main`, tag `vX.Y.Z` and merge back into `develop`. The tag triggers the Release workflow,
-which builds the signed APK and publishes it on GitHub Releases. Versions follow
+which builds the signed APK and publishes it on GitHub Releases. Every merge into `main`, hotfixes
+included, must be tagged right away: without the tag no APK is published. Versions follow
 [SemVer](https://semver.org/); changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Before you open a PR
