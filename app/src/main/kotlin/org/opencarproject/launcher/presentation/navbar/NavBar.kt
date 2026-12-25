@@ -1,6 +1,7 @@
 package org.opencarproject.launcher.presentation.navbar
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -272,18 +273,21 @@ private fun NavButton(
     ) {
         val hasDot = action == NavAction.NOTIFICATIONS && state.unread > 0
         Box(Modifier.size(iconSize).graphicsLayer { scaleX = scale; scaleY = scale }) {
-            NavGlyph(
-                action,
-                settings.navIconStyle,
-                ink,
-                Modifier.fillMaxSize().graphicsLayer {
-                    rotationZ = turn + swing.value
-                    // The bell hangs from its top.
-                    if (action == NavAction.NOTIFICATIONS) transformOrigin = TransformOrigin(0.5f, 0.1f)
-                },
-                tap = { tap.value },
-                lit = { lit },
-            )
+            // One drawing melts into the other.
+            Crossfade(settings.navIconStyle, animationSpec = tween(220), label = "style") { style ->
+                NavGlyph(
+                    action,
+                    style,
+                    ink,
+                    Modifier.fillMaxSize().graphicsLayer {
+                        rotationZ = turn + swing.value
+                        // The bell hangs from its top.
+                        if (action == NavAction.NOTIFICATIONS) transformOrigin = TransformOrigin(0.5f, 0.1f)
+                    },
+                    tap = { tap.value },
+                    lit = { lit },
+                )
+            }
             if (hasDot) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape))
         }
     }
