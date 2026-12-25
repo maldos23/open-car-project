@@ -28,6 +28,7 @@ import org.opencarproject.launcher.core.ui.theme.LauncherTheme
 import org.opencarproject.launcher.data.source.SettingsDataSource
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
+import org.opencarproject.launcher.presentation.widget.StartupOverlay
 
 /**
  * Keeps [NavBar] exactly over the system's navigation bar while that one is on screen and the
@@ -50,7 +51,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         scope = MainScope().apply {
             launch { SettingsDataSource(service).settingsFlow.collect { settings.value = it } }
             launch {
-                combine(settings, bounds) { s, b -> s to b }.collect { (s, b) ->
+                combine(settings, bounds, StartupOverlay.covering) { s, b, covered -> s to b.takeUnless { covered } }.collect { (s, b) ->
                     if (s.navBar) addProbe() else removeProbe()
                     if (s.navBar && b != null) show(b, s.appLanguage) else hide()
                 }
