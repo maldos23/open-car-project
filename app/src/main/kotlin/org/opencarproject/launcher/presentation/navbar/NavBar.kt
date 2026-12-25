@@ -213,6 +213,7 @@ private fun NavButton(
     // 0..1..0 after each tap; every icon turns it into its own small gesture.
     val tap = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
+    val iconSize by animateDpAsState(settings.navIconSize.iconDp.dp, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow), label = "size")
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
     // The arrow turns down, to where the keyboard goes.
     val turn by animateFloatAsState(if (hidesKeyboard) -90f else 0f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow), label = "turn")
@@ -270,7 +271,7 @@ private fun NavButton(
         contentAlignment = Alignment.Center,
     ) {
         val hasDot = action == NavAction.NOTIFICATIONS && state.unread > 0
-        Box(Modifier.size(settings.navIconSize.iconDp.dp).graphicsLayer { scaleX = scale; scaleY = scale }) {
+        Box(Modifier.size(iconSize).graphicsLayer { scaleX = scale; scaleY = scale }) {
             NavGlyph(
                 action,
                 settings.navIconStyle,
