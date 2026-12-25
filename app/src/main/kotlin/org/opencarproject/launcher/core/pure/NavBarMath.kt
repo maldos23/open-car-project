@@ -21,6 +21,17 @@ object NavBarMath {
         else -> null
     }
 
+    /**
+     * End of the display area the system's bar can use when [reserved] px at the bottom are kept for
+     * the docked climate bar: apps then stop at [appBottom], above both. The reservation may not
+     * have been applied (it needs root), which shows in there being no room for a bar of [barHeight].
+     */
+    fun usableBottom(displayHeight: Int, appBottom: Int, reserved: Int, barHeight: Int): Int {
+        val gap = displayHeight - appBottom
+        val applied = reserved > 0 && (gap == reserved || gap >= reserved + barHeight)
+        return if (applied) displayHeight - reserved else displayHeight
+    }
+
     /** Length each of [count] buttons takes in a bar [length] long: [wanted], or less if they don't fit. */
     fun slot(count: Int, length: Float, wanted: Float): Float = minOf(wanted, length / count.coerceAtLeast(1))
 

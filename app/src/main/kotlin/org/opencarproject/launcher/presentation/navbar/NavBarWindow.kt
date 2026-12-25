@@ -1,6 +1,7 @@
 package org.opencarproject.launcher.presentation.navbar
 
 import android.accessibilityservice.AccessibilityService
+import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -40,6 +41,7 @@ import org.opencarproject.launcher.data.source.LauncherNotificationListener
 import org.opencarproject.launcher.data.source.SettingsDataSource
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
+import org.opencarproject.launcher.presentation.widget.ClimateOverlay
 import org.opencarproject.launcher.presentation.widget.StartupOverlay
 
 /**
@@ -173,7 +175,15 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         state.update { it.copy(keyboardOpen = keyboard) }
         // The keyboard sits above the bar, which stays where it was.
         if (keyboard) return
-        bounds.value = if (usesGestures()) null else NavBarMath.bounds(display.x, display.y, apps.left, apps.right, apps.bottom)
+        val bottom = NavBarMath.usableBottom(display.y, apps.bottom, ClimateOverlay.reservedPx, systemBarHeight())
+        bounds.value = if (usesGestures()) null else NavBarMath.bounds(display.x, bottom, apps.left, apps.right, apps.bottom)
+    }
+
+    /** Android's own dimension for the bar at the bottom; 0 if the firmware dropped it. */
+    @SuppressLint("DiscouragedApi", "InternalInsetResource") // No public API before Android 11.
+    private fun systemBarHeight(): Int {
+        val id = service.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        return if (id == 0) 0 else service.resources.getDimensionPixelSize(id)
     }
 
     /** With gesture navigation (Android 10+) there are no buttons to replace, only a thin handle. */

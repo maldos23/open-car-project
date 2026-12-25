@@ -21,6 +21,15 @@ class NavBarMathTest {
         assertNull(NavBarMath.bounds(0, 0, left = 0, right = 0, bottom = 0))
     }
 
+    @Test
+    fun `the docked climate bar keeps its strip below the buttons`() {
+        fun bottom(apps: Int, reserved: Int = 26) = NavBarMath.usableBottom(720, apps, reserved, barHeight = 48)
+        assertEquals(694, bottom(apps = 646)) // Buttons above the strip.
+        assertEquals(694, bottom(apps = 694)) // Full-screen app: only the strip is left, no buttons.
+        assertEquals(720, bottom(apps = 672)) // The strip could not be reserved.
+        assertEquals(720, bottom(apps = 672, reserved = 0))
+    }
+
     private fun offsets(align: NavBarAlign, count: Int = 3, length: Float = 1200f, slot: Float = 100f) =
         List(count) { NavBarMath.offset(it, count, length, slot, align) }
 
