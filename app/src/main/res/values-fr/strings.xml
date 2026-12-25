@@ -400,4 +400,6 @@
     <string name="nav_unread">Notifications en attente</string>
     <string name="settings_nav_bar_dim">Atténuer au repos</string>
     <string name="settings_nav_bar_dim_desc">Les icônes s\'estompent après 5 secondes et se rallument quand vous touchez la barre</string>
+    <string name="settings_nav_bar_gestures">Maintenez Accueil pour l\'assistant ou Récents pour l\'écran partagé. Balayez la barre pour revenir à l\'appli précédente.</string>
+    <string name="nav_previous_app">Appli précédente</string>
 </resources>

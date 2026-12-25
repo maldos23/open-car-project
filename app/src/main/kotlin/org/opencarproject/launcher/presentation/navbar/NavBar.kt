@@ -61,8 +61,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
@@ -295,6 +297,7 @@ private fun NavButton(
     val lit by animateFloatAsState(if (action == NavAction.HOME && state.homeInFront) 1f else 0f, tween(300), label = "lit")
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     val unread = stringResource(R.string.nav_unread)
+    val previousApp = stringResource(R.string.nav_previous_app)
     Box(
         modifier
             .combinedClickable(
@@ -321,6 +324,10 @@ private fun NavButton(
             .semantics {
                 contentDescription = label
                 if (action == NavAction.NOTIFICATIONS && state.unread > 0) stateDescription = unread
+                // The swipe along the bar, for TalkBack.
+                if (action == NavAction.RECENTS) {
+                    customActions = listOf(CustomAccessibilityAction(previousApp) { onCommand(NavCommand.PREVIOUS_APP); true })
+                }
             }
             .drawBehind {
                 // A soft pill that opens from the middle while the button is held down.

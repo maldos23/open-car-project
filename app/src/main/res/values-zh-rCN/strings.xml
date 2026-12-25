@@ -396,4 +396,6 @@
     <string name="nav_unread">有未处理的通知</string>
     <string name="settings_nav_bar_dim">闲置时变暗</string>
     <string name="settings_nav_bar_dim_desc">图标在 5 秒后变暗，触摸导航栏时恢复</string>
+    <string name="settings_nav_bar_gestures">长按主屏幕键打开助理，长按最近应用键进入分屏。沿导航栏滑动可返回上一个应用。</string>
+    <string name="nav_previous_app">上一个应用</string>
 </resources>

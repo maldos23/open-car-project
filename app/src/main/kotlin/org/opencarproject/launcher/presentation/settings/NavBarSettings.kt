@@ -72,6 +72,11 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
                 // A picture for TalkBack: the working buttons are the ones at the edge of the screen.
                 .clearAndSetSemantics { },
         ) { NavBar(settings, NavBarState(), onCommand = {}) }
+        Text(
+            stringResource(R.string.settings_nav_bar_gestures),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Catalog(
             title = stringResource(R.string.settings_nav_icon_style),
             options = listOf(
