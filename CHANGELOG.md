@@ -9,9 +9,10 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - **Takeoff at ultra speed (Settings, off by default):** when the car reaches the speed you choose
-  (120 km/h by default), the whole screen lifts off, shows your speed in big numbers among the stars
-  for about three seconds and lands back in place. It plays once per run, a tap skips it, and it never
-  plays over a connected phone. The Test button tries it with the car parked
+  (120 km/h by default), the whole screen lifts off, shows your speed in big numbers for about three
+  seconds while stars, planets and alien ships go by, and lands back in place. It plays once per run,
+  a tap skips it, and it never plays over a connected phone. The Test button tries it with the car
+  parked
 
 ## [0.25.0] - 2026-12-23
 

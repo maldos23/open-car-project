@@ -25,12 +25,17 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -49,11 +54,35 @@ private const val DURATION_S = DURATION_MS / 1000f
 
 /** Screen heights flown by the nearest stars during the takeoff. */
 private const val FLIGHT_HEIGHTS = 16f
-private const val STARS_PER_LAYER = 24
+private const val STARS_PER_LAYER = 14
+private const val DISTANT_STARS = 110
 
 private val SpaceTop = Color(0xFF020306)
 private val SpaceBottom = Color(0xFF0A0E16)
+/**
+ * A planet falling past at [x] (fraction of the width) while the progress goes [from]..[to];
+ * [radius] is a fraction of the height. Planets keep to the sides, clear of the speed.
+ */
+private class Planet(val x: Float, val radius: Float, val from: Float, val to: Float, val lit: Color, val dark: Color, val ring: Boolean = false)
+
+private val Planets = listOf(
+    Planet(0.09f, 0.15f, 0.26f, 0.72f, Color(0xFFD9BF9A), Color(0xFF2A2018), ring = true),
+    Planet(0.77f, 0.035f, 0.3f, 0.62f, Color(0xFFB9BCC2), Color(0xFF1A1B1E)),
+    Planet(0.89f, 0.12f, 0.42f, 0.88f, Color(0xFF7FA6C4), Color(0xFF0D1A26)),
+)
+
+/** An alien ship flying between two points (fractions of the screen); [size] is a fraction of the height. */
+private class Ship(val start: Offset, val end: Offset, val size: Float, val from: Float, val to: Float)
+
+/** One ship crosses above the speed; later a pair crosses below it, the other way. */
+private val Ships = listOf(
+    Ship(Offset(1.1f, 0.05f), Offset(-0.1f, 0.2f), 0.09f, 0.36f, 0.62f),
+    Ship(Offset(-0.1f, 0.95f), Offset(1.1f, 0.87f), 0.07f, 0.54f, 0.8f),
+    Ship(Offset(-0.22f, 0.9f), Offset(0.98f, 0.82f), 0.045f, 0.54f, 0.8f),
+)
+
 private val EngineLight = Color(0xFFFFE2C2)
+private val AlienLight = Color(0xFFA8F0E0)
 
 /**
  * Full-screen takeoff: the launcher itself shakes, shoots up, leaves the speed in big numbers
@@ -128,7 +157,11 @@ fun TakeoffSpace(takeoff: ScreenTakeoff, mph: Boolean) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val p = takeoff.progress
-            withAlpha(TakeoffMath.space(p)) { stars(TakeoffMath.distance(p) * FLIGHT_HEIGHTS, TakeoffMath.warp(p)) }
+            withAlpha(TakeoffMath.space(p)) {
+                stars(TakeoffMath.distance(p) * FLIGHT_HEIGHTS, TakeoffMath.warp(p))
+                for (planet in Planets) TakeoffMath.crossing(p, planet.from, planet.to)?.let { planet(planet, it) }
+                for (ship in Ships) TakeoffMath.crossing(p, ship.from, ship.to)?.let { alienShip(ship, it, p * DURATION_S) }
+            }
         }
         // Sized by the screen, not the font scale: three digits always fit.
         val numberSize = with(LocalDensity.current) { minOf(maxHeight * 0.5f, maxWidth * 0.4f).toSp() }
@@ -177,9 +210,18 @@ fun TakeoffLight(takeoff: ScreenTakeoff, onEnd: () -> Unit) {
     }
 }
 
-/** Thin white stars falling past in three depths, stretched into fading trails by [warp] (0..1). */
+/** Distant stars that barely drift, and near ones falling past, stretched into fading trails by [warp] (0..1). */
 private fun DrawScope.stars(travel: Float, warp: Float) {
     drawRect(Brush.verticalGradient(listOf(SpaceTop, SpaceBottom)))
+    for (i in 0 until DISTANT_STARS) {
+        val y = (hash(i, 7) + travel * 0.015f) % 1f
+        val bright = hash(i, 11)
+        drawCircle(
+            Color.White.copy(alpha = 0.25f + 0.65f * bright),
+            radius = (0.5f + 0.9f * bright * bright).dp.toPx(),
+            center = Offset(size.width * hash(i, 5), size.height * y),
+        )
+    }
     for (layer in 1..3) {
         val depth = layer / 3f
         val length = size.height * (0.004f + 0.4f * warp * depth)
@@ -195,6 +237,68 @@ private fun DrawScope.stars(travel: Float, warp: Float) {
                 strokeWidth = (0.5f + 0.9f * depth).dp.toPx(),
                 cap = StrokeCap.Round,
             )
+        }
+    }
+}
+
+/** A sphere lit from the upper left, with a thin haze and, for some, a tilted ring around it. */
+private fun DrawScope.planet(planet: Planet, at: Float) {
+    val r = size.height * planet.radius
+    val reach = r * 2.4f // Room for the ring and the haze.
+    val c = Offset(size.width * planet.x, -reach + (size.height + 2 * reach) * at)
+    // Half of the ring goes behind the planet and half in front.
+    fun ring(startAngle: Float) = rotate(-18f, pivot = c) {
+        for ((scale, alpha) in listOf(1.55f to 0.45f, 1.8f to 0.65f, 2.02f to 0.25f)) {
+            val rx = r * scale
+            val ry = rx * 0.22f
+            drawArc(
+                planet.lit.copy(alpha = alpha),
+                startAngle,
+                sweepAngle = 180f,
+                useCenter = false,
+                topLeft = Offset(c.x - rx, c.y - ry),
+                size = Size(rx * 2, ry * 2),
+                style = Stroke(r * 0.09f),
+            )
+        }
+    }
+    if (planet.ring) ring(180f)
+    drawCircle(
+        Brush.radialGradient(0.75f to planet.lit.copy(alpha = 0.18f), 1f to Color.Transparent, center = c, radius = r * 1.25f),
+        radius = r * 1.25f,
+        center = c,
+    )
+    drawCircle(
+        Brush.radialGradient(0f to planet.lit, 0.45f to lerp(planet.lit, planet.dark, 0.45f), 1f to planet.dark, center = c - Offset(r * 0.5f, r * 0.55f), radius = r * 1.6f),
+        radius = r,
+        center = c,
+    )
+    if (planet.ring) ring(0f)
+}
+
+/** A dark metal saucer with a dim glass dome, a row of small lights and a faint glow underneath. */
+private fun DrawScope.alienShip(ship: Ship, at: Float, time: Float) {
+    val half = size.height * ship.size
+    val x = size.width * (ship.start.x + (ship.end.x - ship.start.x) * at)
+    val y = size.height * (ship.start.y + (ship.end.y - ship.start.y) * at) + half * 0.12f * sin(time * 5f)
+    val tilt = if (ship.end.x > ship.start.x) 8f else -8f
+    translate(x, y) {
+        rotate(tilt, pivot = Offset.Zero) {
+            fun ellipse(brush: Brush, rx: Float, ry: Float, cy: Float) =
+                drawOval(brush, topLeft = Offset(-rx, cy - ry), size = Size(rx * 2, ry * 2))
+            scale(1f, 0.4f, pivot = Offset(0f, half * 0.2f)) {
+                drawCircle(
+                    Brush.radialGradient(listOf(AlienLight.copy(alpha = 0.4f), Color.Transparent), center = Offset(0f, half * 0.2f), radius = half * 1.3f),
+                    radius = half * 1.3f,
+                    center = Offset(0f, half * 0.2f),
+                )
+            }
+            ellipse(Brush.verticalGradient(listOf(Color(0xFFB4D4DA), Color(0xFF24343A)), startY = -half * 0.5f, endY = 0f), half * 0.4f, half * 0.36f, -half * 0.14f)
+            ellipse(Brush.verticalGradient(listOf(Color(0xFFC3C9D0), Color(0xFF565D66), Color(0xFF14171B)), startY = -half * 0.2f, endY = half * 0.24f), half, half * 0.22f, 0f)
+            for (i in -2..2) {
+                val glow = 0.65f + 0.35f * sin(time * 6f + i)
+                drawCircle(AlienLight.copy(alpha = glow), radius = half * 0.045f, center = Offset(i * half * 0.34f, half * (0.1f - 0.012f * i * i)))
+            }
         }
     }
 }

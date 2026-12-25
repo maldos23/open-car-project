@@ -54,6 +54,10 @@ object TakeoffMath {
         return 1f - left * left
     }
 
+    /** Position 0..1 of something that crosses the view between [from] and [to]; null when it isn't there. */
+    fun crossing(progress: Float, from: Float, to: Float): Float? =
+        if (progress <= from || progress >= to) null else stage(progress, from, to)
+
     /** Distance flown 0..1; it speeds up and slows down smoothly. */
     fun distance(progress: Float): Float {
         val t = stage(progress, IGNITION_END, 1f)

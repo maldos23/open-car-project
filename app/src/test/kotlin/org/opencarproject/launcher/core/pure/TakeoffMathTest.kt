@@ -1,6 +1,7 @@
 package org.opencarproject.launcher.core.pure
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,6 +47,13 @@ class TakeoffMathTest {
     fun demoSpeedClimbsToTheTargetAndHolds() {
         assertEquals(0f, TakeoffMath.demoSpeed(0f), 1e-4f)
         assertEquals(1f, TakeoffMath.demoSpeed(TakeoffMath.LANDING_START), 1e-4f)
+    }
+
+    @Test
+    fun crossingOnlyExistsInsideItsWindow() {
+        assertNull(TakeoffMath.crossing(0.2f, 0.3f, 0.5f))
+        assertEquals(0.5f, TakeoffMath.crossing(0.4f, 0.3f, 0.5f)!!, 1e-4f)
+        assertNull(TakeoffMath.crossing(0.6f, 0.3f, 0.5f))
     }
 
     @Test
