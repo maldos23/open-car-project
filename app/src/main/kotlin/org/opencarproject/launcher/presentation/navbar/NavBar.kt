@@ -18,6 +18,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -57,6 +59,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -117,8 +120,17 @@ private const val IDLE_MS = 5_000L
 /** Still over 3:1 against the bar with either ink. */
 private const val IDLE_ALPHA = 0.5f
 
-/** Long enough not to be taken for a clumsy tap. */
-private val SWIPE = 96.dp
+/** Wider than any button: a hand that slides to steady itself must not switch apps. */
+private val SWIPE = 160.dp
+
+/** The most the buttons follow a swipe. */
+private val PULL = 24.dp
+
+/** A tap may slide this far on a bumpy road before it counts as a swipe. */
+private val TOUCH_SLOP = 24.dp
+
+/** Longer than Android's: a hesitant press must not split the screen. */
+private const val HOLD_MS = 800L
 
 private const val TAP_MS = 110
 private const val COLOR_MS = 350
@@ -126,7 +138,7 @@ private const val APPEAR_MS = 240
 private const val APPEAR_STEP_MS = 45
 
 /** A plain tap ends before the ring starts. */
-private const val HOLD_DELAY_MS = 120L
+private const val HOLD_DELAY_MS = 200L
 
 /** Same color as the launcher's flat background, or the theme's surface behind the other styles. */
 @Composable
@@ -137,9 +149,23 @@ private fun barColor(settings: LauncherSettings): Color = when (settings.navBarB
             ?: MaterialTheme.colorScheme.surface
 }
 
+/** Touch thresholds for a moving car; a longer hold chosen in Accessibility still wins. */
+private class DrivingTouch(base: ViewConfiguration, override val touchSlop: Float) : ViewConfiguration by base {
+    override val longPressTimeoutMillis: Long = maxOf(HOLD_MS, base.longPressTimeoutMillis)
+}
+
 /** The launcher's navigation bar: three plain line icons on the launcher's background color. */
 @Composable
 fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavCommand) -> Unit, modifier: Modifier = Modifier) {
+    val base = LocalViewConfiguration.current
+    val slop = with(LocalDensity.current) { TOUCH_SLOP.toPx() }
+    CompositionLocalProvider(LocalViewConfiguration provides remember(base, slop) { DrivingTouch(base, slop) }) {
+        Bar(settings, state, onCommand, modifier)
+    }
+}
+
+@Composable
+private fun Bar(settings: LauncherSettings, state: NavBarState, onCommand: (NavCommand) -> Unit, modifier: Modifier) {
     val base = barColor(settings)
     val inkOnBase = Color(
         if (settings.navBarAccent) AccentPalette.iconOn(base.toArgb(), MaterialTheme.colorScheme.primary.toArgb())
@@ -165,12 +191,13 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
     val pull = remember { Animatable(0f) }
     var dragged by remember { mutableFloatStateOf(0f) }
     val swipePx = with(LocalDensity.current) { SWIPE.toPx() }
+    val pullPx = with(LocalDensity.current) { PULL.toPx() }
     val drag = rememberDraggableState { delta ->
         val before = abs(dragged) >= swipePx
         dragged += delta
         // A tick where letting go starts to count.
         if (abs(dragged) >= swipePx != before) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        scope.launch { pull.snapTo(NavBarMath.rubberBand(dragged, swipePx / 3)) }
+        scope.launch { pull.snapTo(NavBarMath.rubberBand(dragged, pullPx)) }
     }
     BoxWithConstraints(
         modifier
@@ -232,7 +259,10 @@ private fun NavButton(
     val pressed by interactions.collectIsPressedAsState()
     val view = LocalView.current
     // A short tick on touch, as Android's own buttons do; the system's vibration setting rules.
-    LaunchedEffect(pressed) { if (pressed) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
+    // Collected one by one: a tap shorter than a frame never shows in [pressed].
+    LaunchedEffect(interactions) {
+        interactions.interactions.collect { if (it is PressInteraction.Press) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
+    }
     // Gives under the finger and springs back.
     val scale by animateFloatAsState(if (pressed) 0.82f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "press")
     val halo by animateFloatAsState(if (pressed) 1f else 0f, tween(if (pressed) 80 else 260), label = "halo")
