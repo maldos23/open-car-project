@@ -139,6 +139,9 @@
     <string name="settings_speed_scene">速度场景</string>
     <string name="settings_speed_scene_desc">城市中的汽车，开得快时会变成火箭，位于与天气相对的一侧。</string>
     <string name="settings_rocket_from">火箭起始速度（%1$s）</string>
+    <string name="settings_ultra_takeoff">极速起飞</string>
+    <string name="settings_ultra_takeoff_desc">达到所选速度时，整个屏幕会起飞，并以大字显示当前车速。点按可跳过。</string>
+    <string name="settings_ultra_takeoff_from">起飞速度（%1$s）</string>
     <string name="settings_vehicle_shape">外形</string>
     <string name="vehicle_car">轿车</string>
     <string name="vehicle_suv">SUV</string>

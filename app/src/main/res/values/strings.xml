@@ -151,6 +151,9 @@
     <string name="settings_speed_scene">Speed scene</string>
     <string name="settings_speed_scene_desc">A car in the city that turns into a rocket when you go fast, opposite the weather.</string>
     <string name="settings_rocket_from">Rocket from (%1$s)</string>
+    <string name="settings_ultra_takeoff">Takeoff at ultra speed</string>
+    <string name="settings_ultra_takeoff_desc">The whole screen takes off and shows your speed in big numbers when you reach the speed you choose. Tap to skip it.</string>
+    <string name="settings_ultra_takeoff_from">Take off from (%1$s)</string>
     <string name="settings_vehicle_shape">Silhouette</string>
     <string name="vehicle_car">Car</string>
     <string name="vehicle_suv">SUV</string>

@@ -164,6 +164,8 @@ fun SettingsSheet(
     onSpeedDialPositionChange: (WeatherPosition) -> Unit,
     onSpeedSceneChange: (Boolean) -> Unit,
     onRocketKmhChange: (Int) -> Unit,
+    onUltraTakeoffKmhChange: (Int) -> Unit,
+    onUltraTakeoffTest: () -> Unit,
     onUiScaleChange: (Float) -> Unit,
     onMenuIconScaleChange: (Float) -> Unit,
     onMotionGlowSensitivityChange: (Float) -> Unit,
@@ -372,18 +374,23 @@ fun SettingsSheet(
 
             ReverseCameraSettings(settings, onChange)
 
+            SwitchRow(stringResource(R.string.settings_ultra_takeoff), stringResource(R.string.settings_ultra_takeoff_desc), settings.ultraTakeoff) { v ->
+                onChange { it.copy(ultraTakeoff = v) }
+            }
+            AnimatedVisibility(settings.ultraTakeoff) {
+                SpeedThreshold(R.string.settings_ultra_takeoff_from, settings.ultraTakeoffKmh, settings.speedUnit, onUltraTakeoffKmhChange)
+            }
+            // Always there: it can be tried before turning it on.
+            FilledTonalButton(onClick = onUltraTakeoffTest, modifier = Modifier.height(48.dp)) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_motion_glow_test))
+            }
+
             SwitchRow(stringResource(R.string.settings_speed_scene), stringResource(R.string.settings_speed_scene_desc), settings.speedScene, onCheckedChange = onSpeedSceneChange)
             AnimatedVisibility(settings.speedScene) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    // The threshold is stored in km/h and shown in the chosen unit.
-                    val mph = SpeedUnits.usesMph(settings.speedUnit, androidx.compose.ui.text.intl.Locale.current.region)
-                    Stepper(
-                        stringResource(R.string.settings_rocket_from, SpeedUnits.label(mph)),
-                        SpeedUnits.display(settings.rocketKmh.toFloat(), mph).roundToInt(),
-                        if (mph) 15..125 else 20..200,
-                        step = if (mph) 5 else 10,
-                        onChange = { onRocketKmhChange(SpeedUnits.toKmh(it.toFloat(), mph).roundToInt()) },
-                    )
+                    SpeedThreshold(R.string.settings_rocket_from, settings.rocketKmh, settings.speedUnit, onRocketKmhChange)
                     val vehicleColor = Color(settings.vehicleColor.argb)
                     val ground = MaterialTheme.colorScheme.outlineVariant
                     Catalog(
@@ -1299,6 +1306,19 @@ private fun SliderRow(title: String, value: Float, range: ClosedFloatingPointRan
             steps = steps,
         )
     }
+}
+
+/** Stepper for a speed threshold, stored in km/h and shown in the chosen unit. [label] takes the unit. */
+@Composable
+private fun SpeedThreshold(@StringRes label: Int, kmh: Int, unit: SpeedUnit, onChange: (Int) -> Unit) {
+    val mph = SpeedUnits.usesMph(unit, androidx.compose.ui.text.intl.Locale.current.region)
+    Stepper(
+        stringResource(label, SpeedUnits.label(mph)),
+        SpeedUnits.display(kmh.toFloat(), mph).roundToInt(),
+        if (mph) 15..125 else 20..200,
+        step = if (mph) 5 else 10,
+        onChange = { onChange(SpeedUnits.toKmh(it.toFloat(), mph).roundToInt()) },
+    )
 }
 
 /** − value + with 48 dp buttons (in-car use). */
