@@ -299,7 +299,7 @@ enum class NavIconStyle {
     /** Filled shapes. */
     SOLID,
 
-    /** The fewest strokes: chevron, pill and two bars. */
+    /** The fewest strokes: chevron, pill and three bars (two would read as pause). */
     MINIMAL,
 }
 

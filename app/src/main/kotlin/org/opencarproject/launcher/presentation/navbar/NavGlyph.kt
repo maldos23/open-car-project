@@ -97,8 +97,8 @@ private fun DrawScope.recents(style: NavIconStyle, color: Color, tap: Float) {
             if (tap > 0f) card(spread, alpha = 0.45f)
             card(-spread, alpha = 1f)
         }
-        NavIconStyle.MINIMAL -> for (x in listOf(9f - spread, 15f + spread)) {
-            drawLine(color, Offset(x * u, 7f * u), Offset(x * u, 17f * u), strokeWidth = 2.5f * u, cap = StrokeCap.Round)
+        NavIconStyle.MINIMAL -> for (x in listOf(7f - spread, 12f, 17f + spread)) {
+            drawLine(color, Offset(x * u, 7f * u), Offset(x * u, 17f * u), strokeWidth = 2f * u, cap = StrokeCap.Round)
         }
     }
 }
