@@ -1,6 +1,7 @@
 package org.opencarproject.launcher.presentation.navbar
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -106,6 +107,7 @@ private const val IDLE_MS = 5_000L
 private const val IDLE_ALPHA = 0.5f
 
 private const val TAP_MS = 110
+private const val COLOR_MS = 350
 private const val APPEAR_MS = 240
 private const val APPEAR_STEP_MS = 45
 
@@ -124,11 +126,14 @@ private fun barColor(settings: LauncherSettings): Color = when (settings.navBarB
 /** The launcher's navigation bar: three plain line icons on the launcher's background color. */
 @Composable
 fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavCommand) -> Unit, modifier: Modifier = Modifier) {
-    val background = barColor(settings)
-    val ink = Color(
-        if (settings.navBarAccent) AccentPalette.iconOn(background.toArgb(), MaterialTheme.colorScheme.primary.toArgb())
-        else AccentPalette.legibleOn(background.toArgb()),
+    val base = barColor(settings)
+    val inkOnBase = Color(
+        if (settings.navBarAccent) AccentPalette.iconOn(base.toArgb(), MaterialTheme.colorScheme.primary.toArgb())
+        else AccentPalette.legibleOn(base.toArgb()),
     )
+    // Day to night, or a new accent, without a flash.
+    val background by animateColorAsState(base, tween(COLOR_MS), label = "background")
+    val ink by animateColorAsState(inkOnBase, tween(COLOR_MS), label = "ink")
     var touches by remember { mutableIntStateOf(0) }
     var idle by remember { mutableStateOf(false) }
     LaunchedEffect(touches, settings.navBarDim) {
