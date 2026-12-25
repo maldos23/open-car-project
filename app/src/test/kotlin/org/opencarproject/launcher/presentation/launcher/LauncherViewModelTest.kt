@@ -1,10 +1,12 @@
 package org.opencarproject.launcher.presentation.launcher
 
+import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.CatalogItem
 import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.core.model.Cell
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.LayoutDefinition
+import org.opencarproject.launcher.core.model.LayoutMode
 import org.opencarproject.launcher.core.model.PlacedItem
 import org.opencarproject.launcher.domain.repository.CatalogRepository
 import org.opencarproject.launcher.domain.repository.LayoutRepository
@@ -29,13 +31,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -49,11 +57,14 @@ private class SlowLayoutRepository(initial: LayoutDefinition) : LayoutRepository
     }
 }
 
+/** The one app that can't be opened. */
+private const val GONE = "pkg/gone"
+
 private object NoopHost : WidgetHostGateway {
     override fun allocateAppWidgetId() = 1
     override fun bindWidgetIfAllowed(appWidgetId: Int, provider: String) = true
     override fun deleteWidget(appWidgetId: Int) = Unit
-    override fun launchApp(component: String) = Unit
+    override fun launchApp(component: String) = component != GONE
     override fun launchAssistant() = Unit
 }
 
@@ -80,10 +91,91 @@ class LauncherViewModelTest {
         assertEquals(listOf("app-pkg/c"), repo.state.value.items.map { it.id })
     }
 
-    private fun viewModel(repo: LayoutRepository): LauncherViewModel {
+    @Test
+    fun lockedLayout_rejectsEditMode() = runTest(dispatcher) {
+        val vm = viewModel(SlowLayoutRepository(LayoutDefinition()), LauncherSettings(lockLayout = true))
+        val messages = mutableListOf<Int>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
+        advanceUntilIdle()
+
+        assertFalse(vm.enterEditMode())
+        advanceUntilIdle()
+        assertEquals(LayoutMode.NORMAL, vm.uiState.value.layoutMode)
+        assertEquals(listOf(R.string.layout_locked), messages)
+
+        vm.onLockLayoutChange(false)
+        advanceUntilIdle()
+        assertTrue(vm.enterEditMode())
+        advanceUntilIdle()
+        assertEquals(LayoutMode.EDIT, vm.uiState.value.layoutMode)
+    }
+
+    @Test
+    fun locking_endsTheEditInProgress() = runTest(dispatcher) {
+        val vm = viewModel(SlowLayoutRepository(LayoutDefinition()))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        advanceUntilIdle()
+        vm.enterEditMode()
+        advanceUntilIdle()
+        assertEquals(LayoutMode.EDIT, vm.uiState.value.layoutMode)
+
+        vm.onLockLayoutChange(true)
+        advanceUntilIdle()
+        assertEquals(LayoutMode.NORMAL, vm.uiState.value.layoutMode)
+        assertTrue(vm.settings.value.lockLayout)
+    }
+
+    @Test
+    fun brokenShortcut_isOfferedAndRemovedEverywhere() = runTest(dispatcher) {
+        val repo = SlowLayoutRepository(LayoutDefinition(items = listOf(app("gone", 0), app("b", 2))))
+        val vm = viewModel(repo, LauncherSettings(dockLeftApps = listOf("pkg/b", GONE), dockRightApps = listOf(GONE)))
+        advanceUntilIdle()
+
+        vm.onLaunchApp("pkg/b")
+        assertNull(vm.brokenShortcut.value)
+        vm.onLaunchApp(GONE)
+        assertEquals(GONE, vm.brokenShortcut.value)
+
+        vm.onBrokenShortcutRemove()
+        advanceUntilIdle()
+        assertNull(vm.brokenShortcut.value)
+        assertEquals(listOf("app-pkg/b"), repo.state.value.items.map { it.id })
+        assertEquals(listOf("pkg/b"), vm.settings.value.dockLeftApps)
+        assertEquals(emptyList<String>(), vm.settings.value.dockRightApps)
+    }
+
+    @Test
+    fun brokenShortcut_dismissed_keepsIt() = runTest(dispatcher) {
+        val repo = SlowLayoutRepository(LayoutDefinition(items = listOf(app("gone", 0))))
+        val vm = viewModel(repo)
+        advanceUntilIdle()
+
+        vm.onLaunchApp(GONE)
+        vm.onBrokenShortcutDismiss()
+        advanceUntilIdle()
+        assertNull(vm.brokenShortcut.value)
+        assertEquals(1, repo.state.value.items.size)
+    }
+
+    @Test
+    fun failedLaunch_withoutShortcut_onlyShowsAMessage() = runTest(dispatcher) {
+        val vm = viewModel(SlowLayoutRepository(LayoutDefinition()))
+        val messages = mutableListOf<Int>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
+        advanceUntilIdle()
+
+        vm.onLaunchApp(GONE)
+        advanceUntilIdle()
+        assertNull(vm.brokenShortcut.value)
+        assertEquals(listOf(R.string.app_missing), messages)
+    }
+
+    private fun viewModel(repo: LayoutRepository, initial: LauncherSettings = LauncherSettings()): LauncherViewModel {
         val settings = object : SettingsRepository {
-            override fun observeSettings() = flowOf(LauncherSettings())
-            override suspend fun updateSettings(transform: (LauncherSettings) -> LauncherSettings) = Unit
+            private val state = MutableStateFlow(initial)
+            override fun observeSettings() = state
+            override suspend fun updateSettings(transform: (LauncherSettings) -> LauncherSettings) = state.update(transform)
         }
         val catalog = object : CatalogRepository {
             override fun observeCatalog() = flowOf(emptyList<CatalogItem>())

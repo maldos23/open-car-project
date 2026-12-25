@@ -40,6 +40,10 @@
     <string name="edit_done">Terminar edición</string>
     <string name="grid_no_space">No hay espacio en la cuadrícula. Quita o achica algo primero.</string>
     <string name="widget_unavailable">Ese widget ya no está disponible.</string>
+    <string name="layout_locked">La pantalla de inicio está bloqueada. Desbloquéala en Configuración.</string>
+    <string name="app_missing">App no disponible</string>
+    <string name="app_missing_desc">Puede que se haya desinstalado o desactivado. ¿Quitar sus accesos de la pantalla de inicio y de la barra?</string>
+    <string name="app_missing_remove">Quitar</string>
     <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
     <string name="speed_needs_gps">GPS</string>
     <string name="speed_value">%1$d %2$s</string>
@@ -222,12 +226,16 @@
     <string name="settings_columns">Columnas</string>
     <string name="settings_rows">Filas</string>
     <string name="settings_grid_error">No caben todos los elementos en %1$d × %2$d. Quita alguno primero.</string>
+    <string name="settings_edit_home">Editar pantalla de inicio</string>
+    <string name="settings_lock_layout">Bloquear pantalla de inicio</string>
+    <string name="settings_lock_layout_desc">Mantener el dedo en la pantalla de inicio ya no abre la edición.</string>
     <string name="settings_weather_attribution">Datos del clima: Open-Meteo.com (CC BY 4.0)</string>
     <string name="stepper_decrease">Menos %1$s</string>
     <string name="stepper_increase">Más %1$s</string>
 
     <string name="media_access_prompt">Permite el acceso a notificaciones para controlar la música</string>
     <string name="media_nothing_playing">Nada sonando</string>
+    <string name="media_open_app">Abrir la app de música</string>
     <string name="media_unknown">Desconocido</string>
     <string name="media_previous">Anterior</string>
     <string name="media_next">Siguiente</string>

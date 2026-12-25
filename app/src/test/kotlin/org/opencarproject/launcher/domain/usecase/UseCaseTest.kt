@@ -30,7 +30,7 @@ private class FakeWidgetHost : WidgetHostGateway {
     override fun allocateAppWidgetId(): Int = nextId++
     override fun bindWidgetIfAllowed(appWidgetId: Int, provider: String): Boolean = true
     override fun deleteWidget(appWidgetId: Int) = Unit
-    override fun launchApp(component: String) = Unit
+    override fun launchApp(component: String) = true
     override fun launchAssistant() = Unit
 }
 
