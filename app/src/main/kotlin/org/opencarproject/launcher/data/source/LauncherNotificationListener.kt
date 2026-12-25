@@ -9,6 +9,8 @@ import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import org.opencarproject.launcher.core.pure.NotificationGroups
+import org.opencarproject.launcher.core.pure.NotificationRef
 import org.opencarproject.launcher.core.util.hasNotificationAccess
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +30,8 @@ class LauncherNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         Log.d(TAG, "listener connected")
         isConnected = true
+        connected = this
+        resetClearing()
         // Ones already present must not "pop" in the island on connect.
         alerted.clear()
         active.clear()
@@ -40,6 +44,9 @@ class LauncherNotificationListener : NotificationListenerService() {
     override fun onListenerDisconnected() {
         Log.d(TAG, "listener disconnected")
         isConnected = false
+        if (connected === this) connected = null
+        // Not cancelled yet: they come back with the listener.
+        resetClearing()
         active.clear()
         publish()
         MediaSessionSource.onListenerDisconnected()
@@ -53,6 +60,9 @@ class LauncherNotificationListener : NotificationListenerService() {
         // The posted notification is applied to the local copy: asking the system for the whole
         // list (a binder call) on every progress update would be wasteful.
         active[sbn.key] = sbn
+        // Posted again after being cleared: it has something new to say.
+        clearing -= sbn.key
+        cancelling -= sbn.key
         publish()
         if (sbn.isGroupSummary()) {
             // Apps post the summary just before its notifications: only one still alone alerts.
@@ -77,7 +87,43 @@ class LauncherNotificationListener : NotificationListenerService() {
         if (sbn == null) return
         alerted -= sbn.key
         active -= sbn.key
+        clearing -= sbn.key
+        cancelling -= sbn.key
         publish()
+    }
+
+    /** Hidden while they can still be undone. */
+    private val clearing = mutableSetOf<String>()
+
+    /** Cancelled for good, until the system confirms it: they must not flash back meanwhile. */
+    private val cancelling = mutableSetOf<String>()
+
+    private val cancelCleared = Runnable {
+        val refs = active.values.map { NotificationRef(it.key, it.groupKey, it.isGroupSummary()) }
+        val keys = NotificationGroups.withEmptySummaries(clearing, refs)
+        clearing.clear()
+        cancelling += keys
+        publish()
+        val failed = keys.filter { runCatching { cancelNotification(it) }.isFailure }
+        if (failed.isNotEmpty()) {
+            // Still there: hiding them would be a lie.
+            cancelling -= failed.toSet()
+            publish()
+        }
+    }
+
+    private fun hide(keys: Collection<String>, undoMs: Long) {
+        clearing += keys.filter { active[it]?.isClearable == true }
+        // One wait for all: each new one gives the earlier ones more time too.
+        main.removeCallbacks(cancelCleared)
+        main.postDelayed(cancelCleared, undoMs)
+        publish()
+    }
+
+    private fun resetClearing() {
+        main.removeCallbacks(cancelCleared)
+        clearing.clear()
+        cancelling.clear()
     }
 
     /** Active notifications by key, kept in sync with the posted/removed callbacks. */
@@ -87,7 +133,10 @@ class LauncherNotificationListener : NotificationListenerService() {
         // "Ongoing" ones (music, navigation) already have their own module. Group summaries
         // (e.g. the "ranker_group" Android creates when bundling several from one app) repeat their
         // notifications, except when an app (some news ones) posts nothing but the summary.
-        _notifications.value = active.values.filter { it.isUserFacing() }.sortedByDescending { it.postTime }
+        _notifications.value = active.values
+            .filter { it.isUserFacing() && it.key !in clearing && it.key !in cancelling }
+            .sortedByDescending { it.postTime }
+        _cleared.value = clearing.size
         // Google Maps / Waze don't share their route; their guidance notification is the only public data.
         val ongoing = active.values.filter { it.isOngoing }
         _navigation.value = NAVIGATION_PACKAGES.firstNotNullOfOrNull { pkg ->
@@ -114,6 +163,28 @@ class LauncherNotificationListener : NotificationListenerService() {
         @Volatile
         var isConnected = false
             private set
+
+        /** The bound service, needed to cancel notifications; `null` while the system has it unbound. */
+        private var connected: LauncherNotificationListener? = null
+
+        private val _cleared = MutableStateFlow(0)
+
+        /** How many notifications were just cleared and can still be brought back with [undoClear]. */
+        val cleared: StateFlow<Int> = _cleared.asStateFlow()
+
+        /** Hides those [keys] at once and cancels them after [undoMs]. Main thread only, as [undoClear]. */
+        fun clear(keys: Collection<String>, undoMs: Long) {
+            connected?.hide(keys, undoMs)
+        }
+
+        /** Brings back everything [clear] hid that isn't cancelled yet. */
+        fun undoClear() {
+            connected?.run {
+                main.removeCallbacks(cancelCleared)
+                clearing.clear()
+                publish()
+            }
+        }
 
         /**
          * Binds the listener back if access is granted but the system dropped it. Some head-unit

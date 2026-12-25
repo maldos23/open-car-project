@@ -255,6 +255,11 @@
     <string name="notification_access_grant">授予访问权限</string>
     <string name="notifications_access_prompt">允许访问通知以在此处查看</string>
     <string name="notifications_empty">没有通知</string>
+    <string name="notifications_clear_all">全部清除</string>
+    <string name="notification_clear">清除通知</string>
+    <plurals name="notifications_cleared">
+        <item quantity="other">已清除 %d 条</item>
+    </plurals>
     <string name="collapse">收起</string>
     <string name="expand">展开</string>
     <string name="island_now">刚刚</string>
