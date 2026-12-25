@@ -36,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -187,6 +186,8 @@ private fun NavButton(
     val tap = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
+    // The arrow turns down, to where the keyboard goes.
+    val turn by animateFloatAsState(if (hidesKeyboard) -90f else 0f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow), label = "turn")
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     val unread = stringResource(R.string.nav_unread)
     Box(
@@ -235,8 +236,7 @@ private fun NavButton(
                 action,
                 settings.navIconStyle,
                 ink,
-                // The arrow points down, to where the keyboard goes.
-                Modifier.fillMaxSize().rotate(if (hidesKeyboard) -90f else 0f),
+                Modifier.fillMaxSize().graphicsLayer { rotationZ = turn },
                 tap = { tap.value },
             )
             if (hasDot) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape))
