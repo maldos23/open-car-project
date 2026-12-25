@@ -86,10 +86,10 @@ git config core.hooksPath .githooks
 
 ## 版本发布
 
-维护者通过 `release/X.Y.Z` 分支（版本号更新 + CHANGELOG）发布版本，将其合并到 `main`，打上
-`vX.Y.Z` 标签，再合并回 `develop`。该标签会触发 Release 工作流，构建已签名的 APK 并发布到
-GitHub Releases。版本号遵循 [SemVer](https://semver.org/)；变更记录在
-[CHANGELOG.md](CHANGELOG.md)（英文）中。
+维护者通过 `release/X.Y.Z` 分支（版本号更新 + CHANGELOG）发布版本，将其合并到 `main`，再合并回
+`develop`。每次合并到 `main`（包括 hotfix）都会触发 Release 工作流：构建已签名的 APK，根据
+`versionName` 创建 `vX.Y.Z` 标签，并发布到 GitHub Releases，因此每次合并都需要新的版本号。
+版本号遵循 [SemVer](https://semver.org/)；变更记录在 [CHANGELOG.md](CHANGELOG.md)（英文）中。
 
 ## 提交 PR 之前
 

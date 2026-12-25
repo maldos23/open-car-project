@@ -2,26 +2,52 @@ name: Release
 
 on:
   push:
-    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+    branches: [main] # Every merge into main is tagged and published as its versionName.
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"] # Manual fallback.
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  release:
-    name: Build signed APK and publish release
+  version:
+    name: Decide the version to publish
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Tag must be on main and match versionName
+      - id: version
         run: |
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "Tag is not on main"; exit 1; }
-          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME != versionName $version"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "Commit is not on main"; exit 1; }
+          tag="v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+          publish=true
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            [ "$tag" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME != versionName $tag"; exit 1; }
+          elif tagged=$(git rev-parse -q --verify "refs/tags/$tag^{commit}"); then
+            [ "$tagged" = "$GITHUB_SHA" ] || { echo "$tag already exists: bump versionName before merging into main"; exit 1; }
+            publish=false # Already tagged: by hand, or by an earlier run.
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Build signed APK and publish release
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
 
@@ -42,7 +68,7 @@ jobs:
 
       - name: Rename and checksum
         run: |
-          apk="open-car-project-$GITHUB_REF_NAME.apk"
+          apk="open-car-project-$TAG.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
           sha256sum "$apk" > "$apk.sha256"
           echo "APK=$apk" >> "$GITHUB_ENV"
@@ -50,14 +76,15 @@ jobs:
 
       - name: Release notes from CHANGELOG
         run: |
-          version=${GITHUB_REF_NAME#v}
+          version=${TAG#v}
           awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
 
-      - name: Publish GitHub release
+      # Creates the tag too, last of all: a failed run leaves none behind and can simply be run again.
+      - name: Tag and publish GitHub release
         run: |
-          gh release create "$GITHUB_REF_NAME" "$APK" "$APK.sha256" \
-            --title "Open Car Project $GITHUB_REF_NAME" --notes-file notes.md \
-            $(case "$GITHUB_REF_NAME" in *-*) echo --prerelease ;; esac)
+          gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" \
+            --title "Open Car Project $TAG" --notes-file notes.md \
+            $(case "$TAG" in *-*) echo --prerelease ;; esac)
         env:
           GH_TOKEN: ${{ github.token }}
