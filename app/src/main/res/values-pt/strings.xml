@@ -398,8 +398,8 @@
     <string name="nav_extra_none">Nenhum</string>
     <string name="nav_quick_settings">Configurações rápidas</string>
     <string name="nav_unread">Há notificações</string>
-    <string name="settings_nav_bar_dim">Escurecer em repouso</string>
-    <string name="settings_nav_bar_dim_desc">Os ícones escurecem após 5 segundos e voltam ao tocar na barra</string>
+    <string name="settings_nav_bar_dim">Esmaecer em repouso</string>
+    <string name="settings_nav_bar_dim_desc">Os ícones esmaecem após 5 segundos e voltam ao normal ao tocar na barra</string>
     <string name="settings_nav_bar_gestures">Segure Início para o assistente ou Recentes para a tela dividida. Deslize pela barra para voltar ao app anterior.</string>
     <string name="nav_previous_app">App anterior</string>
 </resources>

@@ -44,6 +44,7 @@ import org.opencarproject.launcher.presentation.navbar.NavBar
 import org.opencarproject.launcher.presentation.navbar.NavBarService
 import org.opencarproject.launcher.presentation.navbar.NavBarState
 import org.opencarproject.launcher.presentation.navbar.NavGlyph
+import org.opencarproject.launcher.presentation.navbar.action
 
 /** The launcher's navigation bar: switch and, while its service is off, the way to turn it on. */
 @Composable
@@ -96,6 +97,16 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
             }
         }
         Choice(
+            title = stringResource(R.string.settings_nav_bar_background),
+            options = listOf(
+                NavBarBackground.LAUNCHER to stringResource(R.string.nav_bar_background_launcher),
+                NavBarBackground.BLACK to stringResource(R.string.nav_bar_background_black),
+            ),
+            selected = settings.navBarBackground,
+            onSelect = { v -> onChange { it.copy(navBarBackground = v) } },
+        )
+        SwitchRow(stringResource(R.string.settings_nav_bar_accent), null, settings.navBarAccent) { v -> onChange { it.copy(navBarAccent = v) } }
+        Choice(
             title = stringResource(R.string.settings_nav_icon_size),
             options = listOf(
                 NavIconSize.SMALL to stringResource(R.string.size_small),
@@ -116,7 +127,10 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
             selected = settings.navBarAlign,
             onSelect = { v -> onChange { it.copy(navBarAlign = v) } },
         )
-        Choice(
+        SwitchRow(stringResource(R.string.settings_nav_back_right), stringResource(R.string.settings_nav_back_right_desc), settings.navBackOnRight) { v ->
+            onChange { it.copy(navBackOnRight = v) }
+        }
+        Catalog(
             title = stringResource(R.string.settings_nav_extra),
             options = listOf(
                 NavExtraButton.NONE to stringResource(R.string.nav_extra_none),
@@ -126,22 +140,13 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
             ),
             selected = settings.navExtraButton,
             onSelect = { v -> onChange { it.copy(navExtraButton = v) } },
-        )
-        Choice(
-            title = stringResource(R.string.settings_nav_bar_background),
-            options = listOf(
-                NavBarBackground.LAUNCHER to stringResource(R.string.nav_bar_background_launcher),
-                NavBarBackground.BLACK to stringResource(R.string.nav_bar_background_black),
-            ),
-            selected = settings.navBarBackground,
-            onSelect = { v -> onChange { it.copy(navBarBackground = v) } },
-        )
-        SwitchRow(stringResource(R.string.settings_nav_bar_accent), null, settings.navBarAccent) { v -> onChange { it.copy(navBarAccent = v) } }
+        ) { button, preview ->
+            Box(preview.background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                button.action?.let { NavGlyph(it, settings.navIconStyle, MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp)) }
+            }
+        }
         SwitchRow(stringResource(R.string.settings_nav_bar_dim), stringResource(R.string.settings_nav_bar_dim_desc), settings.navBarDim) { v ->
             onChange { it.copy(navBarDim = v) }
-        }
-        SwitchRow(stringResource(R.string.settings_nav_back_right), stringResource(R.string.settings_nav_back_right_desc), settings.navBackOnRight) { v ->
-            onChange { it.copy(navBackOnRight = v) }
         }
     }
 }

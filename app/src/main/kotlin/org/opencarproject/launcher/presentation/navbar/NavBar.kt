@@ -98,13 +98,16 @@ private fun buttonsOf(settings: LauncherSettings): List<NavAction> = listOfNotNu
     NavAction.BACK,
     NavAction.HOME,
     NavAction.RECENTS,
-    when (settings.navExtraButton) {
+    settings.navExtraButton.action,
+)
+
+internal val NavExtraButton.action: NavAction?
+    get() = when (this) {
         NavExtraButton.NONE -> null
         NavExtraButton.NOTIFICATIONS -> NavAction.NOTIFICATIONS
         NavExtraButton.QUICK_SETTINGS -> NavAction.QUICK_SETTINGS
         NavExtraButton.ASSISTANT -> NavAction.ASSISTANT
-    },
-)
+    }
 
 /** What the bar reflects besides the settings. */
 data class NavBarState(

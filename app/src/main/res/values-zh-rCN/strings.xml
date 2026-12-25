@@ -389,13 +389,13 @@
     <string name="settings_nav_bar_accent">图标使用强调色</string>
     <string name="nav_hide_keyboard">隐藏键盘</string>
     <string name="nav_split_screen">分屏</string>
-    <string name="nav_no_assistant">未安装语音助手</string>
+    <string name="nav_no_assistant">未安装助理</string>
     <string name="settings_nav_extra">第四个按钮</string>
     <string name="nav_extra_none">无</string>
     <string name="nav_quick_settings">快捷设置</string>
     <string name="nav_unread">有未处理的通知</string>
-    <string name="settings_nav_bar_dim">闲置时变暗</string>
-    <string name="settings_nav_bar_dim_desc">图标在 5 秒后变暗，触摸导航栏时恢复</string>
+    <string name="settings_nav_bar_dim">闲置时淡化</string>
+    <string name="settings_nav_bar_dim_desc">图标在 5 秒后淡化，触摸导航栏时恢复</string>
     <string name="settings_nav_bar_gestures">长按主屏幕键打开助理，长按最近应用键进入分屏。沿导航栏滑动可返回上一个应用。</string>
     <string name="nav_previous_app">上一个应用</string>
 </resources>
