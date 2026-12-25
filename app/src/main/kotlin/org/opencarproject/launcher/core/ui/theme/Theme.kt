@@ -39,6 +39,7 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = Color(0xFFC1C7CE),
     surfaceContainerHigh = Color(0xFF1A2026),
     outline = Color(0xFF8B9198),
+    inversePrimary = Color(0xFF00658F),
 )
 
 /** Light variant with the same (blue) palette for daytime use. */
@@ -60,6 +61,7 @@ private val LightColors = lightColorScheme(
     surfaceVariant = Color(0xFFDDE3EA),
     onSurfaceVariant = Color(0xFF41474D),
     outline = Color(0xFF71787E),
+    inversePrimary = Color(0xFF8CD0FF),
 )
 
 /** `true` if the effective theme is dark (resolves [ThemeMode.SYSTEM] against the system). */
@@ -109,5 +111,6 @@ private fun ColorScheme.withAccent(hue: Float, dark: Boolean): ColorScheme {
         secondaryContainer = Color(t.secondaryContainer),
         onSecondaryContainer = Color(t.onSecondaryContainer),
         surfaceTint = Color(t.primary),
+        inversePrimary = Color(AccentPalette.tones(hue, !dark).primary),
     )
 }

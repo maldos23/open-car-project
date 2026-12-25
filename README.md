@@ -34,7 +34,7 @@ Built with **Kotlin + Jetpack Compose (Material 3)**, native Android APIs (`AppW
 
 | Area | What you get |
 |---|---|
-| **Customizable home** | Long-press anywhere (or use Settings) to edit: drag, resize (with live push-aside of neighbours), delete; optional lock against accidental edits. Half-cell app icons, system widgets (e.g. Google Calendar), configurable grid size. |
+| **Customizable home** | Long-press anywhere (or use Settings) to edit: drag, resize (with live push-aside of neighbours), delete (with undo); optional lock against accidental edits. Half-cell app icons, system widgets (e.g. Google Calendar), configurable grid size. |
 | **Built-in modules** | **Navigation** (next-turn guidance from Google Maps / Waze, or an animated *Navigate* button), **Media player** (cover art, progress, vibrant animated background), **Notifications** (cards with previews, actions, native rendering for unmapped styles), **Android Auto / CarPlay** (appears by itself between the bars when the phone connects through ZLink; needs root adb). |
 | **Top bar** | Animated **weather** pill (gradient per condition) and a **speed scene**: a car / SUV / pickup / cat / dog in a city that changes with time of day and weather, turning into a rocket above a configurable speed. Optional standalone speedometer in 22 styles (pixel art, minimalist, tachometers, neon, odometer…). Optional full-screen **takeoff** at ultra speed. |
 | **Notification island** | Dynamic-Island–style pop-up for new notifications, track changes and the next turn of your route that rests as a top-center bubble with the latest notification (in the dock, in the assistant's place, while Android Auto / CarPlay shows). |

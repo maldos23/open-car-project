@@ -1,5 +1,6 @@
 package org.opencarproject.launcher.presentation.launcher
 
+import java.io.IOException
 import org.opencarproject.launcher.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +24,7 @@ import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.LauncherUiState
 import org.opencarproject.launcher.core.model.PanelState
 import org.opencarproject.launcher.core.model.PlacedItem
+import org.opencarproject.launcher.core.model.Removal
 import org.opencarproject.launcher.core.model.WeatherPosition
 import org.opencarproject.launcher.domain.usecase.AddBoundWidget
 import org.opencarproject.launcher.domain.usecase.AddItem
@@ -35,8 +37,10 @@ import org.opencarproject.launcher.domain.usecase.LoadLayout
 import org.opencarproject.launcher.domain.usecase.MoveItem
 import org.opencarproject.launcher.domain.usecase.ObserveCatalog
 import org.opencarproject.launcher.domain.usecase.ObserveSettings
+import org.opencarproject.launcher.domain.usecase.ReleaseRemovedWidgets
 import org.opencarproject.launcher.domain.usecase.RemoveItem
 import org.opencarproject.launcher.domain.usecase.ResizeItem
+import org.opencarproject.launcher.domain.usecase.RestoreItem
 import org.opencarproject.launcher.domain.usecase.UpdateSettings
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,6 +81,8 @@ class LauncherViewModel(
     private val addBoundWidget: AddBoundWidget,
     private val deleteWidgetId: DeleteWidgetId,
     private val removeItem: RemoveItem,
+    private val restoreItem: RestoreItem,
+    private val releaseRemovedWidgets: ReleaseRemovedWidgets,
     private val moveItem: MoveItem,
     private val resizeItem: ResizeItem,
     private val launchApp: LaunchApp,
@@ -139,6 +145,10 @@ class LauncherViewModel(
     private val _brokenShortcut = MutableStateFlow<String?>(null)
     val brokenShortcut: StateFlow<String?> = _brokenShortcut.asStateFlow()
 
+    /** What was just removed and can still be put back, oldest first; the screen says when it expires. */
+    private val _removals = MutableStateFlow<List<Removal>>(emptyList())
+    val removals: StateFlow<List<Removal>> = _removals.asStateFlow()
+
     /** Emitted when Home is pressed with the launcher already open: the screen returns to the desktop. */
     private val _homePressed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val homePressed: SharedFlow<Unit> = _homePressed.asSharedFlow()
@@ -150,7 +160,16 @@ class LauncherViewModel(
 
     init {
         viewModelScope.launch {
-            layoutMutex.withLock { layout.value = loadLayout().first() }
+            // Widgets whose undo was cut short by the end of the process are freed now.
+            layoutMutex.withLock {
+                val saved = loadLayout().first()
+                layout.value = try {
+                    releaseRemovedWidgets(saved)
+                } catch (_: IOException) {
+                    // Storage full or read-only: they are tried again on the next start.
+                    saved
+                }
+            }
             layoutLoaded.value = true
         }
     }
@@ -232,7 +251,8 @@ class LauncherViewModel(
     /** The user cancelled the widget configuration: remove it from the desktop. */
     fun onWidgetConfigureCancelled(appWidgetId: Int) {
         val item = layout.value.items.firstOrNull { it.kind == CatalogItemKind.WIDGET && it.widgetId == appWidgetId } ?: return
-        onDeleteItem(item.id)
+        // Never really placed: nothing to undo.
+        mutateLayout { releaseRemovedWidgets(removeItem(it, item.id), listOf(appWidgetId)) }
     }
 
     /** The user cancelled the permission: release the reserved id. */
@@ -240,8 +260,45 @@ class LauncherViewModel(
         deleteWidgetId(appWidgetId)
     }
 
+    /** Takes a card off the home screen; [onUndoRemoval] puts it back. */
     fun onDeleteItem(itemId: String) {
-        mutateLayout { removeItem(it, itemId) }
+        mutateLayout { current ->
+            val item = current.items.find { it.id == itemId } ?: return@mutateLayout null
+            removeItem(current, itemId).also { _removals.update { it + Removal.Card(item) } }
+        }
+    }
+
+    /** Puts back the last thing removed; the ones before it can still be undone after it. */
+    fun onUndoRemoval() {
+        val removal = _removals.value.lastOrNull() ?: return
+        _removals.update { it - removal }
+        when (removal) {
+            is Removal.Card -> mutateLayout { current ->
+                restoreItem(current, removal.item).also {
+                    if (it == null) {
+                        // The grid filled up meanwhile: it can be tried again after making room.
+                        _removals.update { left -> left + removal }
+                        _messages.emit(R.string.grid_no_space)
+                    }
+                }
+            }
+            is Removal.DockShortcut -> onSettingsChange {
+                val apps = it.dockApps(removal.side)
+                if (removal.componentKey in apps) return@onSettingsChange it
+                val at = removal.index.coerceAtMost(apps.size)
+                it.withDockApps(removal.side, apps.take(at) + removal.componentKey + apps.drop(at))
+            }
+        }
+    }
+
+    /** The time to undo is over: what was removed is gone for good. */
+    fun onRemovalsExpired() {
+        _removals.value = emptyList()
+        mutateLayout { current ->
+            // One deleted at this very moment has its own time to undo.
+            val undoable = _removals.value.filterIsInstance<Removal.Card>().map { it.item.widgetId }
+            releaseRemovedWidgets(current, current.removedWidgetIds - undoable.toSet())
+        }
     }
 
     // ---- Drag gestures (move) ----
@@ -354,8 +411,12 @@ class LauncherViewModel(
         if (componentKey in apps) it else it.withDockApps(side, apps + componentKey)
     }
 
-    fun onDockAppRemove(side: DockSide, componentKey: String) = onSettingsChange {
-        it.withDockApps(side, it.dockApps(side) - componentKey)
+    /** Takes a shortcut off the bottom bar; [onUndoRemoval] puts it back. */
+    fun onDockAppRemove(side: DockSide, componentKey: String) {
+        val index = settings.value.dockApps(side).indexOf(componentKey)
+        if (index < 0) return
+        _removals.update { it + Removal.DockShortcut(side, componentKey, index) }
+        onSettingsChange { it.withDockApps(side, it.dockApps(side) - componentKey) }
     }
 
     /** Locking also ends an edit in progress. */

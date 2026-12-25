@@ -23,6 +23,8 @@ class LauncherViewModelFactory(
                 addBoundWidget = container.addBoundWidget,
                 deleteWidgetId = container.deleteWidgetId,
                 removeItem = container.removeItem,
+                restoreItem = container.restoreItem,
+                releaseRemovedWidgets = container.releaseRemovedWidgets,
                 moveItem = container.moveItem,
                 resizeItem = container.resizeItem,
                 launchApp = container.launchApp,
