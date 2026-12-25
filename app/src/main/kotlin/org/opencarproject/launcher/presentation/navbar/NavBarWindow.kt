@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.graphics.Point
 import android.graphics.Rect
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -158,12 +159,19 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         val apps = Rect().also(v::getWindowVisibleDisplayFrame)
         // The keyboard sits above the bar, which stays where it was.
         if (KeyboardSpace.isKeyboardOpen(display.y, apps.height())) return
-        bounds.value = NavBarMath.bounds(display.x, display.y, apps.left, apps.right, apps.bottom)
+        bounds.value = if (usesGestures()) null else NavBarMath.bounds(display.x, display.y, apps.left, apps.right, apps.bottom)
     }
+
+    /** With gesture navigation (Android 10+) there are no buttons to replace, only a thin handle. */
+    private fun usesGestures() = Settings.Secure.getInt(service.contentResolver, "navigation_mode", 0) == NAV_MODE_GESTURES
 
     private fun removeProbe() {
         probe?.let { runCatching { wm.removeView(it) } }
         probe = null
         bounds.value = null
+    }
+
+    private companion object {
+        const val NAV_MODE_GESTURES = 2
     }
 }
