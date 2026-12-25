@@ -144,6 +144,8 @@ data class LauncherSettings(
     val navBarBackground: NavBarBackground = NavBarBackground.LAUNCHER,
     /** Drawing of the navigation icons. */
     val navIconStyle: NavIconStyle = NavIconStyle.LINE,
+    /** Size of the navigation icons and their touch area. */
+    val navIconSize: NavIconSize = NavIconSize.MEDIUM,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */

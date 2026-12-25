@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.NavBarBackground
+import org.opencarproject.launcher.core.model.NavIconSize
 import org.opencarproject.launcher.core.model.NavIconStyle
 import org.opencarproject.launcher.presentation.navbar.NavAction
 import org.opencarproject.launcher.presentation.navbar.NavBarService
@@ -69,6 +70,16 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
                 NavAction.entries.forEach { NavGlyph(it, style, MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp)) }
             }
         }
+        Choice(
+            title = stringResource(R.string.settings_nav_icon_size),
+            options = listOf(
+                NavIconSize.SMALL to stringResource(R.string.size_small),
+                NavIconSize.MEDIUM to stringResource(R.string.size_medium),
+                NavIconSize.LARGE to stringResource(R.string.size_large),
+            ),
+            selected = settings.navIconSize,
+            onSelect = { v -> onChange { it.copy(navIconSize = v) } },
+        )
         Choice(
             title = stringResource(R.string.settings_nav_bar_background),
             options = listOf(

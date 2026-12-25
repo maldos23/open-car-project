@@ -385,4 +385,5 @@
     <string name="nav_icon_line">Trait</string>
     <string name="nav_icon_solid">Plein</string>
     <string name="nav_icon_minimal">Minimal</string>
+    <string name="settings_nav_icon_size">Taille des boutons</string>
 </resources>

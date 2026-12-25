@@ -61,12 +61,12 @@ private fun NavButton(action: NavAction, settings: LauncherSettings, ink: Color,
     val label = stringResource(action.label)
     Box(
         Modifier
-            .width(96.dp)
+            .width(settings.navIconSize.slotDp.dp)
             .fillMaxHeight()
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        NavGlyph(action, settings.navIconStyle, ink, Modifier.size(24.dp))
+        NavGlyph(action, settings.navIconStyle, ink, Modifier.size(settings.navIconSize.iconDp.dp))
     }
 }

@@ -302,3 +302,10 @@ enum class NavIconStyle {
     /** The fewest strokes: chevron, pill and two bars. */
     MINIMAL,
 }
+
+/** Size of the navigation icons ([iconDp]) and the width that answers to a touch ([slotDp]). */
+enum class NavIconSize(val iconDp: Int, val slotDp: Int) {
+    SMALL(20, 80),
+    MEDIUM(24, 96),
+    LARGE(32, 120),
+}
