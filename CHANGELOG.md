@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.29.2] - 2026-12-25
+
+### Fixed
+
+- **Docked climate bar:** on units with back, home and recents buttons, it no longer hides behind them:
+  the whole bar now sits below the buttons, and apps end above both. It also works on units rooted with
+  `su`; before, it needed root adb. Units without buttons keep it as it was
+
+### Screenshots
+
+**Below the buttons:** the whole climate bar at the bottom, with the buttons and the app above it.
+
+![The climate bar below the navigation buttons on the home screen](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.29.2/climate-below-buttons.png)
+
 ## [0.29.1] - 2026-12-25
 
 ### Fixed
@@ -942,7 +956,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.29.1...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.29.2...develop
+[0.29.2]: https://github.com/maldos23/open-car-project/compare/v0.29.1...v0.29.2
 [0.29.1]: https://github.com/maldos23/open-car-project/compare/v0.29.0...v0.29.1
 [0.29.0]: https://github.com/maldos23/open-car-project/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/maldos23/open-car-project/compare/v0.27.0...v0.28.0
