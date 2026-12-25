@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-25
+
+### Fixed
+
+- **Centered speedometer:** the notification bubble no longer covers it; it opens on the free side of the
+  top bar, or just below the bar on narrow screens
+
+### Screenshots
+
+**The bubble beside the speedometer:** at rest and open.
+
+![The notification bubble on the free side of a centered speedometer](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.29.1/bubble-beside-speedometer.png)
+
 ## [0.29.0] - 2026-12-25
 
 ### Added
@@ -929,7 +942,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.29.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.29.1...develop
+[0.29.1]: https://github.com/maldos23/open-car-project/compare/v0.29.0...v0.29.1
 [0.29.0]: https://github.com/maldos23/open-car-project/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/maldos23/open-car-project/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/maldos23/open-car-project/compare/v0.26.0...v0.27.0
