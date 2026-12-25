@@ -124,6 +124,11 @@ import org.opencarproject.launcher.presentation.common.MatchSystemBarsInDialog
 import org.opencarproject.launcher.presentation.common.SignalIndicator
 import org.opencarproject.launcher.presentation.common.SpeedScene
 import org.opencarproject.launcher.presentation.common.StandaloneSpeedometer
+import org.opencarproject.launcher.presentation.common.ScreenTakeoff
+import org.opencarproject.launcher.presentation.common.TakeoffLight
+import org.opencarproject.launcher.presentation.common.TakeoffSpace
+import org.opencarproject.launcher.presentation.common.UltraSpeedEffect
+import org.opencarproject.launcher.presentation.common.takingOff
 import org.opencarproject.launcher.presentation.common.VolumeButton
 import org.opencarproject.launcher.presentation.common.WeatherIndicator
 import org.opencarproject.launcher.data.source.LauncherNotificationListener
@@ -207,8 +212,19 @@ fun LauncherScreen(
     // covers nearly everything they freeze: each tick redraws the whole window.
     if (!phoneCoversTopBar) AmbientClockEffect(smooth = settings.smoothAnimations)
 
-    LauncherBackground(settings.background, particles = settings.gradientParticles)
+    // Ultra speed: the whole screen takes off. Never over the phone's screen, while editing or
+    // behind the settings; one of those showing up cuts it short.
+    val takeoff = remember { ScreenTakeoff() }
+    val canTakeOff = settings.ultraTakeoff && !showPhone && !settingsOpen && state.layoutMode == LayoutMode.NORMAL
+    if (settings.ultraTakeoff) {
+        UltraSpeedEffect(takeoff, settings.speedSource, settings.ultraTakeoffKmh) { if (canTakeOff) takeoff.start() }
+    }
+    LaunchedEffect(canTakeOff) { if (!canTakeOff && !takeoff.isDemo) takeoff.stop() }
+
+    TakeoffSpace(takeoff, mph = SpeedUnits.usesMph(settings.speedUnit, androidx.compose.ui.text.intl.Locale.current.region))
+    LauncherBackground(settings.background, particles = settings.gradientParticles, modifier = Modifier.takingOff(takeoff))
     Scaffold(
+        modifier = Modifier.takingOff(takeoff),
         containerColor = if (settings.background == BackgroundStyle.SOLID) settings.backgroundColor?.let(::Color) ?: MaterialTheme.colorScheme.surface else Color.Transparent,
         // With a transparent background Material doesn't know which content color to use: it is set to the theme's.
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -418,6 +434,13 @@ fun LauncherScreen(
                     onSpeedDialPositionChange = viewModel::onSpeedDialPositionChange,
                     onSpeedSceneChange = viewModel::onSpeedSceneChange,
                     onRocketKmhChange = viewModel::onRocketKmhChange,
+                    onUltraTakeoffKmhChange = viewModel::onUltraTakeoffKmhChange,
+                    onUltraTakeoffTest = {
+                        // Unlike the glow's demo, it lands on the home screen, not back in settings.
+                        settingsOpen = false
+                        scope.launch { pagerState.scrollToPage(HOME_PAGE) }
+                        takeoff.start(demoKmh = settings.ultraTakeoffKmh)
+                    },
                     onUiScaleChange = viewModel::onUiScaleChange,
                     onMenuIconScaleChange = viewModel::onMenuIconScaleChange,
                     onMotionGlowSensitivityChange = viewModel::onMotionGlowSensitivityChange,
@@ -479,6 +502,7 @@ fun LauncherScreen(
             }
         }
     }
+    TakeoffLight(takeoff, onEnd = takeoff::stop)
     // Over everything (true screen edges, not the Scaffold's inset box) but above an opaque
     // navigation bar/taskbar, which would hide the braking glow; draw-only.
     if (settings.motionGlow || glowDemo) {
@@ -684,7 +708,7 @@ private const val APPS_PAGE = 1
  * system wallpaper, faint scrims top and bottom so bars and text are legible over the photo.
  */
 @Composable
-private fun LauncherBackground(style: BackgroundStyle, particles: Boolean) {
+private fun LauncherBackground(style: BackgroundStyle, particles: Boolean, modifier: Modifier = Modifier) {
     when (style) {
         BackgroundStyle.SOLID -> Unit
         BackgroundStyle.GRADIENT -> {
@@ -696,7 +720,7 @@ private fun LauncherBackground(style: BackgroundStyle, particles: Boolean) {
             val rise by rememberAmbientFloat(0f, 1f, 30_000)
             val glow = scheme.onSurface
             Box(
-                Modifier.fillMaxSize().drawBehind {
+                modifier.fillMaxSize().drawBehind {
                     drawRect(
                         Brush.linearGradient(
                             listOf(c2, c1, c3),
@@ -728,7 +752,7 @@ private fun LauncherBackground(style: BackgroundStyle, particles: Boolean) {
         BackgroundStyle.WALLPAPER -> {
             val scrim = MaterialTheme.colorScheme.surface
             Box(
-                Modifier.fillMaxSize().background(
+                modifier.fillMaxSize().background(
                     Brush.verticalGradient(
                         0f to scrim.copy(alpha = 0.45f),
                         0.18f to Color.Transparent,
