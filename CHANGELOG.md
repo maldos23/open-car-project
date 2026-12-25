@@ -15,6 +15,13 @@ All notable changes to this project are documented here. The format follows
   the default
 - **Speedometer on its own, wherever you want it:** with the speed scene off, place the speedometer on
   the left, center or right of the top bar. If the weather is already there, they swap places
+
+## [0.25.2] - 2026-12-25
+
+### Changed
+
+- **Releases:** every merge into `main` is now tagged and published automatically. The app itself is the same as 0.25.1, whose startup animation fix is included
+
 ## [0.25.1] - 2026-12-25
 
 ### Fixed
@@ -819,7 +826,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.25.1...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.25.2...develop
+[0.25.2]: https://github.com/maldos23/open-car-project/compare/v0.25.1...v0.25.2
 [0.25.1]: https://github.com/maldos23/open-car-project/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/maldos23/open-car-project/compare/v0.24.1...v0.25.0
 [0.24.1]: https://github.com/maldos23/open-car-project/compare/v0.24.0...v0.24.1
