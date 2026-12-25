@@ -5,10 +5,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.graphics.SurfaceTexture
 import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.BitmapDrawable
@@ -154,7 +156,26 @@ object StartupOverlay {
     @Suppress("DEPRECATION") // The insets controller needs API 30; head units run older versions.
     private fun open(app: Context): Boolean {
         if (!Settings.canDrawOverlays(app)) return false
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            // Focusable on purpose: only the focused window can hide the system bars.
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT, // Fades out over what's behind.
+        ).apply {
+            // From the top corner, so the extra height of coverDisplay goes down over the climate bar's strip.
+            gravity = Gravity.TOP or Gravity.START
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = 0
+            coverDisplay(app)
+        }
         val view = object : FrameLayout(app) {
+            override fun onConfigurationChanged(newConfig: Configuration) {
+                super.onConfigurationChanged(newConfig)
+                params.coverDisplay(app)
+                if (root === this) runCatching { windowManager(app).updateViewLayout(this, params) }
+            }
+
             override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
                 dismiss()
                 return true
@@ -167,17 +188,22 @@ object StartupOverlay {
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         }
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            // Focusable on purpose: only the focused window can hide the system bars.
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-            PixelFormat.TRANSLUCENT, // Fades out over what's behind.
-        ).apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = 0 }
         if (runCatching { windowManager(app).addView(view, params) }.isFailure) return false
         root = view
         return true
+    }
+
+    /**
+     * MATCH_PARENT ends above the overscan strip that [ClimateOverlay] reserves for the docked bar, leaving
+     * it uncovered. The real display size includes the strip, whatever its height or the resolution.
+     * Android 11 removed overscan, so there MATCH_PARENT already covers everything.
+     */
+    @Suppress("DEPRECATION") // Its replacement needs API 30.
+    private fun WindowManager.LayoutParams.coverDisplay(app: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
+        val display = Point().also { windowManager(app).defaultDisplay.getRealSize(it) }
+        width = display.x
+        height = display.y
     }
 
     /** (Re)starts the window's time limit and keeps it away from the reverse camera. */
