@@ -1,6 +1,7 @@
 package org.opencarproject.launcher.presentation.navbar
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.BackgroundStyle
 import org.opencarproject.launcher.core.model.LauncherSettings
@@ -97,6 +100,8 @@ private const val IDLE_MS = 5_000L
 
 /** Still over 3:1 against the bar with either ink. */
 private const val IDLE_ALPHA = 0.5f
+
+private const val TAP_MS = 110
 
 /** Same color as the launcher's flat background, or the theme's surface behind the other styles. */
 @Composable
@@ -162,6 +167,9 @@ private fun NavButton(
     // Gives under the finger and springs back.
     val scale by animateFloatAsState(if (pressed) 0.82f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "press")
     val halo by animateFloatAsState(if (pressed) 1f else 0f, tween(if (pressed) 80 else 260), label = "halo")
+    // 0..1..0 after each tap; every icon turns it into its own small gesture.
+    val tap = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     val unread = stringResource(R.string.nav_unread)
@@ -180,7 +188,13 @@ private fun NavButton(
                     }
                 },
                 hapticFeedbackEnabled = false, // Done above, through the view's own setting.
-                onClick = { onCommand(action.tap) },
+                onClick = {
+                    scope.launch {
+                        tap.animateTo(1f, tween(TAP_MS))
+                        tap.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow))
+                    }
+                    onCommand(action.tap)
+                },
             )
             .semantics {
                 contentDescription = label
@@ -202,6 +216,7 @@ private fun NavButton(
                 ink,
                 // The arrow points down, to where the keyboard goes.
                 Modifier.fillMaxSize().rotate(if (hidesKeyboard) -90f else 0f),
+                tap = { tap.value },
             )
             if (hasDot) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape))
         }

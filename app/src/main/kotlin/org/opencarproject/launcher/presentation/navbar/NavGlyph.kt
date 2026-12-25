@@ -19,11 +19,15 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import org.opencarproject.launcher.core.model.NavIconStyle
 
-/** Navigation icons drawn on a 24-unit grid, all with the same rounded stroke. */
+/**
+ * Navigation icons drawn on a 24-unit grid, all with the same rounded stroke. [tap] goes 0..1..0
+ * after a tap and is read while drawing, so the animation never recomposes the bar.
+ */
 @Composable
-internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modifier: Modifier = Modifier) {
+internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modifier: Modifier = Modifier, tap: () -> Float = { 0f }) {
     val icon = when (action) {
         NavAction.NOTIFICATIONS -> if (style == NavIconStyle.SOLID) Icons.Rounded.Notifications else Icons.Outlined.Notifications
         NavAction.QUICK_SETTINGS -> Icons.Rounded.Tune
@@ -33,7 +37,8 @@ internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modi
     if (icon != null) return Icon(icon, contentDescription = null, tint = color, modifier = modifier)
     Canvas(modifier) {
         when (action) {
-            NavAction.BACK -> back(style, color)
+            // Leans towards where it goes.
+            NavAction.BACK -> translate(left = -4f * u * tap()) { back(style, color) }
             NavAction.HOME -> home(style, color)
             NavAction.RECENTS -> recents(style, color)
             else -> Unit // Drawn as an icon above.
