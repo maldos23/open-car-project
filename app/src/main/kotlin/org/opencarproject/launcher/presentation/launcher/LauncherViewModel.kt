@@ -3,6 +3,7 @@ package org.opencarproject.launcher.presentation.launcher
 import org.opencarproject.launcher.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import org.opencarproject.launcher.core.pure.TopBarSides
 import org.opencarproject.launcher.core.model.CatalogItem
 import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.core.model.Cell
@@ -305,7 +306,19 @@ class LauncherViewModel(
 
     /** Centered weather and the speed scene are mutually exclusive: choosing "Centro" turns off the scene. */
     fun onWeatherPositionChange(position: WeatherPosition) = onSettingsChange {
-        it.copy(weatherPosition = position, speedScene = it.speedScene && position != WeatherPosition.CENTER)
+        it.copy(
+            weatherPosition = position,
+            speedScene = it.speedScene && position != WeatherPosition.CENTER,
+            speedDialPosition = TopBarSides.speedometerAfterMovingWeather(position, it.speedDialPosition, it.weatherPosition),
+        )
+    }
+
+    /** Moving the standalone speedometer onto the weather swaps them. */
+    fun onSpeedDialPositionChange(position: WeatherPosition) = onSettingsChange {
+        it.copy(
+            speedDialPosition = position,
+            weatherPosition = TopBarSides.weatherAfterMovingSpeedometer(position, it.speedDialPosition, it.weatherPosition),
+        )
     }
 
     /** Enabling the scene while the weather is centered moves it to the left. */
@@ -315,6 +328,8 @@ class LauncherViewModel(
     }
 
     fun onRocketKmhChange(kmh: Int) = onSettingsChange { it.copy(rocketKmh = kmh.coerceIn(RocketKmhRange)) }
+
+    fun onUltraTakeoffKmhChange(kmh: Int) = onSettingsChange { it.copy(ultraTakeoffKmh = kmh.coerceIn(RocketKmhRange)) }
 
     fun onUiScaleChange(scale: Float) = onSettingsChange { it.copy(uiScale = snap(scale, 20, UiScaleRange)) }
 

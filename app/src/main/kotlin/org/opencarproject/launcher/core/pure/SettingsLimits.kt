@@ -15,7 +15,7 @@ val MotionGlowSmoothnessRange = 0f..1f
 /** Module card corner radius, in dp. */
 val ModuleCornerRange = 0..32
 
-/** Rocket threshold limits, in km/h. */
+/** Rocket and takeoff threshold limits, in km/h. */
 val RocketKmhRange = 20..200
 
 /** Rounds [value] to the nearest 1/[stepsPerUnit] (e.g. 20 → 5 % steps) and keeps it within [range]. */

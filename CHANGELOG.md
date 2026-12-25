@@ -23,6 +23,68 @@ All notable changes to this project are documented here. The format follows
   the bottom, in the assistant button's place, and opens upward. The assistant returns when there is
   nothing to show; swipe the bubble down to dismiss it. It now also shows with the larger view
 
+## [0.27.0] - 2026-12-25
+
+### Added
+
+- **Takeoff at ultra speed (Settings, off by default):** when the car reaches the speed you choose
+  (120 km/h by default), the whole screen lifts off, shows your speed in big numbers for about three
+  seconds while stars, planets and alien ships go by, and lands back in place. It plays once per run,
+  a tap skips it, and it never plays over a connected phone. The Test button tries it with the car
+  parked
+
+### Screenshots
+
+**The speed in big numbers:** planets, stars and alien ships go by while the screen is away.
+
+![The speed in big numbers in space, with a planet and two alien ships](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.27.0/takeoff-speed.png)
+
+**Takeoff:** the whole screen lifts off when you reach the speed you choose.
+
+![The home screen lifting off over a warm light](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.27.0/takeoff-lift.png)
+
+**The setting:** choose the speed, or try it with the Test button.
+
+![Takeoff at ultra speed in Settings](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.27.0/takeoff-setting.png)
+
+## [0.26.0] - 2026-12-25
+
+### Added
+
+- **20 new speedometer styles (Settings → Speedometer style):** pixel art (digits, tachometer, bars,
+  hearts, handheld console), minimalist (just the number, thin arc, needle, line, dots), tachometers
+  (classic, racing, shift lights, 80s) and LED display, neon, head-up, vintage, odometer and terminal.
+  Pick them from a catalog with previews. Their red zone starts at the rocket speed. The circle stays
+  the default
+- **Speedometer on its own, wherever you want it:** with the speed scene off, place the speedometer on
+  the left, center or right of the top bar. If the weather is already there, they swap places
+
+### Screenshots
+
+**20 new styles:** pixel art, minimalist, tachometers and more.
+
+![The 20 new speedometer styles](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.26.0/speedometer-styles.png)
+
+**Only the speedometer:** in the center, on the right or on the left of the top bar.
+
+![Speedometer in the center, right and left of the top bar](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.26.0/speedometer-position.png)
+
+**The settings:** choose the position and the style from a catalog with previews.
+
+![Speedometer position and style in Settings](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.26.0/speedometer-settings.png)
+
+## [0.25.2] - 2026-12-25
+
+### Changed
+
+- **Releases:** every merge into `main` is now tagged and published automatically. The app itself is the same as 0.25.1, whose startup animation fix is included
+
+## [0.25.1] - 2026-12-25
+
+### Fixed
+
+- **Startup animation:** it now covers the whole screen when the climate bar is docked; a strip was left uncovered at the bottom
+
 ## [0.25.0] - 2026-12-23
 
 ### Added
@@ -821,7 +883,11 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.25.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.26.0...develop
+[0.27.0]: https://github.com/maldos23/open-car-project/compare/v0.26.0...v0.27.0
+[0.26.0]: https://github.com/maldos23/open-car-project/compare/v0.25.2...v0.26.0
+[0.25.2]: https://github.com/maldos23/open-car-project/compare/v0.25.1...v0.25.2
+[0.25.1]: https://github.com/maldos23/open-car-project/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/maldos23/open-car-project/compare/v0.24.1...v0.25.0
 [0.24.1]: https://github.com/maldos23/open-car-project/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/maldos23/open-car-project/compare/v0.23.0...v0.24.0
