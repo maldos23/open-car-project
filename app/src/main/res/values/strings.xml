@@ -426,4 +426,7 @@
     <string name="nav_hide_keyboard">Hide keyboard</string>
     <string name="nav_split_screen">Split screen</string>
     <string name="nav_no_assistant">No assistant installed</string>
+    <string name="settings_nav_extra">Fourth button</string>
+    <string name="nav_extra_none">None</string>
+    <string name="nav_quick_settings">Quick settings</string>
 </resources>

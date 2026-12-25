@@ -132,6 +132,8 @@ internal class NavBarWindow(private val service: AccessibilityService) {
             NavCommand.HOME -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
             NavCommand.RECENTS -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
             NavCommand.SPLIT_SCREEN -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
+            NavCommand.NOTIFICATIONS -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+            NavCommand.QUICK_SETTINGS -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
             NavCommand.ASSISTANT -> if (!service.openAssistant()) {
                 Toast.makeText(service, service.localized(settings.value.appLanguage).getString(R.string.nav_no_assistant), Toast.LENGTH_SHORT).show()
             }

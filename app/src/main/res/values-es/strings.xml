@@ -394,4 +394,7 @@
     <string name="nav_hide_keyboard">Ocultar teclado</string>
     <string name="nav_split_screen">Pantalla dividida</string>
     <string name="nav_no_assistant">No hay ningún asistente instalado</string>
+    <string name="settings_nav_extra">Cuarto botón</string>
+    <string name="nav_extra_none">Ninguno</string>
+    <string name="nav_quick_settings">Ajustes rápidos</string>
 </resources>

@@ -394,4 +394,7 @@
     <string name="nav_hide_keyboard">Masquer le clavier</string>
     <string name="nav_split_screen">Écran partagé</string>
     <string name="nav_no_assistant">Aucun assistant installé</string>
+    <string name="settings_nav_extra">Quatrième bouton</string>
+    <string name="nav_extra_none">Aucun</string>
+    <string name="nav_quick_settings">Réglages rapides</string>
 </resources>

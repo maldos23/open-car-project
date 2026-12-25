@@ -30,6 +30,7 @@ import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.NavBarAlign
 import org.opencarproject.launcher.core.model.NavBarBackground
+import org.opencarproject.launcher.core.model.NavExtraButton
 import org.opencarproject.launcher.core.model.NavIconSize
 import org.opencarproject.launcher.core.model.NavIconStyle
 import org.opencarproject.launcher.presentation.navbar.NavAction
@@ -68,7 +69,7 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                NavAction.entries.forEach { NavGlyph(it, style, MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp)) }
+                listOf(NavAction.BACK, NavAction.HOME, NavAction.RECENTS).forEach { NavGlyph(it, style, MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp)) }
             }
         }
         Choice(
@@ -91,6 +92,17 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
             ),
             selected = settings.navBarAlign,
             onSelect = { v -> onChange { it.copy(navBarAlign = v) } },
+        )
+        Choice(
+            title = stringResource(R.string.settings_nav_extra),
+            options = listOf(
+                NavExtraButton.NONE to stringResource(R.string.nav_extra_none),
+                NavExtraButton.NOTIFICATIONS to stringResource(R.string.notifications),
+                NavExtraButton.QUICK_SETTINGS to stringResource(R.string.nav_quick_settings),
+                NavExtraButton.ASSISTANT to stringResource(R.string.element_assistant),
+            ),
+            selected = settings.navExtraButton,
+            onSelect = { v -> onChange { it.copy(navExtraButton = v) } },
         )
         Choice(
             title = stringResource(R.string.settings_nav_bar_background),

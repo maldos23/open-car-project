@@ -312,3 +312,6 @@ enum class NavIconSize(val iconDp: Int, val slotDp: Int) {
 
 /** Where the navigation buttons sit along their bar ([START] is the left, or the top of a side bar). */
 enum class NavBarAlign { START, CENTER, END, SPREAD }
+
+/** Optional fourth button of the navigation bar. */
+enum class NavExtraButton { NONE, NOTIFICATIONS, QUICK_SETTINGS, ASSISTANT }

@@ -1,6 +1,13 @@
 package org.opencarproject.launcher.presentation.navbar
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -17,11 +24,19 @@ import org.opencarproject.launcher.core.model.NavIconStyle
 /** Navigation icons drawn on a 24-unit grid, all with the same rounded stroke. */
 @Composable
 internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modifier: Modifier = Modifier) {
+    val icon = when (action) {
+        NavAction.NOTIFICATIONS -> if (style == NavIconStyle.SOLID) Icons.Rounded.Notifications else Icons.Outlined.Notifications
+        NavAction.QUICK_SETTINGS -> Icons.Rounded.Tune
+        NavAction.ASSISTANT -> if (style == NavIconStyle.SOLID) Icons.Rounded.Mic else Icons.Outlined.Mic
+        else -> null
+    }
+    if (icon != null) return Icon(icon, contentDescription = null, tint = color, modifier = modifier)
     Canvas(modifier) {
         when (action) {
             NavAction.BACK -> back(style, color)
             NavAction.HOME -> home(style, color)
             NavAction.RECENTS -> recents(style, color)
+            else -> Unit // Drawn as an icon above.
         }
     }
 }

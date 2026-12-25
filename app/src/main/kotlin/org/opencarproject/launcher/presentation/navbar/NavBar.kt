@@ -27,18 +27,35 @@ import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.BackgroundStyle
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.NavBarBackground
+import org.opencarproject.launcher.core.model.NavExtraButton
 import org.opencarproject.launcher.core.pure.AccentPalette
 import org.opencarproject.launcher.core.pure.NavBarMath
 
 /** What the bar asks the system to do. */
-enum class NavCommand { BACK, HOME, RECENTS, ASSISTANT, SPLIT_SCREEN }
+enum class NavCommand { BACK, HOME, RECENTS, ASSISTANT, SPLIT_SCREEN, NOTIFICATIONS, QUICK_SETTINGS }
 
 /** A button of the navigation bar: its name, what a tap does and, for some, what holding it does. */
 enum class NavAction(val label: Int, val tap: NavCommand, val holdLabel: Int? = null, val hold: NavCommand? = null) {
     BACK(R.string.nav_back, NavCommand.BACK),
     HOME(R.string.nav_home, NavCommand.HOME, R.string.element_assistant, NavCommand.ASSISTANT),
     RECENTS(R.string.nav_recents, NavCommand.RECENTS, R.string.nav_split_screen, NavCommand.SPLIT_SCREEN),
+    NOTIFICATIONS(R.string.notifications, NavCommand.NOTIFICATIONS),
+    QUICK_SETTINGS(R.string.nav_quick_settings, NavCommand.QUICK_SETTINGS),
+    ASSISTANT(R.string.element_assistant, NavCommand.ASSISTANT),
 }
+
+/** The buttons shown, from left to right. */
+private fun buttonsOf(settings: LauncherSettings): List<NavAction> = listOfNotNull(
+    NavAction.BACK,
+    NavAction.HOME,
+    NavAction.RECENTS,
+    when (settings.navExtraButton) {
+        NavExtraButton.NONE -> null
+        NavExtraButton.NOTIFICATIONS -> NavAction.NOTIFICATIONS
+        NavExtraButton.QUICK_SETTINGS -> NavAction.QUICK_SETTINGS
+        NavExtraButton.ASSISTANT -> NavAction.ASSISTANT
+    },
+)
 
 /** What the bar reflects besides the settings. */
 data class NavBarState(
@@ -66,7 +83,7 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
     BoxWithConstraints(modifier.fillMaxSize().background(background)) {
         // On a side bar back stays at the bottom, the nearest to the hand, as on Android's.
         val vertical = maxHeight > maxWidth
-        val buttons = NavAction.entries.let { if (settings.navBackOnRight != vertical) it.reversed() else it }
+        val buttons = buttonsOf(settings).let { if (settings.navBackOnRight != vertical) it.reversed() else it }
         val length = if (vertical) maxHeight.value else maxWidth.value
         val slot = NavBarMath.slot(buttons.size, length, settings.navIconSize.slotDp.toFloat())
         buttons.forEachIndexed { index, action ->

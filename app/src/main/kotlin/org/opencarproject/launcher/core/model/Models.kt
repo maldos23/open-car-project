@@ -152,6 +152,8 @@ data class LauncherSettings(
     val navBackOnRight: Boolean = false,
     /** Navigation icons in the accent color. */
     val navBarAccent: Boolean = false,
+    /** Optional fourth button, next to recents. */
+    val navExtraButton: NavExtraButton = NavExtraButton.NONE,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */
