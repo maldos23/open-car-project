@@ -14,6 +14,12 @@ All notable changes to this project are documented here. The format follows
   a tap skips it, and it never plays over a connected phone. The Test button tries it with the car
   parked
 
+## [0.25.1] - 2026-12-25
+
+### Fixed
+
+- **Startup animation:** it now covers the whole screen when the climate bar is docked; a strip was left uncovered at the bottom
+
 ## [0.25.0] - 2026-12-23
 
 ### Added
@@ -812,7 +818,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.25.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.25.1...develop
+[0.25.1]: https://github.com/maldos23/open-car-project/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/maldos23/open-car-project/compare/v0.24.1...v0.25.0
 [0.24.1]: https://github.com/maldos23/open-car-project/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/maldos23/open-car-project/compare/v0.23.0...v0.24.0
