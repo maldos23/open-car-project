@@ -141,6 +141,8 @@ import org.opencarproject.launcher.presentation.grid.moduleShapeOf
 import org.opencarproject.launcher.presentation.grid.WidgetGrid
 import org.opencarproject.launcher.presentation.picker.WidgetPickerPanel
 import org.opencarproject.launcher.presentation.settings.SettingsSheet
+import org.opencarproject.launcher.presentation.widget.IslandCompactHeight
+import org.opencarproject.launcher.presentation.widget.IslandMinWidth
 import org.opencarproject.launcher.presentation.widget.NotificationIsland
 import org.opencarproject.launcher.presentation.widget.ClimateBar
 import org.opencarproject.launcher.presentation.widget.ClimateOverlay
@@ -257,6 +259,16 @@ fun LauncherScreen(
             scope.launch { pagerState.animateScrollToPage(HOME_PAGE) }
         }
 
+        val density = LocalDensity.current
+        var dockWidth by remember { mutableIntStateOf(0) }
+        var dockHeight by remember { mutableIntStateOf(0) }
+        // Everything on each side of the dock, shortcuts included.
+        var dockLeft by remember { mutableIntStateOf(0) }
+        var dockRight by remember { mutableIntStateOf(0) }
+        // While the phone shows, the island takes the assistant's place in the dock whenever it has something.
+        var islandShown by remember { mutableStateOf(false) }
+        val islandInDock = showPhone && islandShown
+
         Box(Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize().padding(Dimens.ScreenPadding)) {
                 val shown = { element: DockElement -> element !in settings.hiddenElements }
@@ -318,21 +330,32 @@ fun LauncherScreen(
                 // hotspot, signal, volume, notifications, settings.
                 // Space for shortcuts: what remains in each half after the fixed elements
                 // and half the max width of the assistant pill.
-                val density = LocalDensity.current
-                var dockWidth by remember { mutableIntStateOf(0) }
                 var leftFixed by remember { mutableIntStateOf(0) }
                 var rightFixed by remember { mutableIntStateOf(0) }
                 // Measured pill width (widest seen, so rotating hints don't make slots jitter).
                 var assistantWidth by remember(settings.assistantStyle) { mutableIntStateOf(0) }
                 fun capacity(fixedPx: Int): Int = with(density) {
-                    val centerReserve = (if (shown(DockElement.ASSISTANT)) assistantWidth / 2f else 0f) + 16.dp.toPx()
+                    val centerReserve = maxOf(
+                        if (shown(DockElement.ASSISTANT)) assistantWidth / 2f else 0f,
+                        if (islandInDock) IslandMinWidth.toPx() / 2f else 0f,
+                    ) + 16.dp.toPx()
                     val free = dockWidth / 2f - centerReserve - fixedPx - 16.dp.toPx()
                     (free / settings.dockIconSize.slotWidth().toPx()).toInt().coerceAtLeast(0)
                 }
                 val editing = state.layoutMode == LayoutMode.EDIT
-                Box(Modifier.fillMaxWidth().padding(top = 12.dp).onSizeChanged { dockWidth = it.width }) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                        .onSizeChanged {
+                            dockWidth = it.width
+                            dockHeight = it.height
+                        }
+                        // Keeps its height when the assistant leaves: a change would resize the phone's display.
+                        .heightIn(min = if (showPhone) with(density) { dockHeight.toDp() } else 0.dp),
+                ) {
                     Row(
-                        Modifier.align(Alignment.CenterStart).padding(start = 8.dp),
+                        Modifier.align(Alignment.CenterStart).onSizeChanged { dockLeft = it.width }.padding(start = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(Modifier.onSizeChanged { leftFixed = it.width }, verticalAlignment = Alignment.CenterVertically) {
@@ -360,7 +383,7 @@ fun LauncherScreen(
                     }
                     // Fully qualified name: inside the Column the ColumnScope variant would be resolved.
                     androidx.compose.animation.AnimatedVisibility(
-                        visible = shown(DockElement.ASSISTANT),
+                        visible = shown(DockElement.ASSISTANT) && !islandInDock,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
                         exit = fadeOut() + scaleOut(targetScale = 0.9f),
                         modifier = Modifier.align(Alignment.Center).onSizeChanged { assistantWidth = maxOf(assistantWidth, it.width) },
@@ -373,7 +396,7 @@ fun LauncherScreen(
                         })
                     }
                     Row(
-                        Modifier.align(Alignment.CenterEnd).padding(end = 8.dp),
+                        Modifier.align(Alignment.CenterEnd).onSizeChanged { dockRight = it.width }.padding(end = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         DockFavorites(
@@ -414,9 +437,23 @@ fun LauncherScreen(
                 }
             }
 
-            // Notification island at top center (above everything except the sheets).
-            // Not over a phone that reaches the top edge: it shows its own calls, music and alerts there.
-            if (!phoneCoversTopBar) NotificationIsland(Modifier.align(Alignment.TopCenter).padding(top = 8.dp), maxWidth = islandMaxWidth)
+            // Notification island at top center (above everything except the sheets). While the phone
+            // shows, in the middle of the dock instead, so it doesn't rest on the phone's own top edge.
+            NotificationIsland(
+                modifier = if (showPhone) {
+                    val centering = with(density) { (dockHeight.toDp() - IslandCompactHeight) / 2 }.coerceAtLeast(0.dp)
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = Dimens.ScreenPadding + centering)
+                } else {
+                    Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
+                },
+                maxWidth = if (showPhone) {
+                    with(density) { (dockWidth - 2 * maxOf(dockLeft, dockRight)).toDp() } - 16.dp
+                } else {
+                    islandMaxWidth
+                },
+                atBottom = showPhone,
+                onShownChange = { islandShown = it },
+            )
 
             // The launcher's own climate popup, just above the dock (unless it floats over every app).
             val climateFloating by ClimateOverlay.active.collectAsStateWithLifecycle()

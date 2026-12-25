@@ -7,16 +7,18 @@ import kotlin.math.PI
 
 class IslandRestingTest {
 
-    @Test fun callBeatsMusicBeatsNotification() {
-        assertEquals(IslandIndicator.CALL, IslandResting.pick("call", "song", "msg", null))
-        assertEquals(IslandIndicator.MEDIA, IslandResting.pick(null, "song", "msg", null))
-        assertEquals(IslandIndicator.NOTIFICATION, IslandResting.pick(null, null, "msg", null))
-        assertNull(IslandResting.pick(null, null, null, null))
+    @Test fun callBeatsRouteBeatsMusicBeatsNotification() {
+        assertEquals(IslandIndicator.CALL, IslandResting.pick("call", "turn", "song", "msg", emptySet()))
+        assertEquals(IslandIndicator.ROUTE, IslandResting.pick(null, "turn", "song", "msg", emptySet()))
+        assertEquals(IslandIndicator.MEDIA, IslandResting.pick(null, null, "song", "msg", emptySet()))
+        assertEquals(IslandIndicator.NOTIFICATION, IslandResting.pick(null, null, null, "msg", emptySet()))
+        assertNull(IslandResting.pick(null, null, null, null, emptySet()))
     }
 
     @Test fun swipedAwayGivesWayToTheNext() {
-        assertEquals(IslandIndicator.NOTIFICATION, IslandResting.pick(null, "song", "msg", "song"))
-        assertNull(IslandResting.pick(null, null, "msg", "msg"))
+        assertEquals(IslandIndicator.NOTIFICATION, IslandResting.pick(null, null, "song", "msg", setOf("song")))
+        assertEquals(IslandIndicator.NOTIFICATION, IslandResting.pick(null, "turn", "song", "msg", setOf("turn", "song")))
+        assertNull(IslandResting.pick(null, null, null, "msg", setOf("msg")))
     }
 
     @Test fun audioBarsStayInRangeAndLoop() {

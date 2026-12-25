@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Routes in the notification bubble:** while Google Maps, Waze or another navigation app guides you,
+  the bubble shows the next turn and opens a preview at each new one. Tap it for the full instruction,
+  the arrival and the app's buttons; tap again to open the app, or swipe it away until the next turn
+
+### Fixed
+
+- **News and other grouped notifications:** those sent only as a group summary now appear, and the open
+  preview no longer cuts off the buttons under a picture with long text
+
+### Changed
+
+- **Android Auto / CarPlay:** while the phone is on the home screen, the notification bubble moves to
+  the bottom, in the assistant button's place, and opens upward. The assistant returns when there is
+  nothing to show; swipe the bubble down to dismiss it. It now also shows with the larger view
+
 ## [0.27.0] - 2026-12-25
 
 ### Added

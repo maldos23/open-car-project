@@ -28,7 +28,7 @@
     <string name="phone_projection_unavailable">Mostrar tu teléfono aquí requiere adb root en el puerto 9876, que no está disponible ahora.</string>
     <string name="phone_projection_open">Abrir en pantalla completa</string>
     <string name="settings_phone_covers_top">Android Auto / CarPlay más grande</string>
-    <string name="settings_phone_covers_top_desc">Con el teléfono conectado, cubre también el clima y el velocímetro. Se pausan para ahorrar recursos y se ocultan las notificaciones del launcher</string>
+    <string name="settings_phone_covers_top_desc">Con el teléfono conectado, cubre también el clima y el velocímetro. Se pausan para ahorrar recursos</string>
     <string name="percent_value">%1$d %%</string>
     <string name="module_media">Reproductor</string>
 
