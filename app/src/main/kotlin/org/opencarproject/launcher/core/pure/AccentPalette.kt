@@ -72,6 +72,16 @@ object AccentPalette {
     fun iconOn(background: Int, preferred: Int): Int =
         if (contrast(preferred, background) >= 3.0) preferred else legibleOn(background)
 
+    /** How far [icon] can fade over [background], down to half, and still be told apart (WCAG 3:1). */
+    fun dimAlpha(icon: Int, background: Int): Float =
+        (10..19).map { it / 20f }.firstOrNull { contrast(blend(icon, background, it), background) >= 3.0 } ?: 1f
+
+    private fun blend(over: Int, under: Int, alpha: Float): Int = listOf(16, 8, 0).fold(0xFF shl 24) { argb, shift ->
+        val a = (over shr shift) and 0xFF
+        val b = (under shr shift) and 0xFF
+        argb or ((b + (a - b) * alpha).toInt() shl shift)
+    }
+
     private const val INK_DARK = 0xFF171C20.toInt()
     private const val INK_LIGHT = 0xFFDEE4EA.toInt()
 

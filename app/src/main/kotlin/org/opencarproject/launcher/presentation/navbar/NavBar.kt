@@ -117,9 +117,6 @@ data class NavBarState(
 /** Without a touch for this long the icons dim (if set). */
 private const val IDLE_MS = 5_000L
 
-/** Still over 3:1 against the bar with either ink. */
-private const val IDLE_ALPHA = 0.5f
-
 /** Wider than any button: a hand that slides to steady itself must not switch apps. */
 private val SWIPE = 160.dp
 
@@ -176,15 +173,17 @@ private fun Bar(settings: LauncherSettings, state: NavBarState, onCommand: (NavC
     val ink by animateColorAsState(inkOnBase, tween(COLOR_MS), label = "ink")
     var touches by remember { mutableIntStateOf(0) }
     var idle by remember { mutableStateOf(false) }
-    LaunchedEffect(touches, settings.navBarDim) {
+    // A new notification lights the bar up too.
+    LaunchedEffect(touches, state.unread, settings.navBarDim) {
         idle = false
         if (settings.navBarDim) {
             delay(IDLE_MS)
             idle = true
         }
     }
+    val dimmed = remember(inkOnBase, base) { AccentPalette.dimAlpha(inkOnBase.toArgb(), base.toArgb()) }
     // Fades slowly, so it goes unnoticed, and wakes at once under the finger.
-    val light by animateFloatAsState(if (idle) IDLE_ALPHA else 1f, tween(if (idle) 900 else 100), label = "light")
+    val light by animateFloatAsState(if (idle) dimmed else 1f, tween(if (idle) 900 else 100), label = "light")
     // A swipe along the bar goes back to the previous app; the buttons follow the finger a little.
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -234,7 +233,7 @@ private fun Bar(settings: LauncherSettings, state: NavBarState, onCommand: (NavC
                     )
                     val place = if (vertical) Modifier.offset { IntOffset(0, at.roundToPx()) }.fillMaxWidth().height(slot.dp)
                     else Modifier.offset { IntOffset(at.roundToPx(), 0) }.fillMaxHeight().width(slot.dp)
-                    NavButton(action, settings, state, ink, place.graphicsLayer {
+                    NavButton(action, settings, state, base, ink, place.graphicsLayer {
                         alpha = appear.value * light
                         translationX = if (vertical) 0f else pull.value
                         translationY = (1f - appear.value) * 10.dp.toPx() + if (vertical) pull.value else 0f
@@ -251,6 +250,7 @@ private fun NavButton(
     action: NavAction,
     settings: LauncherSettings,
     state: NavBarState,
+    base: Color,
     ink: Color,
     modifier: Modifier,
     onCommand: (NavCommand) -> Unit,
@@ -358,7 +358,7 @@ private fun NavButton(
                     .align(Alignment.TopEnd)
                     .size(8.dp)
                     .graphicsLayer { scaleX = dot; scaleY = dot }
-                    .background(MaterialTheme.colorScheme.error, CircleShape),
+                    .background(Color(AccentPalette.iconOn(base.toArgb(), MaterialTheme.colorScheme.error.toArgb())), CircleShape),
             )
         }
     }

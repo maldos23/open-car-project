@@ -40,4 +40,14 @@ class AccentPaletteTest {
         assertEquals(blue, AccentPalette.iconOn(black, blue))
         assertEquals(AccentPalette.legibleOn(blue), AccentPalette.iconOn(blue, blue))
     }
+
+    @Test
+    fun `dimmed icons fade to half only where they stay visible`() {
+        val white = 0xFFFFFFFF.toInt()
+        val black = 0xFF000000.toInt()
+        assertEquals(0.5f, AccentPalette.dimAlpha(white, black), 0f)
+        // Mid-gray leaves little room; no contrast at all leaves none.
+        assertTrue(AccentPalette.dimAlpha(black, 0xFF808080.toInt()) >= 0.6f)
+        assertEquals(1f, AccentPalette.dimAlpha(white, white), 0f)
+    }
 }
