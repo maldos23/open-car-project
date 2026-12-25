@@ -150,6 +150,8 @@ data class LauncherSettings(
     val navBarAlign: NavBarAlign = NavBarAlign.CENTER,
     /** Back goes on the right and recents on the left (closer to a right-hand reach). */
     val navBackOnRight: Boolean = false,
+    /** Navigation icons in the accent color. */
+    val navBarAccent: Boolean = false,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */

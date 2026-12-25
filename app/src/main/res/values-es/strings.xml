@@ -390,4 +390,5 @@
     <string name="nav_bar_spread">Repartidos</string>
     <string name="settings_nav_back_right">Atrás a la derecha</string>
     <string name="settings_nav_back_right_desc">Intercambia los botones atrás y recientes</string>
+    <string name="settings_nav_bar_accent">Iconos en el color de acento</string>
 </resources>

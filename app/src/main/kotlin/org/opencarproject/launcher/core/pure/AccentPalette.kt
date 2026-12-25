@@ -68,6 +68,10 @@ object AccentPalette {
     /** The most legible of near-black and near-white over an opaque [background]. */
     fun legibleOn(background: Int): Int = maxOf(INK_DARK, INK_LIGHT, compareBy { contrast(it, background) })
 
+    /** [preferred] if it stands out enough on [background] for an icon (WCAG 3:1), else the legible ink. */
+    fun iconOn(background: Int, preferred: Int): Int =
+        if (contrast(preferred, background) >= 3.0) preferred else legibleOn(background)
+
     private const val INK_DARK = 0xFF171C20.toInt()
     private const val INK_LIGHT = 0xFFDEE4EA.toInt()
 

@@ -47,7 +47,10 @@ private fun barColor(settings: LauncherSettings): Color = when (settings.navBarB
 @Composable
 fun NavBar(settings: LauncherSettings, onAction: (NavAction) -> Unit, modifier: Modifier = Modifier) {
     val background = barColor(settings)
-    val ink = Color(AccentPalette.legibleOn(background.toArgb()))
+    val ink = Color(
+        if (settings.navBarAccent) AccentPalette.iconOn(background.toArgb(), MaterialTheme.colorScheme.primary.toArgb())
+        else AccentPalette.legibleOn(background.toArgb()),
+    )
     BoxWithConstraints(modifier.fillMaxSize().background(background)) {
         val buttons = NavAction.entries.let { if (settings.navBackOnRight) it.reversed() else it }
         val slot = NavBarMath.slot(buttons.size, maxWidth.value, settings.navIconSize.slotDp.toFloat())

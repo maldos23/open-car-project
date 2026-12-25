@@ -32,4 +32,12 @@ class AccentPaletteTest {
             assertTrue(AccentPalette.contrast(AccentPalette.legibleOn(background), background) >= 4.0)
         }
     }
+
+    @Test
+    fun `an accent that would vanish into the background is not used`() {
+        val black = 0xFF000000.toInt()
+        val blue = 0xFF8CD0FF.toInt()
+        assertEquals(blue, AccentPalette.iconOn(black, blue))
+        assertEquals(AccentPalette.legibleOn(blue), AccentPalette.iconOn(blue, blue))
+    }
 }

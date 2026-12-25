@@ -101,6 +101,7 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
             selected = settings.navBarBackground,
             onSelect = { v -> onChange { it.copy(navBarBackground = v) } },
         )
+        SwitchRow(stringResource(R.string.settings_nav_bar_accent), null, settings.navBarAccent) { v -> onChange { it.copy(navBarAccent = v) } }
         SwitchRow(stringResource(R.string.settings_nav_back_right), stringResource(R.string.settings_nav_back_right_desc), settings.navBackOnRight) { v ->
             onChange { it.copy(navBackOnRight = v) }
         }
