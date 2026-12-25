@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **Centered speedometer:** the notification bubble no longer covers it; it opens on the free side of the
+  top bar, or just below the bar on narrow screens
+
 ## [0.29.0] - 2026-12-25
 
 ### Added
