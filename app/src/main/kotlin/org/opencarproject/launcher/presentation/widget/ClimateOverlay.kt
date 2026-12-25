@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.graphics.Point
 import android.graphics.Rect
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -24,10 +27,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.data.embed.RootAdb
+import org.opencarproject.launcher.data.source.RootShell
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.ThemeMode
+import org.opencarproject.launcher.core.pure.DockedStrip
 import org.opencarproject.launcher.core.pure.KeyboardSpace
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
@@ -40,19 +45,34 @@ import org.opencarproject.launcher.core.ui.theme.LauncherTheme
  *
  * Docked, the bar is a full-width strip that is always shown, and `wm overscan` (through [RootAdb])
  * shrinks the area every app lays out in so nothing ends up under it. Android 10 and older only.
- * It hides while the on-screen keyboard is open, which would otherwise cut it in half.
+ * Where the system's buttons are on screen the strip goes below them, at the very bottom.
+ * Elsewhere it hides while the on-screen keyboard is open, which would otherwise cut it in half.
  */
 object ClimateOverlay {
 
     /** Height of the docked strip, reserved at the bottom of the display. */
     private const val DOCKED_HEIGHT_DP = 52
+    /** Taller than any navigation bar. */
+    private const val MAX_BAR_DP = 96
 
     /** Root shell calls in order, off the main thread. */
     private val shell = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
     private var reserved = false
     private val _reservedPx = MutableStateFlow(0)
     /** Pixels asked to be kept free at the bottom of the display for the docked strip. */
     val reservedPx: StateFlow<Int> = _reservedPx
+    private val _doubledPx = MutableStateFlow(0)
+    /**
+     * Android 10 insets edge-to-edge apps by the reserved area twice. The part Home must not leave
+     * empty above the buttons; 0 without them, where the strip uses both halves.
+     */
+    val doubledPx: StateFlow<Int> = _doubledPx
+    /** Seen once, kept: a full-screen app that hides the buttons must not make every app resize. */
+    private var buttons = false
+    /** Whether the display area was reserved; `null` until root answers. */
+    private var applied: Boolean? = null
+    private val below get() = buttons && applied == true
     private var docked = false
 
     private val _active = MutableStateFlow(false)
@@ -87,15 +107,12 @@ object ClimateOverlay {
         if (view != null || !canDraw(app)) return
         val wm = app.getSystemService(WindowManager::class.java)
         val heightPx = (DOCKED_HEIGHT_DP * app.resources.displayMetrics.density).roundToInt()
-        // ponytail: Android 10 insets regular apps by the overscan twice (overscan + content insets),
-        // so half the strip is reserved; an app that honors it only once loses half the bar's height.
-        val overscanPx = heightPx / 2
         val p = WindowManager.LayoutParams(
             if (docked) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT,
             if (docked) heightPx else WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             // Not FLAG_NOT_TOUCHABLE: Android 12+ fades such windows to 80% (touch occlusion rules).
-            // Docked: no limits, so the offset below can push it into the overscan strip.
+            // Docked: no limits, so [place] can push it into the overscan strip.
             // ALT_FOCUSABLE_IM with NOT_FOCUSABLE: still no focus, but the window stays behind the keyboard,
             // which Android otherwise puts right above the app being typed in, so under every overlay.
             // LAYOUT_IN_SCREEN: the keyboard shrinks the area below it, and would push the bar up.
@@ -106,8 +123,7 @@ object ClimateOverlay {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            // Overlays are laid out above the overscan strip (FLAG_LAYOUT_IN_OVERSCAN is ignored for them).
-            if (docked) y = -overscanPx
+            if (docked) place(this, heightPx, displayPx = 0)
         }
         val lifecycle = OverlayOwner().also { owner = it }
         val compose = ComposeView(app.localized(settings.value.appLanguage)).apply {
@@ -129,14 +145,55 @@ object ClimateOverlay {
         if (runCatching { wm.addView(compose, p) }.isFailure) return lifecycle.destroy()
         view = compose
         if (docked) {
-            _reservedPx.value = overscanPx
-            overscan(app, "0,0,0,$overscanPx").also { reserved = true }
-            keyboardProbe = addKeyboardProbe(app, wm) { open ->
-                compose.visibility = if (open) View.INVISIBLE else View.VISIBLE
+            var displayPx = 0
+            fun update() {
+                if (view !== compose) return
+                place(p, heightPx, displayPx)
+                runCatching { wm.updateViewLayout(compose, p) }
+            }
+            reserve(app, heightPx, ::update)
+            val maxBarPx = (MAX_BAR_DP * app.resources.displayMetrics.density).roundToInt()
+            keyboardProbe = addKeyboardProbe(app, wm) { open, display, gap ->
+                // Below the buttons it is also below the keyboard, and hiding it would leave a gap.
+                compose.visibility = if (open && !below) View.INVISIBLE else View.VISIBLE
+                if (!open && !buttons && DockedStrip.hasButtons(gap, heightPx, maxBarPx)) {
+                    buttons = true
+                    reserve(app, heightPx, ::update)
+                }
+                // Rotating the display moves its end.
+                if (display != displayPx) { displayPx = display; update() }
             }
         }
         lifecycle.resume()
         _active.value = true
+    }
+
+    private fun reserve(app: Context, heightPx: Int, onDone: () -> Unit) {
+        val px = DockedStrip.reserve(heightPx, buttons)
+        val whole = buttons
+        applied = null
+        reserved = true
+        _reservedPx.value = px
+        overscan(app, "0,0,0,$px") { done ->
+            // An answer that arrives after a newer request, or once hidden, no longer counts.
+            if (!reserved || _reservedPx.value != px) return@overscan
+            applied = done
+            _doubledPx.value = if (done && whole) px else 0
+            onDone()
+        }
+    }
+
+    /** Overlays are laid out above the overscan strip and the buttons (FLAG_LAYOUT_IN_OVERSCAN is ignored for them). */
+    private fun place(p: WindowManager.LayoutParams, heightPx: Int, displayPx: Int) {
+        // From the top the place is exact, whether or not the buttons are showing.
+        val fromTop = below && displayPx > 0
+        p.gravity = (if (fromTop) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
+        p.y = when {
+            fromTop -> displayPx - heightPx
+            // Nothing was reserved: over the app, but whole.
+            buttons || applied == false -> 0
+            else -> -DockedStrip.reserve(heightPx, false)
+        }
     }
 
     /**
@@ -144,7 +201,7 @@ object ClimateOverlay {
      * at the keyboard: an invisible full-height 1 px column tells when it opens and closes.
      * A keyboard in full-screen (extract) mode takes no space, so it is not detected.
      */
-    private fun addKeyboardProbe(app: Context, wm: WindowManager, onChange: (Boolean) -> Unit): View? {
+    private fun addKeyboardProbe(app: Context, wm: WindowManager, onChange: (open: Boolean, displayPx: Int, gapPx: Int) -> Unit): View? {
         val p = WindowManager.LayoutParams(
             1,
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -166,7 +223,7 @@ object ClimateOverlay {
             val visible = Rect().also(probe::getWindowVisibleDisplayFrame)
             val open = KeyboardSpace.isKeyboardOpen(displayPx, visible.height())
             // Posted: the change belongs to another window, not to this layout pass.
-            probe.post { if (keyboardProbe === probe) onChange(open) }
+            probe.post { if (keyboardProbe === probe) onChange(open, displayPx, displayPx - visible.bottom) }
         }
         return probe.takeIf { runCatching { wm.addView(it, p) }.isSuccess }
     }
@@ -177,12 +234,21 @@ object ClimateOverlay {
         keyboardProbe = null
         owner?.destroy()
         view = null; owner = null
-        if (reserved) overscan(app, "reset").also { reserved = false; _reservedPx.value = 0 }
+        if (reserved) {
+            reserved = false; applied = null
+            _reservedPx.value = 0; _doubledPx.value = 0
+            overscan(app, "reset")
+        }
         _active.value = false
     }
 
-    // ponytail: no retry; if root adb is unreachable the bar still shows, it just covers the app.
-    private fun overscan(app: Context, area: String) = shell.execute {
-        runCatching { RootAdb.connect(app, this).shell("wm overscan $area") }.onFailure { RootAdb.reset(this) }
+    /** Removed in Android 11. Without root the bar still shows, it just covers the app. */
+    private fun overscan(app: Context, area: String, onDone: (Boolean) -> Unit = {}) = shell.execute {
+        val command = "wm overscan $area"
+        val done = Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q && (
+            runCatching { RootAdb.connect(app, this).shell(command).exitCode == 0 }.onFailure { RootAdb.reset(this) }.getOrDefault(false) ||
+                RootShell.run(app, command)
+            )
+        main.post { onDone(done) }
     }
 }
