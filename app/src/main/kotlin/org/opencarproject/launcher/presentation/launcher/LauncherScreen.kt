@@ -124,7 +124,7 @@ import org.opencarproject.launcher.presentation.common.SignalIndicator
 import org.opencarproject.launcher.presentation.common.SpeedScene
 import org.opencarproject.launcher.presentation.common.StandaloneSpeedometer
 import org.opencarproject.launcher.presentation.common.ScreenTakeoff
-import org.opencarproject.launcher.presentation.common.TakeoffFire
+import org.opencarproject.launcher.presentation.common.TakeoffLight
 import org.opencarproject.launcher.presentation.common.TakeoffSpace
 import org.opencarproject.launcher.presentation.common.UltraSpeedEffect
 import org.opencarproject.launcher.presentation.common.takingOff
@@ -214,15 +214,13 @@ fun LauncherScreen(
     // Ultra speed: the whole screen takes off. Never over the phone's screen, while editing or
     // behind the settings; one of those showing up cuts it short.
     val takeoff = remember { ScreenTakeoff() }
-    // "Test" in settings, like the glow's demo: the sheet comes back when it ends.
-    var takeoffDemo by remember { mutableStateOf(false) }
     val canTakeOff = settings.ultraTakeoff && !showPhone && !settingsOpen && state.layoutMode == LayoutMode.NORMAL
     if (settings.ultraTakeoff) {
-        UltraSpeedEffect(settings.speedSource, settings.ultraTakeoffKmh) { if (canTakeOff) takeoff.start() }
+        UltraSpeedEffect(takeoff, settings.speedSource, settings.ultraTakeoffKmh) { if (canTakeOff) takeoff.start() }
     }
-    LaunchedEffect(canTakeOff) { if (!canTakeOff && !takeoffDemo) takeoff.stop() }
+    LaunchedEffect(canTakeOff) { if (!canTakeOff && !takeoff.isDemo) takeoff.stop() }
 
-    TakeoffSpace(takeoff)
+    TakeoffSpace(takeoff, mph = SpeedUnits.usesMph(settings.speedUnit, androidx.compose.ui.text.intl.Locale.current.region))
     LauncherBackground(settings.background, particles = settings.gradientParticles, modifier = Modifier.takingOff(takeoff))
     Scaffold(
         modifier = Modifier.takingOff(takeoff),
@@ -436,9 +434,10 @@ fun LauncherScreen(
                     onRocketKmhChange = viewModel::onRocketKmhChange,
                     onUltraTakeoffKmhChange = viewModel::onUltraTakeoffKmhChange,
                     onUltraTakeoffTest = {
+                        // Unlike the glow's demo, it lands on the home screen, not back in settings.
                         settingsOpen = false
-                        takeoffDemo = true
-                        takeoff.start()
+                        scope.launch { pagerState.scrollToPage(HOME_PAGE) }
+                        takeoff.start(demoKmh = settings.ultraTakeoffKmh)
                     },
                     onUiScaleChange = viewModel::onUiScaleChange,
                     onMenuIconScaleChange = viewModel::onMenuIconScaleChange,
@@ -501,14 +500,7 @@ fun LauncherScreen(
             }
         }
     }
-    TakeoffFire(
-        takeoff,
-        onEnd = {
-            takeoff.stop()
-            if (takeoffDemo) settingsOpen = true
-            takeoffDemo = false
-        },
-    )
+    TakeoffLight(takeoff, onEnd = takeoff::stop)
     // Over everything (true screen edges, not the Scaffold's inset box) but above an opaque
     // navigation bar/taskbar, which would hide the braking glow; draw-only.
     if (settings.motionGlow || glowDemo) {

@@ -2,19 +2,20 @@ package org.opencarproject.launcher.core.pure
 
 /**
  * Stages of the full-screen takeoff, from the overall progress 0..1: the engines ignite and the
- * screen shakes, it shoots up out of view, only hyperspace is left, and it rises back into place.
+ * screen shakes, it shoots up out of view, only space and the speed are left, and it rises back into place.
  */
 object TakeoffMath {
 
-    const val IGNITION_END = 0.28f
-    const val LIFT_END = 0.5f
-    const val LANDING_START = 0.7f
+    const val IGNITION_END = 0.15f
+    const val LIFT_END = 0.32f
+    const val LANDING_START = 0.8f
 
     /** How far the screen travels, in screen heights: past 1 so it is fully out of view. */
     const val TRAVEL = 1.3f
 
     private const val AWAY_SCALE = 0.9f
     private const val SPACE_FADE = 0.1f
+    private const val DEMO_TOP_SPEED_AT = 0.6f
 
     /** Vertical position in screen heights: 0 in place, negative above, positive below. */
     fun offset(progress: Float): Float {
@@ -42,6 +43,16 @@ object TakeoffMath {
     /** Opacity of the space behind the screen. */
     fun space(progress: Float): Float =
         stage(progress, IGNITION_END, IGNITION_END + SPACE_FADE) * (1f - stage(progress, 1f - SPACE_FADE, 1f))
+
+    /** Opacity of the big speed number: it shows while the screen is away. */
+    fun readout(progress: Float): Float =
+        stage(progress, (IGNITION_END + LIFT_END) / 2, LIFT_END) * (1f - stage(progress, LANDING_START, LANDING_START + SPACE_FADE))
+
+    /** Share of the target speed shown by the test, where the car is parked: it climbs, then holds. */
+    fun demoSpeed(progress: Float): Float {
+        val left = 1f - stage(progress, 0f, DEMO_TOP_SPEED_AT)
+        return 1f - left * left
+    }
 
     /** Distance flown 0..1; it speeds up and slows down smoothly. */
     fun distance(progress: Float): Float {

@@ -35,6 +35,20 @@ class TakeoffMathTest {
     }
 
     @Test
+    fun speedShowsOnlyWhileTheScreenIsAway() {
+        assertEquals(0f, TakeoffMath.readout(TakeoffMath.IGNITION_END), 1e-4f)
+        assertEquals(1f, TakeoffMath.readout(TakeoffMath.LIFT_END), 1e-4f)
+        assertEquals(1f, TakeoffMath.readout(TakeoffMath.LANDING_START), 1e-4f)
+        assertEquals(0f, TakeoffMath.readout(1f), 1e-4f)
+    }
+
+    @Test
+    fun demoSpeedClimbsToTheTargetAndHolds() {
+        assertEquals(0f, TakeoffMath.demoSpeed(0f), 1e-4f)
+        assertEquals(1f, TakeoffMath.demoSpeed(TakeoffMath.LANDING_START), 1e-4f)
+    }
+
+    @Test
     fun distanceNeverGoesBack() {
         val steps = (0..100).map { TakeoffMath.distance(it / 100f) }
         assertTrue(steps.zipWithNext().all { (a, b) -> b >= a })

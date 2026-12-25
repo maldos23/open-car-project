@@ -117,7 +117,7 @@
     <string name="settings_speed_scene_desc">Coche en la ciudad que se vuelve cohete al ir rápido, del lado contrario al clima.</string>
     <string name="settings_rocket_from">Cohete desde (%1$s)</string>
     <string name="settings_ultra_takeoff">Despegue a velocidad ultra</string>
-    <string name="settings_ultra_takeoff_desc">Toda la pantalla despega hacia el espacio al llegar a la velocidad que elijas. Toca para saltarlo.</string>
+    <string name="settings_ultra_takeoff_desc">Toda la pantalla despega y muestra tu velocidad en grande al llegar a la que elijas. Toca para saltarlo.</string>
     <string name="settings_ultra_takeoff_from">Despegar desde (%1$s)</string>
     <string name="settings_vehicle_shape">Silueta</string>
     <string name="vehicle_car">Carro</string>

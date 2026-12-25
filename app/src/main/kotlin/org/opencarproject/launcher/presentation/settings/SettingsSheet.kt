@@ -355,14 +355,13 @@ fun SettingsSheet(
                 onChange { it.copy(ultraTakeoff = v) }
             }
             AnimatedVisibility(settings.ultraTakeoff) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    SpeedThreshold(R.string.settings_ultra_takeoff_from, settings.ultraTakeoffKmh, settings.speedUnit, onUltraTakeoffKmhChange)
-                    FilledTonalButton(onClick = onUltraTakeoffTest, modifier = Modifier.height(48.dp)) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.settings_motion_glow_test))
-                    }
-                }
+                SpeedThreshold(R.string.settings_ultra_takeoff_from, settings.ultraTakeoffKmh, settings.speedUnit, onUltraTakeoffKmhChange)
+            }
+            // Always there: it can be tried before turning it on.
+            FilledTonalButton(onClick = onUltraTakeoffTest, modifier = Modifier.height(48.dp)) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_motion_glow_test))
             }
 
             SwitchRow(stringResource(R.string.settings_speed_scene), stringResource(R.string.settings_speed_scene_desc), settings.speedScene, onCheckedChange = onSpeedSceneChange)

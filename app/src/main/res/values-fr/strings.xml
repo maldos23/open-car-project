@@ -117,7 +117,7 @@
     <string name="settings_speed_scene_desc">Une voiture en ville qui se transforme en fusée quand vous roulez vite, du côté opposé à la météo.</string>
     <string name="settings_rocket_from">Fusée à partir de (%1$s)</string>
     <string name="settings_ultra_takeoff">Décollage à ultra-vitesse</string>
-    <string name="settings_ultra_takeoff_desc">Tout l\'écran décolle vers l\'espace quand vous atteignez la vitesse choisie. Touchez pour passer.</string>
+    <string name="settings_ultra_takeoff_desc">Tout l\'écran décolle et affiche votre vitesse en grand quand vous atteignez celle choisie. Touchez pour passer.</string>
     <string name="settings_ultra_takeoff_from">Décoller à partir de (%1$s)</string>
     <string name="settings_vehicle_shape">Silhouette</string>
     <string name="vehicle_car">Voiture</string>
