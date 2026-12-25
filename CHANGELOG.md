@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Android Auto / CarPlay:** while the phone is on the home screen, the notification bubble moves to
+  the bottom, in the assistant button's place, and opens upward. The assistant returns when there is
+  nothing to show; swipe the bubble down to dismiss it. It now also shows with the larger view
+
 ## [0.25.0] - 2026-12-23
 
 ### Added

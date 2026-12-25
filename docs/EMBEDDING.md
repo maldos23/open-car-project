@@ -59,10 +59,13 @@ automatically, without covering the climate strip.
 - **When it shows:** `PhoneLinkSource` follows ZLink's `com.zjinnova.zlink` broadcasts (`status` =
   `CONNECTED` / `DISCONNECT`) and `PhoneProjection` takes the grid's place between the top bar and
   the dock. Without root adb nothing changes: ZLink keeps its own full screen.
-- **Larger view:** `phoneCoversTopBar` (off by default) removes the top bar and the notification
-  island from composition, so their GPS, weather and animation work stops too, and freezes the background. The motion glow
+- **Larger view:** `phoneCoversTopBar` (off by default) removes the top bar
+  from composition, so its GPS, weather and animation work stops too, and freezes the background. The motion glow
   keeps running (with its own GPS and sensors) if enabled. The bar goes at once,
   not animated: every step would resize ZLink's display.
+- **Notifications:** while the phone shows, the notification island rests in the middle of the dock, in
+  the assistant's place, clear of the phone's own top edge. The dock keeps its height, or ZLink's
+  display would be resized.
 - **Full screen:** if the phone connects while ZLink is in front, Home comes forward and takes it in.
   If ZLink covers Home later, it is moved back; over another app, on the next return to Home.
 - **ZLink crash:** it dies ("Fragment not attached to a context") if its activity is recreated a few

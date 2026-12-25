@@ -99,7 +99,10 @@ private const val DETAIL_MS = 10_000L
 private val DETAIL_MAX_HEIGHT = 320.dp
 
 /** Narrowest the island gets when the top bar leaves little room, so its text stays readable. */
-private val MIN_WIDTH = 240.dp
+val IslandMinWidth = 240.dp
+
+/** Height of the resting bubble. */
+val IslandCompactHeight = 48.dp
 
 /** Music keeps its bubble this long after it stops playing: skipping tracks pauses briefly. */
 private const val MEDIA_GRACE_MS = 3_000L
@@ -116,12 +119,20 @@ private val CallGreen = Color(0xFF34C759)
  * preview or dismisses the bubble until a newer one arrives. Notifications arriving back to
  * back wait in a queue. Only listens while the launcher is visible.
  *
+ * With [atBottom] the caller aligns it to the bottom: it grows upward and is dismissed by swiping
+ * down, always toward the nearest edge. [onShownChange] tells whether there is anything to show.
+ *
  * The resting bubble is state, not an event, so it is back as soon as the screen wakes even if
  * the alert was missed: an ongoing call (pulsing green dot), else the music playing (level
  * meter), else the newest notification (pulsing dot).
  */
 @Composable
-fun NotificationIsland(modifier: Modifier = Modifier, maxWidth: Dp = Dp.Unspecified) {
+fun NotificationIsland(
+    modifier: Modifier = Modifier,
+    maxWidth: Dp = Dp.Unspecified,
+    atBottom: Boolean = false,
+    onShownChange: (Boolean) -> Unit = {},
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val queue = remember { mutableStateListOf<IslandItem>() }
@@ -208,15 +219,18 @@ fun NotificationIsland(modifier: Modifier = Modifier, maxWidth: Dp = Dp.Unspecif
     }
     val liveTrack by MediaSessionSource.nowPlaying.collectAsStateWithLifecycle()
 
+    val shown = (current ?: resting) != null
+    val reportShown by rememberUpdatedState(onShownChange)
+    LaunchedEffect(shown) { reportShown(shown) }
     val content = current ?: resting ?: return
     val shownPhase = if (current != null) phase else IslandPhase.COMPACT
     val detail = detailId == content.id
     val expanded = shownPhase == IslandPhase.EXPANDED || detail
 
     // Never wider than the free room between the top bar's side elements (readable minimum aside).
-    val fit = { w: Dp -> (if (maxWidth.isSpecified) minOf(w, maxWidth) else w).coerceAtLeast(MIN_WIDTH) }
+    val fit = { w: Dp -> (if (maxWidth.isSpecified) minOf(w, maxWidth) else w).coerceAtLeast(IslandMinWidth) }
     val width by animateDpAsState(fit(if (expanded) 560.dp else 340.dp), IslandSpring, label = "w")
-    val height by animateDpAsState(if (expanded) 104.dp else 48.dp, IslandSpring, label = "h")
+    val height by animateDpAsState(if (expanded) 104.dp else IslandCompactHeight, IslandSpring, label = "h")
     val corner by animateDpAsState(if (expanded) 34.dp else 24.dp, IslandSpring, label = "r")
     // Content appears once the island has grown and leaves before it shrinks.
     val contentAlpha by animateFloatAsState(
@@ -245,16 +259,16 @@ fun NotificationIsland(modifier: Modifier = Modifier, maxWidth: Dp = Dp.Unspecif
                 scaleX = 0.5f + 0.5f * p
                 scaleY = 0.5f + 0.5f * p
                 alpha = p
-                translationY = dragY.coerceAtMost(0f)
+                translationY = if (atBottom) dragY.coerceAtLeast(0f) else dragY.coerceAtMost(0f)
                 shadowElevation = 24.dp.toPx() * p
                 shape = RoundedCornerShape(corner)
                 clip = true
             }
             .background(Color.Black, RoundedCornerShape(corner))
-            .pointerInput(content.id, detail) {
+            .pointerInput(content.id, detail, atBottom) {
                 detectVerticalDragGestures(
                     onDragEnd = {
-                        if (dragY < -24.dp.toPx()) {
+                        if ((if (atBottom) dragY else -dragY) > 24.dp.toPx()) {
                             // Swiping a preview only closes it; swiping the pill hides it.
                             if (detail) detailId = null else swipedAwayId = content.id
                             dismissed.complete(Unit)

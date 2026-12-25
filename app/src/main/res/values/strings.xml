@@ -35,7 +35,7 @@
     <string name="phone_projection_unavailable">Showing your phone here needs root adb on port 9876, which isn’t available right now.</string>
     <string name="phone_projection_open">Open full screen</string>
     <string name="settings_phone_covers_top">Larger Android Auto / CarPlay</string>
-    <string name="settings_phone_covers_top_desc">While your phone is connected, it also covers the weather and speedometer. They pause to save resources, and launcher notifications are hidden</string>
+    <string name="settings_phone_covers_top_desc">While your phone is connected, it also covers the weather and speedometer. They pause to save resources</string>
     <string name="percent_value">%1$d%%</string>
     <string name="module_media">Player</string>
 
