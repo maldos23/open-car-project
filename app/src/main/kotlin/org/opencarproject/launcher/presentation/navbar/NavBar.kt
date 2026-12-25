@@ -3,7 +3,7 @@ package org.opencarproject.launcher.presentation.navbar
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.LocalIndication
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -31,7 +31,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
@@ -152,6 +156,7 @@ private fun NavButton(
     val pressed by interactions.collectIsPressedAsState()
     // Gives under the finger and springs back.
     val scale by animateFloatAsState(if (pressed) 0.82f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "press")
+    val halo by animateFloatAsState(if (pressed) 1f else 0f, tween(if (pressed) 80 else 260), label = "halo")
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     val unread = stringResource(R.string.nav_unread)
@@ -159,7 +164,7 @@ private fun NavButton(
         modifier
             .combinedClickable(
                 interactionSource = interactions,
-                indication = LocalIndication.current,
+                indication = null, // The halo below replaces the rectangular ripple.
                 role = Role.Button,
                 onLongClickLabel = action.holdLabel?.let { stringResource(it) },
                 onLongClick = action.hold?.let { { onCommand(it) } },
@@ -168,6 +173,12 @@ private fun NavButton(
             .semantics {
                 contentDescription = label
                 if (action == NavAction.NOTIFICATIONS && state.unread) stateDescription = unread
+            }
+            .drawBehind {
+                // A soft pill that opens from the middle while the button is held down.
+                val pill = Size(72.dp.toPx() * (0.7f + 0.3f * halo), 40.dp.toPx()).let { Size(minOf(it.width, size.width), minOf(it.height, size.height)) }
+                val corner = Offset((size.width - pill.width) / 2, (size.height - pill.height) / 2)
+                drawRoundRect(ink.copy(alpha = 0.14f * halo), corner, pill, CornerRadius(pill.minDimension / 2))
             },
         contentAlignment = Alignment.Center,
     ) {
