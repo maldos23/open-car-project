@@ -364,4 +364,12 @@
     <string name="startup_custom_change">更换文件</string>
     <string name="startup_custom_error">无法使用该文件，请选择视频或图片。</string>
     <string name="startup_skip">跳过开机动画</string>
+    <string name="nav_back">返回</string>
+    <string name="nav_home">主屏幕</string>
+    <string name="nav_recents">最近应用</string>
+    <string name="settings_nav_bar">导航栏</string>
+    <string name="settings_nav_bar_desc">用更简洁、与桌面风格一致的按钮替换 Android 的返回、主屏幕和最近应用按钮</string>
+    <string name="settings_nav_bar_permission">在无障碍中开启</string>
+    <string name="nav_bar_service_summary">绘制桌面的导航按钮</string>
+    <string name="nav_bar_service_desc">在 Android 按钮上方绘制桌面的返回、主屏幕和最近应用按钮，并代为执行。它无法读取屏幕内容或您输入的内容。</string>
 </resources>

@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Navigation bar (Settings, off by default):** the launcher's own back, home and recents buttons,
+  simpler and matching its theme, drawn exactly over Android's in every app. It uses an accessibility
+  service that can't read the screen; Android's own buttons stay underneath as a fallback
+
 ## [0.25.1] - 2026-12-25
 
 ### Fixed

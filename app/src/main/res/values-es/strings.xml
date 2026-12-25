@@ -368,4 +368,12 @@
     <string name="startup_custom_change">Cambiar archivo</string>
     <string name="startup_custom_error">No se puede usar ese archivo. Elige un video o una imagen.</string>
     <string name="startup_skip">Saltar la animación de encendido</string>
+    <string name="nav_back">Atrás</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_recents">Apps recientes</string>
+    <string name="settings_nav_bar">Barra de navegación</string>
+    <string name="settings_nav_bar_desc">Cambia los botones atrás, inicio y recientes de Android por unos más simples y acordes al launcher</string>
+    <string name="settings_nav_bar_permission">Activar en Accesibilidad</string>
+    <string name="nav_bar_service_summary">Dibuja los botones de navegación del launcher</string>
+    <string name="nav_bar_service_desc">Dibuja los botones atrás, inicio y recientes del launcher sobre los de Android y los pulsa por ti. No puede leer lo que hay en pantalla ni lo que escribes.</string>
 </resources>

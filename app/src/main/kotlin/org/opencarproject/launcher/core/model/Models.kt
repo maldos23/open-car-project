@@ -138,6 +138,8 @@ data class LauncherSettings(
     val volumeShowMs: Int = 2_500,
     /** Full-screen animation when the car turns on (needs "display over other apps"). */
     val startupAnimation: StartupAnimation = StartupAnimation.OFF,
+    /** The launcher's own back / home / recents bar over the system's (needs its accessibility service). */
+    val navBar: Boolean = false,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */

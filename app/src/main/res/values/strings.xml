@@ -400,4 +400,12 @@
     <string name="brand_nissan" translatable="false">Nissan</string>
     <string name="brand_suzuki" translatable="false">Suzuki</string>
     <string name="brand_honda" translatable="false">Honda</string>
+    <string name="nav_back">Back</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_recents">Recent apps</string>
+    <string name="settings_nav_bar">Navigation bar</string>
+    <string name="settings_nav_bar_desc">Replaces the look of Android\'s back, home and recents buttons with simpler ones that match the launcher</string>
+    <string name="settings_nav_bar_permission">Turn on in Accessibility</string>
+    <string name="nav_bar_service_summary">Draws the launcher\'s navigation buttons</string>
+    <string name="nav_bar_service_desc">Draws the launcher\'s back, home and recents buttons over Android\'s and presses them for you. It can\'t read what is on the screen or what you type.</string>
 </resources>

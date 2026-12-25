@@ -344,6 +344,8 @@ fun SettingsSheet(
                 }
             }
 
+            NavBarSettings(settings, onChange)
+
             FloatingIslandSettings(settings, onChange)
 
             ReverseCameraSettings(settings, onChange)
@@ -787,7 +789,7 @@ private val DynamicSwatch = Brush.sweepGradient(
  * the selected card gets a thick primary border. Each card is well above 48 dp.
  */
 @Composable
-private fun <T> Catalog(
+internal fun <T> Catalog(
     title: String,
     options: List<Pair<T, String>>,
     selected: T,
@@ -826,7 +828,7 @@ private fun <T> Catalog(
 
 /** Title + single-choice segmented buttons. */
 @Composable
-private fun <T> Choice(
+internal fun <T> Choice(
     title: String,
     options: List<Pair<T, String>>,
     selected: T,
@@ -892,7 +894,7 @@ private val VolumeShowMsOptions = listOf(1_500, 2_500, 4_000, 6_000)
 
 /** Title (and optional description) with a switch; the whole row toggles it, not only the switch. */
 @Composable
-private fun SwitchRow(
+internal fun SwitchRow(
     title: String,
     subtitle: String?,
     checked: Boolean,

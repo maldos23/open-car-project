@@ -1,0 +1,145 @@
+package org.opencarproject.launcher.presentation.navbar
+
+import android.accessibilityservice.AccessibilityService
+import android.graphics.PixelFormat
+import android.graphics.Point
+import android.graphics.Rect
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.view.WindowManager.LayoutParams
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import org.opencarproject.launcher.core.model.AppLanguage
+import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.pure.KeyboardSpace
+import org.opencarproject.launcher.core.pure.NavBarBounds
+import org.opencarproject.launcher.core.pure.NavBarMath
+import org.opencarproject.launcher.core.ui.theme.LauncherTheme
+import org.opencarproject.launcher.data.source.SettingsDataSource
+import org.opencarproject.launcher.presentation.common.OverlayOwner
+import org.opencarproject.launcher.presentation.common.localized
+
+/**
+ * Keeps [NavBar] exactly over the system's navigation bar while that one is on screen and the
+ * setting is on. Main thread only.
+ */
+internal class NavBarWindow(private val service: AccessibilityService) {
+
+    private val wm = service.getSystemService(WindowManager::class.java)
+    private val settings = MutableStateFlow(LauncherSettings())
+    /** The system's bar, `null` while it is hidden (a full-screen app). */
+    private val bounds = MutableStateFlow<NavBarBounds?>(null)
+
+    private var scope: CoroutineScope? = null
+    private var probe: View? = null
+    private var view: ComposeView? = null
+    private var owner: OverlayOwner? = null
+    private var language: AppLanguage? = null
+
+    fun start() {
+        scope = MainScope().apply {
+            launch { SettingsDataSource(service).settingsFlow.collect { settings.value = it } }
+            launch {
+                combine(settings, bounds) { s, b -> s to b }.collect { (s, b) ->
+                    if (s.navBar) addProbe() else removeProbe()
+                    if (s.navBar && b != null) show(b, s.appLanguage) else hide()
+                }
+            }
+        }
+    }
+
+    fun stop() {
+        scope?.cancel(); scope = null
+        removeProbe()
+        hide()
+    }
+
+    private fun show(b: NavBarBounds, language: AppLanguage) {
+        // The language is read from the view's context, so a new one needs a new view.
+        if (this.language != language) hide()
+        val p = LayoutParams(
+            b.width, b.height,
+            LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            // In display coordinates, over the system's bar; never takes the keyboard from the app.
+            LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.TOP or Gravity.START; x = b.x; y = b.y }
+        view?.let { runCatching { wm.updateViewLayout(it, p) }; return }
+        val lifecycle = OverlayOwner()
+        val compose = ComposeView(service.localized(language)).apply {
+            setViewTreeLifecycleOwner(lifecycle)
+            setViewTreeSavedStateRegistryOwner(lifecycle)
+            setContent {
+                val current by settings.collectAsStateWithLifecycle()
+                LauncherTheme(themeMode = current.themeMode, accent = current.accentColor) { NavBar(::perform) }
+            }
+        }
+        if (runCatching { wm.addView(compose, p) }.isFailure) return lifecycle.destroy()
+        view = compose; owner = lifecycle; this.language = language
+        lifecycle.resume()
+    }
+
+    private fun hide() {
+        view?.let { runCatching { wm.removeView(it) } }
+        owner?.destroy()
+        view = null; owner = null; language = null
+    }
+
+    private fun perform(action: NavAction) {
+        service.performGlobalAction(
+            when (action) {
+                NavAction.BACK -> AccessibilityService.GLOBAL_ACTION_BACK
+                NavAction.HOME -> AccessibilityService.GLOBAL_ACTION_HOME
+                NavAction.RECENTS -> AccessibilityService.GLOBAL_ACTION_RECENTS
+            },
+        )
+    }
+
+    /**
+     * An invisible 1 px column laid out as normal app content: the system bars and the keyboard
+     * shrink its visible area, which is how the bar's place is known without reading the screen.
+     */
+    private fun addProbe() {
+        if (probe != null) return
+        val p = LayoutParams(
+            1, LayoutParams.MATCH_PARENT,
+            LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_ALT_FOCUSABLE_IM,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            @Suppress("DEPRECATION")
+            softInputMode = LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+            alpha = 0f
+        }
+        val v = View(service)
+        // Posted: the change belongs to another window, not to this layout pass.
+        v.viewTreeObserver.addOnGlobalLayoutListener { v.post { if (probe === v) measure(v) } }
+        if (runCatching { wm.addView(v, p) }.isSuccess) probe = v
+    }
+
+    private fun measure(v: View) {
+        @Suppress("DEPRECATION")
+        val display = Point().also { v.display?.getRealSize(it) ?: return }
+        val apps = Rect().also(v::getWindowVisibleDisplayFrame)
+        // The keyboard sits above the bar, which stays where it was.
+        if (KeyboardSpace.isKeyboardOpen(display.y, apps.height())) return
+        bounds.value = NavBarMath.bounds(display.x, display.y, apps.bottom)
+    }
+
+    private fun removeProbe() {
+        probe?.let { runCatching { wm.removeView(it) } }
+        probe = null
+        bounds.value = null
+    }
+}

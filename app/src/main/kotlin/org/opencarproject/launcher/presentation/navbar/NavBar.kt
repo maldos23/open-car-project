@@ -1,0 +1,55 @@
+package org.opencarproject.launcher.presentation.navbar
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import org.opencarproject.launcher.R
+
+/** What a button of the navigation bar does. */
+enum class NavAction(val label: Int) {
+    BACK(R.string.nav_back),
+    HOME(R.string.nav_home),
+    RECENTS(R.string.nav_recents),
+}
+
+/** The launcher's navigation bar: three plain line icons on the theme's surface. */
+@Composable
+fun NavBar(onAction: (NavAction) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
+    ) {
+        NavAction.entries.forEach { action -> NavButton(action) { onAction(action) } }
+    }
+}
+
+/** As tall as the bar and wide enough to hit without looking. */
+@Composable
+private fun NavButton(action: NavAction, onClick: () -> Unit) {
+    val label = stringResource(action.label)
+    Box(
+        Modifier
+            .width(96.dp)
+            .fillMaxHeight()
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        NavGlyph(action, MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp))
+    }
+}

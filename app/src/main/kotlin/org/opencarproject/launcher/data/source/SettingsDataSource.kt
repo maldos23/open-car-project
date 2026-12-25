@@ -98,6 +98,7 @@ class SettingsDataSource(private val context: Context) {
     private val volumeSizeKey = stringPreferencesKey("volume_size")
     private val volumeShowMsKey = intPreferencesKey("volume_show_ms")
     private val startupAnimationKey = stringPreferencesKey("startup_animation")
+    private val navBarKey = booleanPreferencesKey("nav_bar")
     private val updateNotifyKey = booleanPreferencesKey("update_notify")
     private val reverseOverlayKey = booleanPreferencesKey("reverse_overlay")
     private val reverseCameraIdKey = stringPreferencesKey("reverse_camera_id")
@@ -168,6 +169,7 @@ class SettingsDataSource(private val context: Context) {
             prefs[volumeSizeKey] = next.volumeSize.name
             prefs[volumeShowMsKey] = next.volumeShowMs
             prefs[startupAnimationKey] = next.startupAnimation.name
+            prefs[navBarKey] = next.navBar
             prefs[updateNotifyKey] = next.updateNotify
             prefs[reverseOverlayKey] = next.reverseOverlay
             prefs[reverseCameraIdKey] = next.reverseCameraId
@@ -238,6 +240,7 @@ class SettingsDataSource(private val context: Context) {
         volumeSize = enumOr(this[volumeSizeKey], VolumeSize.MEDIUM),
         volumeShowMs = (this[volumeShowMsKey] ?: 2_500).coerceIn(1_000, 10_000),
         startupAnimation = enumOr(this[startupAnimationKey], StartupAnimation.OFF),
+        navBar = this[navBarKey] ?: false,
         updateNotify = this[updateNotifyKey] ?: true,
         reverseOverlay = this[reverseOverlayKey] ?: false,
         reverseCameraId = this[reverseCameraIdKey] ?: "1",
