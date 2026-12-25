@@ -39,7 +39,7 @@ internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modi
         when (action) {
             // Leans towards where it goes.
             NavAction.BACK -> translate(left = -4f * u * tap()) { back(style, color) }
-            NavAction.HOME -> home(style, color)
+            NavAction.HOME -> home(style, color, tap())
             NavAction.RECENTS -> recents(style, color)
             else -> Unit // Drawn as an icon above.
         }
@@ -64,10 +64,17 @@ private fun DrawScope.back(style: NavIconStyle, color: Color) {
     drawPath(arrow, color, style = line(if (solid) 3f else 2f))
 }
 
-private fun DrawScope.home(style: NavIconStyle, color: Color) = when (style) {
-    NavIconStyle.LINE -> drawCircle(color, radius = 7f * u, style = line())
-    NavIconStyle.SOLID -> drawCircle(color, radius = 8f * u)
-    NavIconStyle.MINIMAL -> drawRoundRect(color, Offset(4f * u, 10f * u), Size(16f * u, 4f * u), CornerRadius(2f * u))
+/** Lights up from the middle on a tap; the solid and minimal ones swell instead. */
+private fun DrawScope.home(style: NavIconStyle, color: Color, tap: Float) = when (style) {
+    NavIconStyle.LINE -> {
+        drawCircle(color, radius = 7f * u, style = line())
+        drawCircle(color, radius = (4.5f * tap).coerceAtLeast(0f) * u)
+    }
+    NavIconStyle.SOLID -> drawCircle(color, radius = (8f + 2f * tap) * u)
+    NavIconStyle.MINIMAL -> {
+        val half = (8f + 3f * tap) * u
+        drawRoundRect(color, Offset(center.x - half, 10f * u), Size(half * 2, 4f * u), CornerRadius(2f * u))
+    }
 }
 
 private fun DrawScope.recents(style: NavIconStyle, color: Color) = when (style) {
