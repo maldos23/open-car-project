@@ -39,10 +39,11 @@ de Clean Architecture.
 |---|---|
 | **Inicio personalizable** | Mantén presionado en cualquier lugar para editar: arrastrar, redimensionar (con desplazamiento en vivo de los elementos vecinos), eliminar. Íconos de apps de media celda, widgets del sistema (p. ej., Google Calendar), tamaño de cuadrícula configurable. |
 | **Módulos integrados** | **Navegación** (indicaciones del siguiente giro desde Google Maps / Waze, o un botón animado *Navegar*), **Reproductor multimedia** (portada, progreso, fondo animado vibrante), **Notificaciones** (tarjetas con vista previa, acciones, renderizado nativo para estilos no mapeados), **Android Auto / CarPlay** (aparece solo entre las barras cuando el teléfono se conecta mediante ZLink; requiere adb root). |
-| **Barra superior** | Píldora de **clima** animada (degradado según la condición) y una **escena de velocidad**: un auto / SUV / pickup / gato / perro en una ciudad que cambia según la hora del día y el clima, y que se convierte en un cohete por encima de una velocidad configurable. Velocímetro independiente opcional (circular o en línea). |
+| **Barra superior** | Píldora de **clima** animada (degradado según la condición) y una **escena de velocidad**: un auto / SUV / pickup / gato / perro en una ciudad que cambia según la hora del día y el clima, y que se convierte en un cohete por encima de una velocidad configurable. Velocímetro independiente opcional en 22 estilos (pixel art, minimalistas, tacómetros, neón, odómetro…). **Despegue** opcional de toda la pantalla a velocidad ultra. |
 | **Isla de notificaciones** | Ventana emergente al estilo Dynamic Island para notificaciones nuevas y cambios de canción, que queda como burbuja arriba al centro con la última notificación. |
 | **Brillo de movimiento** | Luz neón opcional que recorre el borde de la pantalla hacia donde va el auto, más intensa en ese punto: izquierda/derecha en las vueltas (giroscopio, o rumbo GPS), arriba al acelerar, abajo en rojo al frenar (GPS) y las esquinas entre ambos. Sensibilidad y color ajustables, con botón Probar. |
 | **Dock inferior** | Reloj, cajón de apps, botón de Google Assistant con sugerencias rotativas, accesos directos a apps, hotspot, señal (4G/5G, estándar Wi-Fi), volumen, notificaciones, ajustes. |
+| **Barra de navegación** | Botones sencillos opcionales de atrás / inicio / recientes sobre los de Android, en todas las apps: estilos, tamaños, posiciones, colores, un cuarto botón y gestos de deslizar y mantener. |
 | **Ajustes** | Tema (sistema/claro/oscuro), color de acento (incl. Material You), fondo (sólido / fondo de pantalla / degradado animado con partículas), unidades (°C/°F, km/h/mph), 12/24 h, idioma (5), zoom de la interfaz, estilo y tamaño de iconos del menú de apps, qué mostrar en las barras y más. |
 
 > La interfaz está disponible en inglés, español, chino simplificado, portugués y francés
@@ -102,6 +103,7 @@ multimedia/GPS/notificaciones simulados, pruebas) están en
 | `ACCESS_FINE_LOCATION` | Velocidad real del vehículo desde el GPS (escena de velocidad / velocímetro) |
 | `READ_PHONE_STATE` | Tipo de red móvil (4G/5G) en el indicador de señal |
 | `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE` | Datos del clima, indicador de señal |
+| Servicio de accesibilidad (opcional) | Dibujar y pulsar los botones de la barra de navegación; no puede leer la pantalla |
 
 Datos del clima: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0; gratuito para uso no comercial).
 

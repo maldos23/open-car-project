@@ -50,6 +50,8 @@
     <string name="widget_unavailable">That widget is no longer available.</string>
     <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
     <string name="speed_needs_gps">GPS</string>
+    <!-- Speed and its unit, read aloud by screen readers. -->
+    <string name="speed_value">%1$d %2$s</string>
     <string name="temperature_value_c">%1$d°C</string>
     <string name="temperature_value_f">%1$d°F</string>
     <string name="temperature_value_unknown">--°</string>
@@ -111,10 +113,32 @@
     <string name="speed_source_sensors">Sensors (approximate)</string>
     <string name="settings_speed_dial">Speedometer</string>
     <string name="settings_speed_dial_desc_scene">In the top bar, inside the speed scene.</string>
-    <string name="settings_speed_dial_desc">In the top bar, opposite the weather.</string>
+    <string name="settings_speed_dial_desc">In the top bar.</string>
+    <string name="settings_speed_dial_position">Speedometer position</string>
+    <string name="settings_speed_dial_position_scene">Turn off the speed scene to show only the speedometer and choose its place.</string>
     <string name="settings_speed_dial_style">Speedometer style</string>
     <string name="speed_dial_circle">Circle</string>
     <string name="speed_dial_inline">Numbers</string>
+    <string name="speed_dial_pixel_digits">Pixel digits</string>
+    <string name="speed_dial_pixel_tach">Pixel tach</string>
+    <string name="speed_dial_pixel_stairs">Pixel bars</string>
+    <string name="speed_dial_pixel_hearts">Pixel hearts</string>
+    <string name="speed_dial_pixel_handheld">Handheld</string>
+    <string name="speed_dial_minimal_number">Just the number</string>
+    <string name="speed_dial_minimal_arc">Thin arc</string>
+    <string name="speed_dial_minimal_needle">Needle</string>
+    <string name="speed_dial_minimal_line">Line</string>
+    <string name="speed_dial_minimal_dots">Dots</string>
+    <string name="speed_dial_classic_tach">Classic tach</string>
+    <string name="speed_dial_sport_tach">Racing tach</string>
+    <string name="speed_dial_shift_lights">Shift lights</string>
+    <string name="speed_dial_rising_tach">80s tach</string>
+    <string name="speed_dial_seven_segment">LED display</string>
+    <string name="speed_dial_neon">Neon</string>
+    <string name="speed_dial_hud">Head-up</string>
+    <string name="speed_dial_vintage">Vintage</string>
+    <string name="speed_dial_odometer">Odometer</string>
+    <string name="speed_dial_terminal">Terminal</string>
     <string name="settings_motion_glow">Motion glow</string>
     <string name="settings_motion_glow_desc">The screen edges light up towards where the car is going: turns, speeding up and braking.</string>
     <string name="settings_motion_glow_sensitivity">Glow sensitivity</string>
@@ -127,6 +151,9 @@
     <string name="settings_speed_scene">Speed scene</string>
     <string name="settings_speed_scene_desc">A car in the city that turns into a rocket when you go fast, opposite the weather.</string>
     <string name="settings_rocket_from">Rocket from (%1$s)</string>
+    <string name="settings_ultra_takeoff">Takeoff at ultra speed</string>
+    <string name="settings_ultra_takeoff_desc">The whole screen takes off and shows your speed in big numbers when you reach the speed you choose. Tap to skip it.</string>
+    <string name="settings_ultra_takeoff_from">Take off from (%1$s)</string>
     <string name="settings_vehicle_shape">Silhouette</string>
     <string name="vehicle_car">Car</string>
     <string name="vehicle_suv">SUV</string>

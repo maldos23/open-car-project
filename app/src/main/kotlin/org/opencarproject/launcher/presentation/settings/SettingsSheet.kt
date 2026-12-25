@@ -1,5 +1,6 @@
 package org.opencarproject.launcher.presentation.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.material3.Button
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -131,6 +132,7 @@ import org.opencarproject.launcher.core.model.SpeedDialStyle
 import org.opencarproject.launcher.core.model.SpeedSource
 import org.opencarproject.launcher.core.model.SpeedUnit
 import org.opencarproject.launcher.core.pure.SpeedUnits
+import org.opencarproject.launcher.core.pure.TopBarSides
 import kotlin.math.roundToInt
 import org.opencarproject.launcher.core.model.TemperatureUnit
 import org.opencarproject.launcher.core.model.ThemeMode
@@ -139,6 +141,7 @@ import org.opencarproject.launcher.core.model.SceneTheme
 import org.opencarproject.launcher.core.model.VehicleColor
 import org.opencarproject.launcher.core.model.VehicleShape
 import org.opencarproject.launcher.presentation.common.SceneThumbnail
+import org.opencarproject.launcher.presentation.common.SpeedDialThumbnail
 import org.opencarproject.launcher.presentation.common.VehicleThumbnail
 import org.opencarproject.launcher.core.model.WeatherPosition
 import org.opencarproject.launcher.core.model.VolumePosition
@@ -158,8 +161,11 @@ fun SettingsSheet(
     onChange: ((LauncherSettings) -> LauncherSettings) -> Unit,
     // Changes with a rule (coupled fields, clamping, rounding) go through their own callback.
     onWeatherPositionChange: (WeatherPosition) -> Unit,
+    onSpeedDialPositionChange: (WeatherPosition) -> Unit,
     onSpeedSceneChange: (Boolean) -> Unit,
     onRocketKmhChange: (Int) -> Unit,
+    onUltraTakeoffKmhChange: (Int) -> Unit,
+    onUltraTakeoffTest: () -> Unit,
     onUiScaleChange: (Float) -> Unit,
     onMenuIconScaleChange: (Float) -> Unit,
     onMotionGlowSensitivityChange: (Float) -> Unit,
@@ -292,11 +298,31 @@ fun SettingsSheet(
             ) { v -> onChange { it.copy(showSpeedDial = v) } }
             AnimatedVisibility(settings.showSpeedDial) {
                 Choice(
+                    title = stringResource(R.string.settings_speed_dial_position),
+                    options = listOf(WeatherPosition.LEFT to stringResource(R.string.position_left), WeatherPosition.CENTER to stringResource(R.string.position_center), WeatherPosition.RIGHT to stringResource(R.string.position_right)),
+                    selected = TopBarSides.speedometer(settings.speedDialPosition.takeUnless { settings.speedScene }, settings.weatherPosition),
+                    onSelect = onSpeedDialPositionChange,
+                    // Inside the scene it goes where the scene is.
+                    enabled = { !settings.speedScene },
+                    note = if (settings.speedScene) stringResource(R.string.settings_speed_dial_position_scene) else null,
+                )
+            }
+            AnimatedVisibility(settings.showSpeedDial) {
+                val mph = SpeedUnits.usesMph(settings.speedUnit, androidx.compose.ui.text.intl.Locale.current.region)
+                Catalog(
                     title = stringResource(R.string.settings_speed_dial_style),
-                    options = listOf(SpeedDialStyle.CIRCLE to stringResource(R.string.speed_dial_circle), SpeedDialStyle.INLINE to stringResource(R.string.speed_dial_inline)),
+                    options = SpeedDialStyle.entries.map { it to stringResource(speedDialLabel(it)) },
                     selected = settings.speedDialStyle,
                     onSelect = { v -> onChange { it.copy(speedDialStyle = v) } },
-                )
+                ) { style, preview ->
+                    SpeedDialThumbnail(
+                        style,
+                        mph,
+                        settings.rocketKmh,
+                        ink = MaterialTheme.colorScheme.onSurface,
+                        modifier = preview.background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    )
+                }
             }
 
             SwitchRow(stringResource(R.string.settings_motion_glow), stringResource(R.string.settings_motion_glow_desc), settings.motionGlow) { v ->
@@ -350,18 +376,23 @@ fun SettingsSheet(
 
             ReverseCameraSettings(settings, onChange)
 
+            SwitchRow(stringResource(R.string.settings_ultra_takeoff), stringResource(R.string.settings_ultra_takeoff_desc), settings.ultraTakeoff) { v ->
+                onChange { it.copy(ultraTakeoff = v) }
+            }
+            AnimatedVisibility(settings.ultraTakeoff) {
+                SpeedThreshold(R.string.settings_ultra_takeoff_from, settings.ultraTakeoffKmh, settings.speedUnit, onUltraTakeoffKmhChange)
+            }
+            // Always there: it can be tried before turning it on.
+            FilledTonalButton(onClick = onUltraTakeoffTest, modifier = Modifier.height(48.dp)) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_motion_glow_test))
+            }
+
             SwitchRow(stringResource(R.string.settings_speed_scene), stringResource(R.string.settings_speed_scene_desc), settings.speedScene, onCheckedChange = onSpeedSceneChange)
             AnimatedVisibility(settings.speedScene) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    // The threshold is stored in km/h and shown in the chosen unit.
-                    val mph = SpeedUnits.usesMph(settings.speedUnit, androidx.compose.ui.text.intl.Locale.current.region)
-                    Stepper(
-                        stringResource(R.string.settings_rocket_from, SpeedUnits.label(mph)),
-                        SpeedUnits.display(settings.rocketKmh.toFloat(), mph).roundToInt(),
-                        if (mph) 15..125 else 20..200,
-                        step = if (mph) 5 else 10,
-                        onChange = { onRocketKmhChange(SpeedUnits.toKmh(it.toFloat(), mph).roundToInt()) },
-                    )
+                    SpeedThreshold(R.string.settings_rocket_from, settings.rocketKmh, settings.speedUnit, onRocketKmhChange)
                     val vehicleColor = Color(settings.vehicleColor.argb)
                     val ground = MaterialTheme.colorScheme.outlineVariant
                     Catalog(
@@ -826,6 +857,33 @@ internal fun <T> Catalog(
     }
 }
 
+/** Name of a speedometer style in the catalog. */
+@StringRes
+private fun speedDialLabel(style: SpeedDialStyle): Int = when (style) {
+    SpeedDialStyle.CIRCLE -> R.string.speed_dial_circle
+    SpeedDialStyle.INLINE -> R.string.speed_dial_inline
+    SpeedDialStyle.PIXEL_DIGITS -> R.string.speed_dial_pixel_digits
+    SpeedDialStyle.PIXEL_TACH -> R.string.speed_dial_pixel_tach
+    SpeedDialStyle.PIXEL_STAIRS -> R.string.speed_dial_pixel_stairs
+    SpeedDialStyle.PIXEL_HEARTS -> R.string.speed_dial_pixel_hearts
+    SpeedDialStyle.PIXEL_HANDHELD -> R.string.speed_dial_pixel_handheld
+    SpeedDialStyle.MINIMAL_NUMBER -> R.string.speed_dial_minimal_number
+    SpeedDialStyle.MINIMAL_ARC -> R.string.speed_dial_minimal_arc
+    SpeedDialStyle.MINIMAL_NEEDLE -> R.string.speed_dial_minimal_needle
+    SpeedDialStyle.MINIMAL_LINE -> R.string.speed_dial_minimal_line
+    SpeedDialStyle.MINIMAL_DOTS -> R.string.speed_dial_minimal_dots
+    SpeedDialStyle.CLASSIC_TACH -> R.string.speed_dial_classic_tach
+    SpeedDialStyle.SPORT_TACH -> R.string.speed_dial_sport_tach
+    SpeedDialStyle.SHIFT_LIGHTS -> R.string.speed_dial_shift_lights
+    SpeedDialStyle.RISING_TACH -> R.string.speed_dial_rising_tach
+    SpeedDialStyle.SEVEN_SEGMENT -> R.string.speed_dial_seven_segment
+    SpeedDialStyle.NEON -> R.string.speed_dial_neon
+    SpeedDialStyle.HUD -> R.string.speed_dial_hud
+    SpeedDialStyle.VINTAGE -> R.string.speed_dial_vintage
+    SpeedDialStyle.ODOMETER -> R.string.speed_dial_odometer
+    SpeedDialStyle.TERMINAL -> R.string.speed_dial_terminal
+}
+
 /** Title + single-choice segmented buttons. */
 @Composable
 internal fun <T> Choice(
@@ -1250,6 +1308,19 @@ private fun SliderRow(title: String, value: Float, range: ClosedFloatingPointRan
             steps = steps,
         )
     }
+}
+
+/** Stepper for a speed threshold, stored in km/h and shown in the chosen unit. [label] takes the unit. */
+@Composable
+private fun SpeedThreshold(@StringRes label: Int, kmh: Int, unit: SpeedUnit, onChange: (Int) -> Unit) {
+    val mph = SpeedUnits.usesMph(unit, androidx.compose.ui.text.intl.Locale.current.region)
+    Stepper(
+        stringResource(label, SpeedUnits.label(mph)),
+        SpeedUnits.display(kmh.toFloat(), mph).roundToInt(),
+        if (mph) 15..125 else 20..200,
+        step = if (mph) 5 else 10,
+        onChange = { onChange(SpeedUnits.toKmh(it.toFloat(), mph).roundToInt()) },
+    )
 }
 
 /** − value + with 48 dp buttons (in-car use). */
