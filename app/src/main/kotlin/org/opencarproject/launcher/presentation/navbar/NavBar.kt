@@ -34,7 +34,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -105,6 +104,8 @@ private const val IDLE_MS = 5_000L
 private const val IDLE_ALPHA = 0.5f
 
 private const val TAP_MS = 110
+private const val APPEAR_MS = 240
+private const val APPEAR_STEP_MS = 45
 
 /** A plain tap ends before the ring starts. */
 private const val HOLD_DELAY_MS = 120L
@@ -148,9 +149,15 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
         val length = if (vertical) maxHeight.value else maxWidth.value
         val slot = NavBarMath.slot(buttons.size, length, settings.navIconSize.slotDp.toFloat())
         buttons.forEachIndexed { index, action ->
+            // One after another when the bar appears.
+            val appear = remember { Animatable(0f) }
+            LaunchedEffect(Unit) { appear.animateTo(1f, tween(APPEAR_MS, delayMillis = index * APPEAR_STEP_MS)) }
             val at = NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp
             val place = if (vertical) Modifier.offset(y = at).fillMaxWidth().height(slot.dp) else Modifier.offset(x = at).fillMaxHeight().width(slot.dp)
-            NavButton(action, settings, state, ink, place.alpha(if (idle) IDLE_ALPHA else 1f), onCommand)
+            NavButton(action, settings, state, ink, place.graphicsLayer {
+                alpha = appear.value * if (idle) IDLE_ALPHA else 1f
+                translationY = (1f - appear.value) * 10.dp.toPx()
+            }, onCommand)
         }
     }
 }
