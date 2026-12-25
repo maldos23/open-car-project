@@ -60,6 +60,14 @@ adb shell am broadcast -n $P/.debug.FakeMediaSessionReceiver -a $P.DEBUG_VOLUME 
 adb shell am broadcast -n $P/.debug.FakeMediaSessionReceiver -a $P.DEBUG_VOLUME --ei level 60
 ```
 
+Any setting, by its `LauncherSettings` field name (no need to scroll the settings sheet):
+
+```bash
+adb shell am broadcast -n $P/.debug.FakeMediaSessionReceiver -a $P.DEBUG_SETTING --es set "navBar=true,themeMode=LIGHT"
+# the navigation bar also needs its accessibility service:
+adb shell settings put secure enabled_accessibility_services $P/$P.presentation.navbar.NavBarService
+```
+
 ## Notifications
 
 ```bash

@@ -5,6 +5,7 @@ import org.opencarproject.launcher.core.model.VolumeSize
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.core.model.DoorState
+import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.ClimateState
 import org.opencarproject.launcher.core.model.ClimateTemp
 import org.opencarproject.launcher.data.source.ClimateSource
@@ -46,6 +47,8 @@ import org.opencarproject.launcher.data.source.ReverseSource
  *
  * Launcher volume indicator on/off, or a fake change: ... -a org.opencarproject.launcher.DEBUG_VOLUME [--ez enable true] [--ei level 60]
  *
+ * Any setting by its field name: ... -a org.opencarproject.launcher.DEBUG_SETTING --es set "navBar=true,themeMode=LIGHT"
+ *
  * adb shell am broadcast -n org.opencarproject.launcher/.debug.FakeMediaSessionReceiver \
  *   -a org.opencarproject.launcher.DEBUG_MEDIA --es title "Canción" --es artist "Artista" \
  *   --es album "Álbum" --ei color 0xE53935 --es state play|pause|stop --el duration 210000 --el position 30000
@@ -71,6 +74,14 @@ class FakeMediaSessionReceiver : BroadcastReceiver() {
                     right = zones("right", "-1,-1,-1,-1"),
                 ),
             )
+            return
+        }
+        if (intent.action == "org.opencarproject.launcher.DEBUG_SETTING") {
+            val app = context.applicationContext
+            val changes = intent.getStringExtra("set").orEmpty().split(",").map { it.substringBefore("=") to it.substringAfter("=") }
+            MainScope().launch {
+                SettingsDataSource(app).update { current -> current.copy().also { next -> changes.forEach { (name, value) -> next.setField(name, value) } } }
+            }
             return
         }
         if (intent.action == "org.opencarproject.launcher.DEBUG_VOLUME") {
@@ -213,4 +224,19 @@ class FakeMediaSessionReceiver : BroadcastReceiver() {
             Triple("Open Road", "Mile Markers", 0x43A047),
         )
     }
+}
+
+private fun LauncherSettings.setField(name: String, value: String) {
+    val field = LauncherSettings::class.java.getDeclaredField(name).apply { isAccessible = true }
+    val type = field.type
+    field.set(
+        this,
+        when {
+            type.isEnum -> type.enumConstants!!.first { (it as Enum<*>).name == value }
+            type == Boolean::class.javaPrimitiveType -> value.toBoolean()
+            type == Float::class.javaPrimitiveType -> value.toFloat()
+            type == String::class.java -> value
+            else -> value.toLong().toInt()
+        },
+    )
 }

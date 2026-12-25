@@ -14,6 +14,7 @@
                 <action android:name="org.opencarproject.launcher.DEBUG_CLIMATE" />
                 <action android:name="org.opencarproject.launcher.DEBUG_DOORS" />
                 <action android:name="org.opencarproject.launcher.DEBUG_VOLUME" />
+                <action android:name="org.opencarproject.launcher.DEBUG_SETTING" />
             </intent-filter>
         </receiver>
     </application>
