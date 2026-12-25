@@ -384,4 +384,6 @@
     <string name="settings_nav_icon_size">按钮大小</string>
     <string name="settings_nav_bar_align">按钮位置</string>
     <string name="nav_bar_spread">均匀分布</string>
+    <string name="settings_nav_back_right">返回键在右侧</string>
+    <string name="settings_nav_back_right_desc">交换返回键和最近应用键的位置</string>
 </resources>

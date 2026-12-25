@@ -49,7 +49,7 @@ fun NavBar(settings: LauncherSettings, onAction: (NavAction) -> Unit, modifier: 
     val background = barColor(settings)
     val ink = Color(AccentPalette.legibleOn(background.toArgb()))
     BoxWithConstraints(modifier.fillMaxSize().background(background)) {
-        val buttons = NavAction.entries
+        val buttons = NavAction.entries.let { if (settings.navBackOnRight) it.reversed() else it }
         val slot = NavBarMath.slot(buttons.size, maxWidth.value, settings.navIconSize.slotDp.toFloat())
         buttons.forEachIndexed { index, action ->
             val x = NavBarMath.offset(index, buttons.size, maxWidth.value, slot, settings.navBarAlign)

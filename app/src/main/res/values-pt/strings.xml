@@ -388,4 +388,6 @@
     <string name="settings_nav_icon_size">Tamanho dos botões</string>
     <string name="settings_nav_bar_align">Posição dos botões</string>
     <string name="nav_bar_spread">Espalhados</string>
+    <string name="settings_nav_back_right">Voltar à direita</string>
+    <string name="settings_nav_back_right_desc">Troca os botões voltar e recentes de lugar</string>
 </resources>
