@@ -1,10 +1,17 @@
 package org.opencarproject.launcher.presentation.navbar
 
 import android.accessibilityservice.AccessibilityService
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
+import org.opencarproject.launcher.core.pure.ServiceList
+import org.opencarproject.launcher.data.source.RootShell
 
 /**
  * Replaces the look of the system's back / home / recents buttons. Only an accessibility service
@@ -45,5 +52,15 @@ class NavBarService : AccessibilityService() {
         private val _connected = MutableStateFlow(false)
         /** The user has switched the service on. */
         val connected: StateFlow<Boolean> = _connected
+
+        /** Switches the service on with root, keeping the other ones; `false` without root. */
+        suspend fun enableWithRoot(context: Context): Boolean = withContext(Dispatchers.IO) {
+            val current = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+            val services = ServiceList.add(current, ComponentName(context, NavBarService::class.java).flattenToString())
+            RootShell.run(
+                context.applicationContext,
+                "settings put secure enabled_accessibility_services '$services' && settings put secure accessibility_enabled 1",
+            )
+        }
     }
 }

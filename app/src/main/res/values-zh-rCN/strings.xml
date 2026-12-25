@@ -372,4 +372,6 @@
     <string name="settings_nav_bar_permission">在无障碍中开启</string>
     <string name="nav_bar_service_summary">绘制桌面的导航按钮</string>
     <string name="nav_bar_service_desc">在 Android 按钮上方绘制桌面的返回、主屏幕和最近应用按钮，并代为执行。它无法读取屏幕内容或您输入的内容。</string>
+    <string name="settings_nav_bar_root">使用 root 开启</string>
+    <string name="settings_nav_bar_root_failed">无法获取 root 权限。请在无障碍中开启</string>
 </resources>

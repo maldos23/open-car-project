@@ -376,4 +376,6 @@
     <string name="settings_nav_bar_permission">Activer dans Accessibilité</string>
     <string name="nav_bar_service_summary">Dessine les boutons de navigation du launcher</string>
     <string name="nav_bar_service_desc">Dessine les boutons retour, accueil et récents du launcher par-dessus ceux d\'Android et les actionne pour vous. Il ne peut pas lire l\'écran ni ce que vous saisissez.</string>
+    <string name="settings_nav_bar_root">Activer avec root</string>
+    <string name="settings_nav_bar_root_failed">Root indisponible. Activez-la dans Accessibilité</string>
 </resources>
