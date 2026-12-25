@@ -398,4 +398,6 @@
     <string name="nav_extra_none">Nenhum</string>
     <string name="nav_quick_settings">Configurações rápidas</string>
     <string name="nav_unread">Há notificações</string>
+    <string name="settings_nav_bar_dim">Escurecer em repouso</string>
+    <string name="settings_nav_bar_dim_desc">Os ícones escurecem após 5 segundos e voltam ao tocar na barra</string>
 </resources>

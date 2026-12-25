@@ -154,6 +154,8 @@ data class LauncherSettings(
     val navBarAccent: Boolean = false,
     /** Optional fourth button, next to recents. */
     val navExtraButton: NavExtraButton = NavExtraButton.NONE,
+    /** The navigation icons dim after a few seconds without a touch. */
+    val navBarDim: Boolean = false,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */

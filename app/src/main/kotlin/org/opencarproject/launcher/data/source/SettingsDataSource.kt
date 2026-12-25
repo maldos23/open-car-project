@@ -111,6 +111,7 @@ class SettingsDataSource(private val context: Context) {
     private val navBackOnRightKey = booleanPreferencesKey("nav_back_on_right")
     private val navBarAccentKey = booleanPreferencesKey("nav_bar_accent")
     private val navExtraButtonKey = stringPreferencesKey("nav_extra_button")
+    private val navBarDimKey = booleanPreferencesKey("nav_bar_dim")
     private val updateNotifyKey = booleanPreferencesKey("update_notify")
     private val reverseOverlayKey = booleanPreferencesKey("reverse_overlay")
     private val reverseCameraIdKey = stringPreferencesKey("reverse_camera_id")
@@ -189,6 +190,7 @@ class SettingsDataSource(private val context: Context) {
             prefs[navBackOnRightKey] = next.navBackOnRight
             prefs[navBarAccentKey] = next.navBarAccent
             prefs[navExtraButtonKey] = next.navExtraButton.name
+            prefs[navBarDimKey] = next.navBarDim
             prefs[updateNotifyKey] = next.updateNotify
             prefs[reverseOverlayKey] = next.reverseOverlay
             prefs[reverseCameraIdKey] = next.reverseCameraId
@@ -267,6 +269,7 @@ class SettingsDataSource(private val context: Context) {
         navBackOnRight = this[navBackOnRightKey] ?: false,
         navBarAccent = this[navBarAccentKey] ?: false,
         navExtraButton = enumOr(this[navExtraButtonKey], NavExtraButton.NONE),
+        navBarDim = this[navBarDimKey] ?: false,
         updateNotify = this[updateNotifyKey] ?: true,
         reverseOverlay = this[reverseOverlayKey] ?: false,
         reverseCameraId = this[reverseCameraIdKey] ?: "1",

@@ -398,4 +398,6 @@
     <string name="nav_extra_none">Ninguno</string>
     <string name="nav_quick_settings">Ajustes rápidos</string>
     <string name="nav_unread">Hay notificaciones</string>
+    <string name="settings_nav_bar_dim">Atenuar en reposo</string>
+    <string name="settings_nav_bar_dim_desc">Los iconos se atenúan a los 5 segundos y se iluminan de nuevo al tocar la barra</string>
 </resources>

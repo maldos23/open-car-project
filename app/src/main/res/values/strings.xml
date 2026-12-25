@@ -430,4 +430,6 @@
     <string name="nav_extra_none">None</string>
     <string name="nav_quick_settings">Quick settings</string>
     <string name="nav_unread">Notifications waiting</string>
+    <string name="settings_nav_bar_dim">Dim when idle</string>
+    <string name="settings_nav_bar_dim_desc">The icons fade after 5 seconds and light up again when you touch the bar</string>
 </resources>

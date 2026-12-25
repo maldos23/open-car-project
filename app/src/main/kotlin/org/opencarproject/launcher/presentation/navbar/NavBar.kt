@@ -2,6 +2,8 @@ package org.opencarproject.launcher.presentation.navbar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,17 +16,27 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.BackgroundStyle
 import org.opencarproject.launcher.core.model.LauncherSettings
@@ -67,6 +79,12 @@ data class NavBarState(
     val unread: Boolean = false,
 )
 
+/** Without a touch for this long the icons dim (if set). */
+private const val IDLE_MS = 5_000L
+
+/** Still over 3:1 against the bar with either ink. */
+private const val IDLE_ALPHA = 0.5f
+
 /** Same color as the launcher's flat background, or the theme's surface behind the other styles. */
 @Composable
 private fun barColor(settings: LauncherSettings): Color = when (settings.navBarBackground) {
@@ -84,7 +102,22 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
         if (settings.navBarAccent) AccentPalette.iconOn(background.toArgb(), MaterialTheme.colorScheme.primary.toArgb())
         else AccentPalette.legibleOn(background.toArgb()),
     )
-    BoxWithConstraints(modifier.fillMaxSize().background(background)) {
+    var touches by remember { mutableIntStateOf(0) }
+    var idle by remember { mutableStateOf(false) }
+    LaunchedEffect(touches, settings.navBarDim) {
+        idle = false
+        if (settings.navBarDim) {
+            delay(IDLE_MS)
+            idle = true
+        }
+    }
+    BoxWithConstraints(
+        modifier
+            .fillMaxSize()
+            .background(background)
+            // Only watches: the buttons still get every touch.
+            .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); touches++ } },
+    ) {
         // On a side bar back stays at the bottom, the nearest to the hand, as on Android's.
         val vertical = maxHeight > maxWidth
         val buttons = buttonsOf(settings).let { if (settings.navBackOnRight != vertical) it.reversed() else it }
@@ -93,7 +126,7 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
         buttons.forEachIndexed { index, action ->
             val at = NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp
             val place = if (vertical) Modifier.offset(y = at).fillMaxWidth().height(slot.dp) else Modifier.offset(x = at).fillMaxHeight().width(slot.dp)
-            NavButton(action, settings, state, ink, place, onCommand)
+            NavButton(action, settings, state, ink, place.alpha(if (idle) IDLE_ALPHA else 1f), onCommand)
         }
     }
 }
