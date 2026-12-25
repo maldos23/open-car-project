@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **20 new speedometer styles (Settings → Speedometer style):** pixel art (digits, tachometer, bars,
+  hearts, handheld console), minimalist (just the number, thin arc, needle, line, dots), tachometers
+  (classic, racing, shift lights, 80s) and LED display, neon, head-up, vintage, odometer and terminal.
+  Pick them from a catalog with previews. Their red zone starts at the rocket speed. The circle stays
+  the default
+- **Speedometer on its own, wherever you want it:** with the speed scene off, place the speedometer on
+  the left, center or right of the top bar. If the weather is already there, they swap places
+
 ## [0.25.2] - 2026-12-25
 
 ### Changed

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -153,7 +154,7 @@ fun SpeedScene(
             onFire = rocket,
             time = { time },
             needsGps = needsGps,
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp),
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = if (isBoxyGauge(dialStyle)) 16.dp else 4.dp),
         )
     }
 }
@@ -253,8 +254,8 @@ private val FALLING = setOf(WeatherCondition.RAIN, WeatherCondition.DRIZZLE, Wea
 private val ReadoutShadow = TextStyle(shadow = Shadow(Color(0x99000000), Offset(0f, 2f), 6f))
 
 /**
- * Standalone speedometer (without the car scene) for the top bar: the same circle, with its
- * ring of fire when passing the rocket speed.
+ * Standalone speedometer (without the car scene) for the top bar, in the same styles; it heats
+ * up when passing the rocket speed.
  */
 @Composable
 fun StandaloneSpeedometer(style: SpeedDialStyle, source: SpeedSource, rocketKmh: Int, mph: Boolean, modifier: Modifier = Modifier) {
@@ -285,9 +286,9 @@ fun StandaloneSpeedometer(style: SpeedDialStyle, source: SpeedSource, rocketKmh:
     }
 }
 
-/** Speedometer in the chosen shape (circle or numbers on one line). */
+/** Speedometer in the chosen style; the gauges live in [SpeedGauge]. */
 @Composable
-private fun SpeedReadout(
+internal fun SpeedReadout(
     style: SpeedDialStyle,
     kmh: () -> Float,
     mph: Boolean,
@@ -302,6 +303,18 @@ private fun SpeedReadout(
     when (style) {
         SpeedDialStyle.CIRCLE -> SpeedDial(kmh, mph, rocketKmh, { fire.value }, time, needsGps, if (standalone) modifier.size(SceneHeight) else modifier)
         SpeedDialStyle.INLINE -> SpeedInline(kmh, mph, { fire.value }, time, needsGps, modifier, standalone)
+        else -> SpeedGauge(
+            style,
+            kmh,
+            mph,
+            rocketKmh,
+            { fire.value },
+            needsGps,
+            // Over the scene the ink is always white; alone it follows the theme.
+            ink = if (standalone) MaterialTheme.colorScheme.onBackground else Color.White,
+            height = if (standalone) SceneHeight else SceneHeight - 10.dp,
+            modifier = modifier,
+        )
     }
 }
 

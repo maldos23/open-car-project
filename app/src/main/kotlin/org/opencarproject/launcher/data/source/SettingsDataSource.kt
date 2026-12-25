@@ -62,6 +62,7 @@ class SettingsDataSource(private val context: Context) {
     private val speedDialKey = booleanPreferencesKey("show_speed_dial")
     private val speedUnitKey = stringPreferencesKey("speed_unit")
     private val speedDialStyleKey = stringPreferencesKey("speed_dial_style")
+    private val speedDialPositionKey = stringPreferencesKey("speed_dial_position")
     private val vehicleShapeKey = stringPreferencesKey("vehicle_shape")
     private val vehicleColorKey = stringPreferencesKey("vehicle_color")
     private val sceneThemeKey = stringPreferencesKey("scene_theme")
@@ -133,6 +134,7 @@ class SettingsDataSource(private val context: Context) {
             prefs[speedDialKey] = next.showSpeedDial
             prefs[speedUnitKey] = next.speedUnit.name
             prefs[speedDialStyleKey] = next.speedDialStyle.name
+            prefs[speedDialPositionKey] = next.speedDialPosition?.name.orEmpty()
             prefs[vehicleShapeKey] = next.vehicleShape.name
             prefs[vehicleColorKey] = next.vehicleColor.name
             prefs[sceneThemeKey] = next.sceneTheme.name
@@ -202,6 +204,7 @@ class SettingsDataSource(private val context: Context) {
         showSpeedDial = this[speedDialKey] ?: true,
         speedUnit = enumOr(this[speedUnitKey], SpeedUnit.AUTO),
         speedDialStyle = enumOr(this[speedDialStyleKey], SpeedDialStyle.CIRCLE),
+        speedDialPosition = WeatherPosition.entries.firstOrNull { it.name == this[speedDialPositionKey] },
         vehicleShape = enumOr(this[vehicleShapeKey], VehicleShape.CAR),
         vehicleColor = enumOr(this[vehicleColorKey], VehicleColor.RED),
         sceneTheme = enumOr(this[sceneThemeKey], SceneTheme.CITY),
