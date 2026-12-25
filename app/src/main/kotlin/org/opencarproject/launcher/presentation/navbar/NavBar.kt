@@ -1,9 +1,15 @@
 package org.opencarproject.launcher.presentation.navbar
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -27,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -141,12 +148,18 @@ private fun NavButton(
     modifier: Modifier,
     onCommand: (NavCommand) -> Unit,
 ) {
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    // Gives under the finger and springs back.
+    val scale by animateFloatAsState(if (pressed) 0.82f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "press")
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     val unread = stringResource(R.string.nav_unread)
     Box(
         modifier
             .combinedClickable(
+                interactionSource = interactions,
+                indication = LocalIndication.current,
                 role = Role.Button,
                 onLongClickLabel = action.holdLabel?.let { stringResource(it) },
                 onLongClick = action.hold?.let { { onCommand(it) } },
@@ -159,7 +172,7 @@ private fun NavButton(
         contentAlignment = Alignment.Center,
     ) {
         val hasDot = action == NavAction.NOTIFICATIONS && state.unread
-        Box(Modifier.size(settings.navIconSize.iconDp.dp)) {
+        Box(Modifier.size(settings.navIconSize.iconDp.dp).graphicsLayer { scaleX = scale; scaleY = scale }) {
             NavGlyph(
                 action,
                 settings.navIconStyle,
