@@ -506,6 +506,12 @@ fun LauncherScreen(
                         glowDemo = true
                     },
                     onElementVisibilityChange = viewModel::onElementVisibilityChange,
+                    onLockLayoutChange = viewModel::onLockLayoutChange,
+                    onEditHome = {
+                        settingsOpen = false
+                        scope.launch { pagerState.scrollToPage(HOME_PAGE) }
+                        viewModel.enterEditMode()
+                    },
                     onGridChange = { viewModel.onGridChange(it.copy(columns = it.columns * LayoutDefinition.COLUMN_SCALE)) },
                     onDismiss = { settingsOpen = false },
                     nativeAcPopup = nativeAcPopup,

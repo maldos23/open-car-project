@@ -48,6 +48,7 @@
     <string name="edit_done">Finish editing</string>
     <string name="grid_no_space">There\'s no room on the grid. Remove or shrink something first.</string>
     <string name="widget_unavailable">That widget is no longer available.</string>
+    <string name="layout_locked">The home screen is locked. Unlock it in Settings.</string>
     <string name="app_missing">App not available</string>
     <string name="app_missing_desc">It may have been uninstalled or disabled. Remove its shortcuts from the home screen and the bar?</string>
     <string name="app_missing_remove">Remove</string>
@@ -237,6 +238,9 @@
     <string name="settings_columns">Columns</string>
     <string name="settings_rows">Rows</string>
     <string name="settings_grid_error">Not everything fits in %1$d × %2$d. Remove something first.</string>
+    <string name="settings_edit_home">Edit home screen</string>
+    <string name="settings_lock_layout">Lock home screen</string>
+    <string name="settings_lock_layout_desc">Holding a finger on the home screen no longer starts editing it.</string>
     <string name="settings_weather_attribution">Weather data: Open-Meteo.com (CC BY 4.0)</string>
     <string name="stepper_decrease">Less %1$s</string>
     <string name="stepper_increase">More %1$s</string>

@@ -358,6 +358,12 @@ class LauncherViewModel(
         it.withDockApps(side, it.dockApps(side) - componentKey)
     }
 
+    /** Locking also ends an edit in progress. */
+    fun onLockLayoutChange(locked: Boolean) {
+        if (locked) interaction.update { it.idle().copy(layoutMode = LayoutMode.NORMAL, panelState = PanelState.CLOSED) }
+        onSettingsChange { it.copy(lockLayout = locked) }
+    }
+
     fun onElementVisibilityChange(element: DockElement, visible: Boolean) = onSettingsChange {
         it.copy(hiddenElements = if (visible) it.hiddenElements - element else it.hiddenElements + element)
     }
@@ -370,11 +376,19 @@ class LauncherViewModel(
 
     // ---- Direct interaction ----
 
-    /** Long press anywhere on the desktop: enters edit mode. */
-    fun enterEditMode() {
+    /**
+     * Long press anywhere on the desktop, or its button in settings: enters edit mode. `false`, with
+     * a message, while the layout is locked.
+     */
+    fun enterEditMode(): Boolean {
+        if (settings.value.lockLayout) {
+            _messages.tryEmit(R.string.layout_locked)
+            return false
+        }
         if (interaction.value.layoutMode == LayoutMode.NORMAL) {
             interaction.update { it.copy(layoutMode = LayoutMode.EDIT) }
         }
+        return true
     }
 
     /** Short tap in normal mode: launches the app if the item is an app. */

@@ -25,6 +25,7 @@ import org.opencarproject.launcher.core.model.GridSpec
 import org.opencarproject.launcher.core.model.LayoutDefinition
 import org.opencarproject.launcher.core.model.LayoutMode
 import org.opencarproject.launcher.core.model.PlacedItem
+import org.opencarproject.launcher.core.pure.EditHold
 import org.opencarproject.launcher.core.ui.theme.LauncherTheme
 import org.opencarproject.launcher.domain.repository.CatalogRepository
 import org.opencarproject.launcher.domain.repository.LayoutRepository
@@ -120,7 +121,7 @@ class DragGestureTest {
         rule.mainClock.advanceTimeBy(500) // first composition + layout
 
         // 1) Long press on the desktop: enters edit mode and the top bar appears.
-        rule.onNodeWithTag("widget-grid").performTouchInput { longClick() }
+        rule.onNodeWithTag("widget-grid").performTouchInput { longClick(durationMillis = EditHold.HOLD_MS + 200) }
         advanceUntil { viewModel.uiState.value.layoutMode == LayoutMode.EDIT }
 
         // 2) Open the panel and select an item.
