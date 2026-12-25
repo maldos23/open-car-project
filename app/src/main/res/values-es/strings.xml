@@ -397,4 +397,5 @@
     <string name="settings_nav_extra">Cuarto botón</string>
     <string name="nav_extra_none">Ninguno</string>
     <string name="nav_quick_settings">Ajustes rápidos</string>
+    <string name="nav_unread">Hay notificaciones</string>
 </resources>

@@ -393,4 +393,5 @@
     <string name="settings_nav_extra">第四个按钮</string>
     <string name="nav_extra_none">无</string>
     <string name="nav_quick_settings">快捷设置</string>
+    <string name="nav_unread">有未处理的通知</string>
 </resources>

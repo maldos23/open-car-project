@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.BackgroundStyle
@@ -61,6 +63,8 @@ private fun buttonsOf(settings: LauncherSettings): List<NavAction> = listOfNotNu
 data class NavBarState(
     /** Back closes the on-screen keyboard first, and looks like it. */
     val keyboardOpen: Boolean = false,
+    /** Notifications are waiting: a dot on their button. */
+    val unread: Boolean = false,
 )
 
 /** Same color as the launcher's flat background, or the theme's surface behind the other styles. */
@@ -106,6 +110,7 @@ private fun NavButton(
 ) {
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
+    val unread = stringResource(R.string.nav_unread)
     Box(
         modifier
             .combinedClickable(
@@ -114,15 +119,22 @@ private fun NavButton(
                 onLongClick = action.hold?.let { { onCommand(it) } },
                 onClick = { onCommand(action.tap) },
             )
-            .semantics { contentDescription = label },
+            .semantics {
+                contentDescription = label
+                if (action == NavAction.NOTIFICATIONS && state.unread) stateDescription = unread
+            },
         contentAlignment = Alignment.Center,
     ) {
-        NavGlyph(
-            action,
-            settings.navIconStyle,
-            ink,
-            // The arrow points down, to where the keyboard goes.
-            Modifier.size(settings.navIconSize.iconDp.dp).rotate(if (hidesKeyboard) -90f else 0f),
-        )
+        val hasDot = action == NavAction.NOTIFICATIONS && state.unread
+        Box(Modifier.size(settings.navIconSize.iconDp.dp)) {
+            NavGlyph(
+                action,
+                settings.navIconStyle,
+                ink,
+                // The arrow points down, to where the keyboard goes.
+                Modifier.fillMaxSize().rotate(if (hidesKeyboard) -90f else 0f),
+            )
+            if (hasDot) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape))
+        }
     }
 }

@@ -36,6 +36,7 @@ import org.opencarproject.launcher.core.pure.NavBarBounds
 import org.opencarproject.launcher.core.pure.NavBarMath
 import org.opencarproject.launcher.core.ui.theme.LauncherTheme
 import org.opencarproject.launcher.core.util.openAssistant
+import org.opencarproject.launcher.data.source.LauncherNotificationListener
 import org.opencarproject.launcher.data.source.SettingsDataSource
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
@@ -73,6 +74,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         ContextCompat.registerReceiver(service, screen, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         checkLock()
         scope = MainScope().apply {
+            launch { LauncherNotificationListener.notifications.collect { all -> state.update { it.copy(unread = all.isNotEmpty()) } } }
             launch { SettingsDataSource(service).settingsFlow.collect { settings.value = it } }
             launch {
                 combine(settings, bounds, locked, StartupOverlay.covering) { s, b, locked, covered -> s to b.takeUnless { locked || covered } }.collect { (s, b) ->

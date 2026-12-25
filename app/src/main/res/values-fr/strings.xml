@@ -397,4 +397,5 @@
     <string name="settings_nav_extra">Quatrième bouton</string>
     <string name="nav_extra_none">Aucun</string>
     <string name="nav_quick_settings">Réglages rapides</string>
+    <string name="nav_unread">Notifications en attente</string>
 </resources>
