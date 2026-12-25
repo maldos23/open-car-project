@@ -81,6 +81,8 @@ data class LauncherSettings(
     /** Circle showing the speed inside the top scene. */
     val showSpeedDial: Boolean = true,
     val speedDialStyle: SpeedDialStyle = SpeedDialStyle.CIRCLE,
+    /** Spot of the speedometer when it is alone, without the scene; `null` = opposite the weather. */
+    val speedDialPosition: WeatherPosition? = null,
     val speedUnit: SpeedUnit = SpeedUnit.AUTO,
     val vehicleShape: VehicleShape = VehicleShape.CAR,
     val vehicleColor: VehicleColor = VehicleColor.RED,
