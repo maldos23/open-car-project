@@ -2,11 +2,11 @@ package org.opencarproject.launcher.presentation.navbar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +25,7 @@ import org.opencarproject.launcher.core.model.BackgroundStyle
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.NavBarBackground
 import org.opencarproject.launcher.core.pure.AccentPalette
+import org.opencarproject.launcher.core.pure.NavBarMath
 
 /** What a button of the navigation bar does. */
 enum class NavAction(val label: Int) {
@@ -47,21 +48,22 @@ private fun barColor(settings: LauncherSettings): Color = when (settings.navBarB
 fun NavBar(settings: LauncherSettings, onAction: (NavAction) -> Unit, modifier: Modifier = Modifier) {
     val background = barColor(settings)
     val ink = Color(AccentPalette.legibleOn(background.toArgb()))
-    Row(
-        modifier.fillMaxSize().background(background),
-        horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
-    ) {
-        NavAction.entries.forEach { action -> NavButton(action, settings, ink) { onAction(action) } }
+    BoxWithConstraints(modifier.fillMaxSize().background(background)) {
+        val buttons = NavAction.entries
+        val slot = NavBarMath.slot(buttons.size, maxWidth.value, settings.navIconSize.slotDp.toFloat())
+        buttons.forEachIndexed { index, action ->
+            val x = NavBarMath.offset(index, buttons.size, maxWidth.value, slot, settings.navBarAlign)
+            NavButton(action, settings, ink, Modifier.offset(x = x.dp).width(slot.dp)) { onAction(action) }
+        }
     }
 }
 
 /** As tall as the bar and wide enough to hit without looking. */
 @Composable
-private fun NavButton(action: NavAction, settings: LauncherSettings, ink: Color, onClick: () -> Unit) {
+private fun NavButton(action: NavAction, settings: LauncherSettings, ink: Color, modifier: Modifier, onClick: () -> Unit) {
     val label = stringResource(action.label)
     Box(
-        Modifier
-            .width(settings.navIconSize.slotDp.dp)
+        modifier
             .fillMaxHeight()
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },

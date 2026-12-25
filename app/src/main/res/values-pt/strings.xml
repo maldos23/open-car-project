@@ -386,4 +386,6 @@
     <string name="nav_icon_solid">Preenchido</string>
     <string name="nav_icon_minimal">Mínimo</string>
     <string name="settings_nav_icon_size">Tamanho dos botões</string>
+    <string name="settings_nav_bar_align">Posição dos botões</string>
+    <string name="nav_bar_spread">Espalhados</string>
 </resources>

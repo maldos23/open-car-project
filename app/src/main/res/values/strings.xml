@@ -418,4 +418,6 @@
     <string name="nav_icon_solid">Solid</string>
     <string name="nav_icon_minimal">Minimal</string>
     <string name="settings_nav_icon_size">Button size</string>
+    <string name="settings_nav_bar_align">Button position</string>
+    <string name="nav_bar_spread">Spread out</string>
 </resources>

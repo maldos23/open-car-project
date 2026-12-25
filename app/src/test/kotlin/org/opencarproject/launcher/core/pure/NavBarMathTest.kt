@@ -3,6 +3,7 @@ package org.opencarproject.launcher.core.pure
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.opencarproject.launcher.core.model.NavBarAlign
 
 class NavBarMathTest {
 
@@ -16,5 +17,25 @@ class NavBarMathTest {
         assertNull(NavBarMath.bounds(1280, 720, appBottom = 720))
         assertNull(NavBarMath.bounds(1280, 720, appBottom = 0))
         assertNull(NavBarMath.bounds(0, 0, appBottom = 0))
+    }
+
+    private fun offsets(align: NavBarAlign, count: Int = 3, length: Float = 1200f, slot: Float = 100f) =
+        List(count) { NavBarMath.offset(it, count, length, slot, align) }
+
+    @Test
+    fun `buttons sit at either end, in the middle or spread out`() {
+        assertEquals(listOf(0f, 100f, 200f), offsets(NavBarAlign.START))
+        assertEquals(listOf(450f, 550f, 650f), offsets(NavBarAlign.CENTER))
+        assertEquals(listOf(900f, 1000f, 1100f), offsets(NavBarAlign.END))
+        assertEquals(listOf(150f, 550f, 950f), offsets(NavBarAlign.SPREAD))
+    }
+
+    @Test
+    fun `buttons shrink instead of leaving a short bar`() {
+        assertEquals(100f, NavBarMath.slot(3, 1200f, 100f), 0f)
+        assertEquals(60f, NavBarMath.slot(4, 240f, 100f), 0f)
+        NavBarAlign.entries.forEach { align ->
+            assertEquals(listOf(0f, 60f, 120f, 180f), offsets(align, count = 4, length = 240f, slot = 60f))
+        }
     }
 }

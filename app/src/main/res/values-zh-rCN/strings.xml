@@ -382,4 +382,6 @@
     <string name="nav_icon_solid">实心</string>
     <string name="nav_icon_minimal">极简</string>
     <string name="settings_nav_icon_size">按钮大小</string>
+    <string name="settings_nav_bar_align">按钮位置</string>
+    <string name="nav_bar_spread">均匀分布</string>
 </resources>

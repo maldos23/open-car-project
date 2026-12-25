@@ -386,4 +386,6 @@
     <string name="nav_icon_solid">Plein</string>
     <string name="nav_icon_minimal">Minimal</string>
     <string name="settings_nav_icon_size">Taille des boutons</string>
+    <string name="settings_nav_bar_align">Position des boutons</string>
+    <string name="nav_bar_spread">Répartis</string>
 </resources>

@@ -386,4 +386,6 @@
     <string name="nav_icon_solid">Relleno</string>
     <string name="nav_icon_minimal">Mínimo</string>
     <string name="settings_nav_icon_size">Tamaño de los botones</string>
+    <string name="settings_nav_bar_align">Posición de los botones</string>
+    <string name="nav_bar_spread">Repartidos</string>
 </resources>

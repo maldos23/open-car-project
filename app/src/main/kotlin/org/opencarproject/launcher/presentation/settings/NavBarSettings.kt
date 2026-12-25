@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.model.NavBarAlign
 import org.opencarproject.launcher.core.model.NavBarBackground
 import org.opencarproject.launcher.core.model.NavIconSize
 import org.opencarproject.launcher.core.model.NavIconStyle
@@ -79,6 +80,17 @@ private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings)
             ),
             selected = settings.navIconSize,
             onSelect = { v -> onChange { it.copy(navIconSize = v) } },
+        )
+        Choice(
+            title = stringResource(R.string.settings_nav_bar_align),
+            options = listOf(
+                NavBarAlign.START to stringResource(R.string.position_left),
+                NavBarAlign.CENTER to stringResource(R.string.position_center),
+                NavBarAlign.END to stringResource(R.string.position_right),
+                NavBarAlign.SPREAD to stringResource(R.string.nav_bar_spread),
+            ),
+            selected = settings.navBarAlign,
+            onSelect = { v -> onChange { it.copy(navBarAlign = v) } },
         )
         Choice(
             title = stringResource(R.string.settings_nav_bar_background),
