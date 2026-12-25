@@ -24,6 +24,7 @@ import org.opencarproject.launcher.core.model.GlowColor
 import org.opencarproject.launcher.core.model.ModuleShape
 import org.opencarproject.launcher.core.model.MotionSource
 import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.model.NavBarBackground
 import org.opencarproject.launcher.core.model.SceneTheme
 import org.opencarproject.launcher.core.model.SpeedDialStyle
 import org.opencarproject.launcher.core.model.SpeedSource
@@ -99,6 +100,7 @@ class SettingsDataSource(private val context: Context) {
     private val volumeShowMsKey = intPreferencesKey("volume_show_ms")
     private val startupAnimationKey = stringPreferencesKey("startup_animation")
     private val navBarKey = booleanPreferencesKey("nav_bar")
+    private val navBarBackgroundKey = stringPreferencesKey("nav_bar_background")
     private val updateNotifyKey = booleanPreferencesKey("update_notify")
     private val reverseOverlayKey = booleanPreferencesKey("reverse_overlay")
     private val reverseCameraIdKey = stringPreferencesKey("reverse_camera_id")
@@ -170,6 +172,7 @@ class SettingsDataSource(private val context: Context) {
             prefs[volumeShowMsKey] = next.volumeShowMs
             prefs[startupAnimationKey] = next.startupAnimation.name
             prefs[navBarKey] = next.navBar
+            prefs[navBarBackgroundKey] = next.navBarBackground.name
             prefs[updateNotifyKey] = next.updateNotify
             prefs[reverseOverlayKey] = next.reverseOverlay
             prefs[reverseCameraIdKey] = next.reverseCameraId
@@ -241,6 +244,7 @@ class SettingsDataSource(private val context: Context) {
         volumeShowMs = (this[volumeShowMsKey] ?: 2_500).coerceIn(1_000, 10_000),
         startupAnimation = enumOr(this[startupAnimationKey], StartupAnimation.OFF),
         navBar = this[navBarKey] ?: false,
+        navBarBackground = enumOr(this[navBarBackgroundKey], NavBarBackground.LAUNCHER),
         updateNotify = this[updateNotifyKey] ?: true,
         reverseOverlay = this[reverseOverlayKey] ?: false,
         reverseCameraId = this[reverseCameraIdKey] ?: "1",

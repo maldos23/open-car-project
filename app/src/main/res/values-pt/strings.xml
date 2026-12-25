@@ -378,4 +378,7 @@
     <string name="nav_bar_service_desc">Desenha os botões voltar, início e recentes do launcher sobre os do Android e os aciona para você. Não pode ler o que está na tela nem o que você digita.</string>
     <string name="settings_nav_bar_root">Ativar com root</string>
     <string name="settings_nav_bar_root_failed">Root não disponível. Ative em Acessibilidade</string>
+    <string name="settings_nav_bar_background">Cor da barra</string>
+    <string name="nav_bar_background_launcher">Fundo do launcher</string>
+    <string name="nav_bar_background_black">Preto</string>
 </resources>

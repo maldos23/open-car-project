@@ -140,6 +140,8 @@ data class LauncherSettings(
     val startupAnimation: StartupAnimation = StartupAnimation.OFF,
     /** The launcher's own back / home / recents bar over the system's (needs its accessibility service). */
     val navBar: Boolean = false,
+    /** Color behind the navigation buttons. */
+    val navBarBackground: NavBarBackground = NavBarBackground.LAUNCHER,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.BackgroundStyle
 import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.model.NavBarBackground
 import org.opencarproject.launcher.core.pure.AccentPalette
 
 /** What a button of the navigation bar does. */
@@ -34,9 +35,12 @@ enum class NavAction(val label: Int) {
 
 /** Same color as the launcher's flat background, or the theme's surface behind the other styles. */
 @Composable
-private fun barColor(settings: LauncherSettings): Color =
-    settings.backgroundColor?.takeIf { settings.background == BackgroundStyle.SOLID }?.let(::Color)
-        ?: MaterialTheme.colorScheme.surface
+private fun barColor(settings: LauncherSettings): Color = when (settings.navBarBackground) {
+    NavBarBackground.BLACK -> Color.Black
+    NavBarBackground.LAUNCHER ->
+        settings.backgroundColor?.takeIf { settings.background == BackgroundStyle.SOLID }?.let(::Color)
+            ?: MaterialTheme.colorScheme.surface
+}
 
 /** The launcher's navigation bar: three plain line icons on the launcher's background color. */
 @Composable

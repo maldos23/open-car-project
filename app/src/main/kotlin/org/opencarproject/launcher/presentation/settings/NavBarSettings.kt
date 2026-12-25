@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.model.NavBarBackground
 import org.opencarproject.launcher.presentation.navbar.NavBarService
 
 /** The launcher's navigation bar: switch and, while its service is off, the way to turn it on. */
@@ -36,6 +37,23 @@ internal fun NavBarSettings(settings: LauncherSettings, onChange: ((LauncherSett
             onChange { it.copy(navBar = v) }
         }
         AnimatedVisibility(settings.navBar && !connected) { NavBarActivation() }
+        AnimatedVisibility(settings.navBar) { NavBarLook(settings, onChange) }
+    }
+}
+
+/** How the bar looks. */
+@Composable
+private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings) -> LauncherSettings) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Choice(
+            title = stringResource(R.string.settings_nav_bar_background),
+            options = listOf(
+                NavBarBackground.LAUNCHER to stringResource(R.string.nav_bar_background_launcher),
+                NavBarBackground.BLACK to stringResource(R.string.nav_bar_background_black),
+            ),
+            selected = settings.navBarBackground,
+            onSelect = { v -> onChange { it.copy(navBarBackground = v) } },
+        )
     }
 }
 

@@ -410,4 +410,7 @@
     <string name="nav_bar_service_desc">Draws the launcher\'s back, home and recents buttons over Android\'s and presses them for you. It can\'t read what is on the screen or what you type.</string>
     <string name="settings_nav_bar_root">Turn on with root</string>
     <string name="settings_nav_bar_root_failed">Root isn\'t available. Turn it on in Accessibility</string>
+    <string name="settings_nav_bar_background">Bar color</string>
+    <string name="nav_bar_background_launcher">Launcher\'s background</string>
+    <string name="nav_bar_background_black">Black</string>
 </resources>

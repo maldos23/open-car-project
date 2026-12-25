@@ -378,4 +378,7 @@
     <string name="nav_bar_service_desc">Dessine les boutons retour, accueil et récents du launcher par-dessus ceux d\'Android et les actionne pour vous. Il ne peut pas lire l\'écran ni ce que vous saisissez.</string>
     <string name="settings_nav_bar_root">Activer avec root</string>
     <string name="settings_nav_bar_root_failed">Root indisponible. Activez-la dans Accessibilité</string>
+    <string name="settings_nav_bar_background">Couleur de la barre</string>
+    <string name="nav_bar_background_launcher">Fond du launcher</string>
+    <string name="nav_bar_background_black">Noir</string>
 </resources>

@@ -378,4 +378,7 @@
     <string name="nav_bar_service_desc">Dibuja los botones atrás, inicio y recientes del launcher sobre los de Android y los pulsa por ti. No puede leer lo que hay en pantalla ni lo que escribes.</string>
     <string name="settings_nav_bar_root">Activar con root</string>
     <string name="settings_nav_bar_root_failed">No hay acceso root. Actívala en Accesibilidad</string>
+    <string name="settings_nav_bar_background">Color de la barra</string>
+    <string name="nav_bar_background_launcher">Fondo del launcher</string>
+    <string name="nav_bar_background_black">Negro</string>
 </resources>
