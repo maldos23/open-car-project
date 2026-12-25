@@ -25,6 +25,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.opencarproject.launcher.core.model.AppLanguage
 import org.opencarproject.launcher.core.model.LauncherSettings
@@ -48,6 +49,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
     /** The system's bar, `null` while it is hidden (a full-screen app). */
     private val bounds = MutableStateFlow<NavBarBounds?>(null)
 
+    private val state = MutableStateFlow(NavBarState())
     /** The lock screen decides which buttons it allows: the system's own are left in view. */
     private val locked = MutableStateFlow(false)
     private val screen = object : BroadcastReceiver() {
@@ -106,7 +108,8 @@ internal class NavBarWindow(private val service: AccessibilityService) {
             setViewTreeSavedStateRegistryOwner(lifecycle)
             setContent {
                 val current by settings.collectAsStateWithLifecycle()
-                LauncherTheme(themeMode = current.themeMode, accent = current.accentColor) { NavBar(current, ::perform) }
+                val now by state.collectAsStateWithLifecycle()
+                LauncherTheme(themeMode = current.themeMode, accent = current.accentColor) { NavBar(current, now, ::perform) }
             }
         }
         if (runCatching { wm.addView(compose, p) }.isFailure) return lifecycle.destroy()
@@ -157,8 +160,10 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         @Suppress("DEPRECATION")
         val display = Point().also { v.display?.getRealSize(it) ?: return }
         val apps = Rect().also(v::getWindowVisibleDisplayFrame)
+        val keyboard = KeyboardSpace.isKeyboardOpen(display.y, apps.height())
+        state.update { it.copy(keyboardOpen = keyboard) }
         // The keyboard sits above the bar, which stays where it was.
-        if (KeyboardSpace.isKeyboardOpen(display.y, apps.height())) return
+        if (keyboard) return
         bounds.value = if (usesGestures()) null else NavBarMath.bounds(display.x, display.y, apps.left, apps.right, apps.bottom)
     }
 

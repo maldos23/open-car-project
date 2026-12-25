@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
@@ -36,6 +37,12 @@ enum class NavAction(val label: Int) {
     RECENTS(R.string.nav_recents),
 }
 
+/** What the bar reflects besides the settings. */
+data class NavBarState(
+    /** Back closes the on-screen keyboard first, and looks like it. */
+    val keyboardOpen: Boolean = false,
+)
+
 /** Same color as the launcher's flat background, or the theme's surface behind the other styles. */
 @Composable
 private fun barColor(settings: LauncherSettings): Color = when (settings.navBarBackground) {
@@ -47,7 +54,7 @@ private fun barColor(settings: LauncherSettings): Color = when (settings.navBarB
 
 /** The launcher's navigation bar: three plain line icons on the launcher's background color. */
 @Composable
-fun NavBar(settings: LauncherSettings, onAction: (NavAction) -> Unit, modifier: Modifier = Modifier) {
+fun NavBar(settings: LauncherSettings, state: NavBarState, onAction: (NavAction) -> Unit, modifier: Modifier = Modifier) {
     val background = barColor(settings)
     val ink = Color(
         if (settings.navBarAccent) AccentPalette.iconOn(background.toArgb(), MaterialTheme.colorScheme.primary.toArgb())
@@ -62,21 +69,35 @@ fun NavBar(settings: LauncherSettings, onAction: (NavAction) -> Unit, modifier: 
         buttons.forEachIndexed { index, action ->
             val at = NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp
             val place = if (vertical) Modifier.offset(y = at).fillMaxWidth().height(slot.dp) else Modifier.offset(x = at).fillMaxHeight().width(slot.dp)
-            NavButton(action, settings, ink, place) { onAction(action) }
+            NavButton(action, settings, state, ink, place) { onAction(action) }
         }
     }
 }
 
 /** As thick as the bar and long enough to hit without looking. */
 @Composable
-private fun NavButton(action: NavAction, settings: LauncherSettings, ink: Color, modifier: Modifier, onClick: () -> Unit) {
-    val label = stringResource(action.label)
+private fun NavButton(
+    action: NavAction,
+    settings: LauncherSettings,
+    state: NavBarState,
+    ink: Color,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
+    val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     Box(
         modifier
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        NavGlyph(action, settings.navIconStyle, ink, Modifier.size(settings.navIconSize.iconDp.dp))
+        NavGlyph(
+            action,
+            settings.navIconStyle,
+            ink,
+            // The arrow points down, to where the keyboard goes.
+            Modifier.size(settings.navIconSize.iconDp.dp).rotate(if (hidesKeyboard) -90f else 0f),
+        )
     }
 }

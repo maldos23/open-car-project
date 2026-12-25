@@ -423,4 +423,5 @@
     <string name="settings_nav_back_right">Back on the right</string>
     <string name="settings_nav_back_right_desc">Swaps the back and recents buttons</string>
     <string name="settings_nav_bar_accent">Icons in the accent color</string>
+    <string name="nav_hide_keyboard">Hide keyboard</string>
 </resources>
