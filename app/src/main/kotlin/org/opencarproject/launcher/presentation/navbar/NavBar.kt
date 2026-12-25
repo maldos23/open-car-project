@@ -322,7 +322,14 @@ private fun NavButton(
                     lit = { lit },
                 )
             }
-            if (hasDot) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape))
+            val dot by animateFloatAsState(if (hasDot) 1f else 0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow), label = "dot")
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .size(8.dp)
+                    .graphicsLayer { scaleX = dot; scaleY = dot }
+                    .background(MaterialTheme.colorScheme.error, CircleShape),
+            )
         }
     }
 }
