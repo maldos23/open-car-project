@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Edit home screen (Settings):** a visible way to start editing, besides holding a finger on the
+  home screen
+- **Lock home screen (Settings, off by default):** holding a finger on the home screen no longer
+  starts editing it
+- **Music card:** with nothing playing, tapping it opens your music app
+
+### Changed
+
+- **Editing the home screen** now needs a longer hold (0.8 s), so a slow press on a bumpy road doesn't
+  start it by accident. Over the built-in map it stays as it was
+
+### Fixed
+
+- **Shortcuts to uninstalled or disabled apps** no longer stay blank and dead: they are marked as not
+  available, and tapping one offers to remove it from the home screen and the bar
+
 ## [0.29.0] - 2026-12-25
 
 ### Added
