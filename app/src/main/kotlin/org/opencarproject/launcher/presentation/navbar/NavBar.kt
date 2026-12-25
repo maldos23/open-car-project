@@ -143,6 +143,8 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
             idle = true
         }
     }
+    // Fades slowly, so it goes unnoticed, and wakes at once under the finger.
+    val light by animateFloatAsState(if (idle) IDLE_ALPHA else 1f, tween(if (idle) 900 else 100), label = "light")
     BoxWithConstraints(
         modifier
             .fillMaxSize()
@@ -162,7 +164,7 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
             val at = NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp
             val place = if (vertical) Modifier.offset(y = at).fillMaxWidth().height(slot.dp) else Modifier.offset(x = at).fillMaxHeight().width(slot.dp)
             NavButton(action, settings, state, ink, place.graphicsLayer {
-                alpha = appear.value * if (idle) IDLE_ALPHA else 1f
+                alpha = appear.value * light
                 translationY = (1f - appear.value) * 10.dp.toPx()
             }, onCommand)
         }
