@@ -16,7 +16,15 @@ import android.view.View
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,7 +33,9 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,6 +66,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
     private val bounds = MutableStateFlow<NavBarBounds?>(null)
 
     private val state = MutableStateFlow(NavBarState())
+    private val shown = MutableStateFlow(false)
     /** The lock screen decides which buttons it allows: the system's own are left in view. */
     private val locked = MutableStateFlow(false)
     private val screen = object : BroadcastReceiver() {
@@ -79,9 +90,9 @@ internal class NavBarWindow(private val service: AccessibilityService) {
             launch { LauncherNotificationListener.notifications.collect { all -> state.update { it.copy(unread = all.isNotEmpty()) } } }
             launch { SettingsDataSource(service).settingsFlow.collect { settings.value = it } }
             launch {
-                combine(settings, bounds, locked, StartupOverlay.covering) { s, b, locked, covered -> s to b.takeUnless { locked || covered } }.collect { (s, b) ->
+                combine(settings, bounds, locked, StartupOverlay.covering) { s, b, locked, covered -> s to b.takeUnless { locked || covered } }.collectLatest { (s, b) ->
                     if (s.navBar) addProbe() else removeProbe()
-                    if (s.navBar && b != null) show(b, s.appLanguage) else hide()
+                    if (s.navBar && b != null) show(b, s.appLanguage) else leave()
                 }
             }
         }
@@ -108,6 +119,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
             LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT,
         ).apply { gravity = Gravity.TOP or Gravity.START; x = b.x; y = b.y }
+        shown.value = true
         view?.let { runCatching { wm.updateViewLayout(it, p) }; return }
         val lifecycle = OverlayOwner()
         val compose = ComposeView(service.localized(language)).apply {
@@ -116,12 +128,31 @@ internal class NavBarWindow(private val service: AccessibilityService) {
             setContent {
                 val current by settings.collectAsStateWithLifecycle()
                 val now by state.collectAsStateWithLifecycle()
-                LauncherTheme(themeMode = current.themeMode, accent = current.accentColor) { NavBar(current, now, ::perform) }
+                // Starts hidden so that the first frame already slides in.
+                val visible = remember { MutableTransitionState(false) }.apply { targetState = shown.collectAsStateWithLifecycle().value }
+                LauncherTheme(themeMode = current.themeMode, accent = current.accentColor) {
+                    AnimatedVisibility(
+                        visible,
+                        enter = slideInVertically(tween(ENTER_MS)) { it } + fadeIn(tween(ENTER_MS)),
+                        exit = slideOutVertically(tween(EXIT_MS)) { it } + fadeOut(tween(EXIT_MS)),
+                    ) { NavBar(current, now, ::perform) }
+                }
             }
         }
         if (runCatching { wm.addView(compose, p) }.isFailure) return lifecycle.destroy()
         view = compose; owner = lifecycle; this.language = language
         lifecycle.resume()
+    }
+
+    /** Slides out; the app that hid the system's bar already gets every touch. */
+    private suspend fun leave() {
+        val current = view ?: return
+        shown.value = false
+        val p = current.layoutParams as LayoutParams
+        p.flags = p.flags or LayoutParams.FLAG_NOT_TOUCHABLE
+        runCatching { wm.updateViewLayout(current, p) }
+        delay(EXIT_MS.toLong())
+        hide()
     }
 
     private fun hide() {
@@ -197,5 +228,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
 
     private companion object {
         const val NAV_MODE_GESTURES = 2
+        const val ENTER_MS = 220
+        const val EXIT_MS = 140
     }
 }
