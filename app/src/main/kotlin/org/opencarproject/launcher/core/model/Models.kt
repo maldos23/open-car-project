@@ -143,6 +143,24 @@ data class LauncherSettings(
     val volumeShowMs: Int = 2_500,
     /** Full-screen animation when the car turns on (needs "display over other apps"). */
     val startupAnimation: StartupAnimation = StartupAnimation.OFF,
+    /** The launcher's own back / home / recents bar over the system's (needs its accessibility service). */
+    val navBar: Boolean = false,
+    /** Color behind the navigation buttons. */
+    val navBarBackground: NavBarBackground = NavBarBackground.LAUNCHER,
+    /** Drawing of the navigation icons. */
+    val navIconStyle: NavIconStyle = NavIconStyle.LINE,
+    /** Size of the navigation icons and their touch area. */
+    val navIconSize: NavIconSize = NavIconSize.MEDIUM,
+    /** Where the navigation buttons sit along the bar. */
+    val navBarAlign: NavBarAlign = NavBarAlign.CENTER,
+    /** Back goes on the right and recents on the left (closer to a right-hand reach). */
+    val navBackOnRight: Boolean = false,
+    /** Navigation icons in the accent color. */
+    val navBarAccent: Boolean = false,
+    /** Optional fourth button, next to recents. */
+    val navExtraButton: NavExtraButton = NavExtraButton.NONE,
+    /** The navigation icons dim after a few seconds without a touch. */
+    val navBarDim: Boolean = false,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */

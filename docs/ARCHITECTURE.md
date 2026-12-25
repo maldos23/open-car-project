@@ -49,6 +49,7 @@ directly by composables; that is a deliberate simplification over a full reposit
 | `presentation.grid` | Grid, cards, gestures, haptics | `WidgetGrid`, `PlacedItemCard`, `Haptics` |
 | `presentation.widget` | Built-in modules & widget bridge | `NavigationCard`, `MediaPlayerCard`, `NotificationsCard`, `NotificationIsland`, `GlassWidgetHostView` |
 | `presentation.common` | Top/bottom bar pieces | `WeatherIndicator`, `SpeedScene`, `SpeedGauges` (speedometer styles), `StatusIndicators`, `VolumeControl`, `DockFavorites`, `GoogleAssistantButton` |
+| `presentation.navbar` | The launcher's back / home / recents over the system's bar, through an accessibility service | `NavBarService`, `NavBarWindow` (finds and covers the system's bar), `NavBar`, `NavGlyph` |
 | `presentation.drawer` / `settings` / `picker` | App menu, settings sheet, add panel | `AppDrawerSheet`, `AppsPage`, `SettingsSheet`, `WidgetPickerPanel` |
 | `debug` (debug source set) | Test-only helpers | `FakeMediaSessionReceiver` |
 
@@ -96,4 +97,5 @@ To add a setting: field in `LauncherSettings` → key + read/write in `SettingsD
 | Speed always 0 | `data/source/SpeedReader.kt` |
 | Motion glow ignores turns | `core/pure/turn/TurnDetector.kt` (gyroscope once alive, else GPS bearing), fed by `data/source/MotionReader.kt` |
 | Assistant slow or doesn't open | `LauncherScreen` calls `Activity.showAssist` (system overlay, needs a default digital assistant); fallback intent in `WidgetHostGatewayImpl.launchAssistant` |
+| Navigation bar missing or misplaced | `presentation/navbar/NavBarWindow.kt` (`measure`), `core/pure/NavBarMath.kt`; needs the accessibility service |
 | Theme/colors | `core/ui/theme/Theme.kt`, `core/pure/AccentPalette.kt` |

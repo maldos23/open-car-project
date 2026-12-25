@@ -82,3 +82,16 @@ fun Context.requestUninstall(packageName: String) {
 /** `true` if the user granted notification access (also required to read MediaSessions). */
 fun Context.hasNotificationAccess(): Boolean =
     NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+
+private const val GOOGLE_APP_PACKAGE = "com.google.android.googlequicksearchbox"
+
+/** Opens the voice assistant over whatever is in front; `false` if there is none. */
+fun Context.openAssistant(): Boolean {
+    // VOICE_COMMAND targeted at the Google app opens the Assistant session, listening (same as
+    // "Ok Google"). Plain ACTION_ASSIST opens the Google app on its search screen, so it's only
+    // kept as a fallback.
+    val voice = Intent(Intent.ACTION_VOICE_COMMAND).setPackage(GOOGLE_APP_PACKAGE)
+    return sequenceOf(voice, Intent(Intent.ACTION_ASSIST)).any { intent ->
+        runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+    }
+}
