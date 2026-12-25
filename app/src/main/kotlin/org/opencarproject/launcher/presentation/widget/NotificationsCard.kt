@@ -1,6 +1,7 @@
 package org.opencarproject.launcher.presentation.widget
 
 import org.opencarproject.launcher.R
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import android.app.Notification
 import android.content.Context
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,6 +44,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.Badge
@@ -51,6 +54,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,7 +73,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,12 +89,20 @@ import org.opencarproject.launcher.core.util.dpInt
 import org.opencarproject.launcher.core.util.toBoundedImageBitmap
 import org.opencarproject.launcher.core.util.toImageBitmap
 import org.opencarproject.launcher.data.source.LauncherNotificationListener
+import kotlinx.coroutines.delay
+import org.opencarproject.launcher.presentation.common.undoTimeoutMs
 
 /** How long a newly arrived notification shows its preview before collapsing. */
 private const val PREVIEW_MS = 5_000
 
 /** Only those arriving while the launcher is visible auto-expand (not old ones at startup). */
 private const val FRESH_MS = 10_000L
+
+/** Time to undo after clearing notifications. */
+private const val UNDO_MS = 5_000L
+
+/** How long the header ignores taps after its button changes. */
+private const val SWAP_GUARD_MS = 500L
 
 /** Text longer than this doesn't fit in the summary line: it counts as a preview. */
 private const val LONG_TEXT_CHARS = 70
@@ -112,11 +129,7 @@ fun NotificationsCard(modifier: Modifier = Modifier) {
             return@BoxWithConstraints
         }
         Column(Modifier.fillMaxSize()) {
-            Text(
-                text = stringResource(R.string.notifications),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            NotificationsHeader(notifications)
             if (notifications.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.notifications_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -132,6 +145,53 @@ fun NotificationsCard(modifier: Modifier = Modifier) {
                         NotificationItem(it, Modifier.animateItem())
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Title with "Clear all" or, for a few seconds after clearing something, "Undo". */
+@Composable
+private fun NotificationsHeader(notifications: List<StatusBarNotification>) {
+    val cleared by LauncherNotificationListener.cleared.collectAsStateWithLifecycle()
+    val undoMs = undoTimeoutMs(UNDO_MS)
+    val clearable = notifications.filter { it.isClearable }
+    // Both buttons share the same spot: a tap meant for one must not land on the other right after
+    // they swap (double tap on "Clear all", or "Undo" just as its time ends).
+    var settled by remember(cleared > 0) { mutableStateOf(false) }
+    LaunchedEffect(cleared > 0) {
+        delay(SWAP_GUARD_MS)
+        settled = true
+    }
+    Row(
+        // Same height with and without its button, so the list doesn't move under the finger.
+        Modifier.fillMaxWidth().heightIn(min = if (clearable.isEmpty() && cleared == 0) 0.dp else 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.notifications),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (cleared > 0) {
+            Text(
+                text = pluralStringResource(R.plurals.notifications_cleared, cleared, cleared),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            TextButton(onClick = { if (settled) LauncherNotificationListener.undoClear() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.undo))
+            }
+        } else if (clearable.size > 1) {
+            TextButton(
+                onClick = { if (settled) LauncherNotificationListener.clear(clearable.map { it.key }, undoMs) },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(stringResource(R.string.notifications_clear_all))
             }
         }
     }
@@ -221,6 +281,8 @@ private fun NotificationItem(sbn: StatusBarNotification, modifier: Modifier = Mo
             expanded = false
         }
     }
+    val undoMs = undoTimeoutMs(UNDO_MS)
+    val clear = { LauncherNotificationListener.clear(listOf(sbn.key), undoMs) }
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
     val accent = MaterialTheme.colorScheme.primary
 
@@ -228,7 +290,13 @@ private fun NotificationItem(sbn: StatusBarNotification, modifier: Modifier = Mo
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable { runCatching { sbn.notification.contentIntent?.send() } },
+            .clickable { runCatching { sbn.notification.contentIntent?.send() } }
+            .semantics {
+                if (sbn.isClearable) dismiss {
+                    clear()
+                    true
+                }
+            },
         shape = RoundedCornerShape(16.dp),
         // Lighter than the module (which already uses surfaceContainerHighest) so it reads as a card.
         color = MaterialTheme.colorScheme.surfaceBright,
@@ -264,8 +332,18 @@ private fun NotificationItem(sbn: StatusBarNotification, modifier: Modifier = Mo
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 8.dp).weight(1f),
                 )
+                // Before the arrow, which stays where it was for a finger already on its way.
+                if (sbn.isClearable) {
+                    IconButton(onClick = clear, modifier = Modifier.inHeader()) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.notification_clear),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 if (content.hasPreview) {
-                    IconButton(onClick = { expanded = !expanded }) {
+                    IconButton(onClick = { expanded = !expanded }, modifier = Modifier.inHeader()) {
                         Icon(
                             imageVector = Icons.Rounded.ExpandMore,
                             contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand),
@@ -315,6 +393,19 @@ private fun NotificationItem(sbn: StatusBarNotification, modifier: Modifier = Mo
             }
         }
     }
+}
+
+/** Height the buttons of the header take up: that of its line of text. */
+private val HeaderHeight = 20.dp
+
+/**
+ * Keeps the 48 dp touch target of a header button but takes up only the height of the text, spilling
+ * over the empty space around it: otherwise each notification would be a third taller.
+ */
+private fun Modifier.inHeader(): Modifier = layout { measurable, constraints ->
+    val button = measurable.measure(constraints)
+    val height = HeaderHeight.roundToPx()
+    layout(button.width, height) { button.place(0, (height - button.height) / 2) }
 }
 
 /**

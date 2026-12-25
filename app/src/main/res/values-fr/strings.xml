@@ -255,6 +255,13 @@
     <string name="notification_access_grant">Autoriser l\'accès</string>
     <string name="notifications_access_prompt">Autorisez l\'accès aux notifications pour les voir ici</string>
     <string name="notifications_empty">Aucune notification</string>
+    <string name="notifications_clear_all">Tout effacer</string>
+    <string name="notification_clear">Effacer la notification</string>
+    <plurals name="notifications_cleared">
+        <item quantity="one">%d effacée</item>
+        <item quantity="many">%d effacées</item>
+        <item quantity="other">%d effacées</item>
+    </plurals>
     <string name="collapse">Réduire</string>
     <string name="expand">Développer</string>
     <string name="island_now">maintenant</string>

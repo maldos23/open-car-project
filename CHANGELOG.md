@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows
 
 - **Undo when removing:** after taking a card, widget or shortcut off the home screen or the bar, a
   message lets you put it back where it was for 6 seconds. Widgets keep their configuration
+- **Clear notifications:** each one that can be dismissed has a button to clear it, with "Clear all"
+  when there are several and 5 seconds to undo
 
 ## [0.30.0] - 2026-12-25
 

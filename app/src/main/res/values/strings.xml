@@ -277,6 +277,12 @@
     <string name="notification_access_grant">Grant access</string>
     <string name="notifications_access_prompt">Allow notification access to see them here</string>
     <string name="notifications_empty">No notifications</string>
+    <string name="notifications_clear_all">Clear all</string>
+    <string name="notification_clear">Clear notification</string>
+    <plurals name="notifications_cleared">
+        <item quantity="one">%d cleared</item>
+        <item quantity="other">%d cleared</item>
+    </plurals>
     <string name="collapse">Collapse</string>
     <string name="expand">Expand</string>
     <string name="island_now">now</string>
