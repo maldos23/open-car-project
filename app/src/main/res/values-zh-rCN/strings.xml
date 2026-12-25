@@ -228,6 +228,7 @@
 
     <string name="media_access_prompt">允许访问通知以控制音乐</string>
     <string name="media_nothing_playing">未在播放</string>
+    <string name="media_open_app">打开音乐应用</string>
     <string name="media_unknown">未知</string>
     <string name="media_previous">上一首</string>
     <string name="media_next">下一首</string>
