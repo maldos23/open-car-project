@@ -4,11 +4,15 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -21,8 +25,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
@@ -34,7 +40,9 @@ import org.opencarproject.launcher.core.model.NavExtraButton
 import org.opencarproject.launcher.core.model.NavIconSize
 import org.opencarproject.launcher.core.model.NavIconStyle
 import org.opencarproject.launcher.presentation.navbar.NavAction
+import org.opencarproject.launcher.presentation.navbar.NavBar
 import org.opencarproject.launcher.presentation.navbar.NavBarService
+import org.opencarproject.launcher.presentation.navbar.NavBarState
 import org.opencarproject.launcher.presentation.navbar.NavGlyph
 
 /** The launcher's navigation bar: switch and, while its service is off, the way to turn it on. */
@@ -54,6 +62,16 @@ internal fun NavBarSettings(settings: LauncherSettings, onChange: ((LauncherSett
 @Composable
 private fun NavBarLook(settings: LauncherSettings, onChange: ((LauncherSettings) -> LauncherSettings) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // The real bar, with everything chosen below; its buttons only animate.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                // A picture for TalkBack: the working buttons are the ones at the edge of the screen.
+                .clearAndSetSemantics { },
+        ) { NavBar(settings, NavBarState(), onCommand = {}) }
         Catalog(
             title = stringResource(R.string.settings_nav_icon_style),
             options = listOf(
