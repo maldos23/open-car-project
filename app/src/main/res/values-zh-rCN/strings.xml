@@ -377,4 +377,8 @@
     <string name="settings_nav_bar_background">导航栏颜色</string>
     <string name="nav_bar_background_launcher">桌面背景色</string>
     <string name="nav_bar_background_black">黑色</string>
+    <string name="settings_nav_icon_style">按钮图标</string>
+    <string name="nav_icon_line">线条</string>
+    <string name="nav_icon_solid">实心</string>
+    <string name="nav_icon_minimal">极简</string>
 </resources>

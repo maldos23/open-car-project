@@ -142,6 +142,8 @@ data class LauncherSettings(
     val navBar: Boolean = false,
     /** Color behind the navigation buttons. */
     val navBarBackground: NavBarBackground = NavBarBackground.LAUNCHER,
+    /** Drawing of the navigation icons. */
+    val navIconStyle: NavIconStyle = NavIconStyle.LINE,
     /** Checks GitHub once a day and notifies when a newer release is out. */
     val updateNotify: Boolean = true,
     /** Floating reverse camera + parking radar over any app while in reverse (off = system camera only). */

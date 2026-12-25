@@ -413,4 +413,8 @@
     <string name="settings_nav_bar_background">Bar color</string>
     <string name="nav_bar_background_launcher">Launcher\'s background</string>
     <string name="nav_bar_background_black">Black</string>
+    <string name="settings_nav_icon_style">Button icons</string>
+    <string name="nav_icon_line">Line</string>
+    <string name="nav_icon_solid">Solid</string>
+    <string name="nav_icon_minimal">Minimal</string>
 </resources>

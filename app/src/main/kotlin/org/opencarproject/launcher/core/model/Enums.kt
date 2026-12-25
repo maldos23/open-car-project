@@ -290,3 +290,15 @@ enum class NavBarBackground {
     /** Always black, like most stereos' bezels. */
     BLACK,
 }
+
+/** Drawing of the navigation icons. */
+enum class NavIconStyle {
+    /** Thin rounded outline. */
+    LINE,
+
+    /** Filled shapes. */
+    SOLID,
+
+    /** The fewest strokes: chevron, pill and two bars. */
+    MINIMAL,
+}

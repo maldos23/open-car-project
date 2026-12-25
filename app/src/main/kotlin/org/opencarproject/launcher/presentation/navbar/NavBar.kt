@@ -51,13 +51,13 @@ fun NavBar(settings: LauncherSettings, onAction: (NavAction) -> Unit, modifier: 
         modifier.fillMaxSize().background(background),
         horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
     ) {
-        NavAction.entries.forEach { action -> NavButton(action, ink) { onAction(action) } }
+        NavAction.entries.forEach { action -> NavButton(action, settings, ink) { onAction(action) } }
     }
 }
 
 /** As tall as the bar and wide enough to hit without looking. */
 @Composable
-private fun NavButton(action: NavAction, ink: Color, onClick: () -> Unit) {
+private fun NavButton(action: NavAction, settings: LauncherSettings, ink: Color, onClick: () -> Unit) {
     val label = stringResource(action.label)
     Box(
         Modifier
@@ -67,6 +67,6 @@ private fun NavButton(action: NavAction, ink: Color, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        NavGlyph(action, ink, Modifier.size(24.dp))
+        NavGlyph(action, settings.navIconStyle, ink, Modifier.size(24.dp))
     }
 }

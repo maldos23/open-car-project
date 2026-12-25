@@ -381,4 +381,8 @@
     <string name="settings_nav_bar_background">Couleur de la barre</string>
     <string name="nav_bar_background_launcher">Fond du launcher</string>
     <string name="nav_bar_background_black">Noir</string>
+    <string name="settings_nav_icon_style">Icônes des boutons</string>
+    <string name="nav_icon_line">Trait</string>
+    <string name="nav_icon_solid">Plein</string>
+    <string name="nav_icon_minimal">Minimal</string>
 </resources>

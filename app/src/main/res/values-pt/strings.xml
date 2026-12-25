@@ -381,4 +381,8 @@
     <string name="settings_nav_bar_background">Cor da barra</string>
     <string name="nav_bar_background_launcher">Fundo do launcher</string>
     <string name="nav_bar_background_black">Preto</string>
+    <string name="settings_nav_icon_style">Ícones dos botões</string>
+    <string name="nav_icon_line">Linha</string>
+    <string name="nav_icon_solid">Preenchido</string>
+    <string name="nav_icon_minimal">Mínimo</string>
 </resources>
