@@ -3,6 +3,7 @@ package org.opencarproject.launcher.presentation.widget
 import org.opencarproject.launcher.presentation.common.rememberAmbientFloat
 import org.opencarproject.launcher.R
 import androidx.compose.ui.res.stringResource
+import android.app.Notification
 import android.content.Context
 import android.service.notification.StatusBarNotification
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -40,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -69,6 +71,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import org.opencarproject.launcher.core.pure.IslandIndicator
 import org.opencarproject.launcher.core.pure.IslandResting
+import org.opencarproject.launcher.core.pure.RouteStep
 import org.opencarproject.launcher.core.util.appIcon
 import org.opencarproject.launcher.presentation.common.AudioBars
 import org.opencarproject.launcher.core.util.appLabel
@@ -107,6 +110,12 @@ val IslandCompactHeight = 48.dp
 /** Music keeps its bubble this long after it stops playing: skipping tracks pauses briefly. */
 private const val MEDIA_GRACE_MS = 3_000L
 
+/** Start of the ids of a route's turns. */
+private const val ROUTE_ID = "route:"
+
+/** Dismissed bubbles remembered; more than can be waiting at once. */
+private const val MAX_SWIPED = 8
+
 /** Ongoing-call green, on the always-black island. */
 private val CallGreen = Color(0xFF34C759)
 
@@ -123,8 +132,9 @@ private val CallGreen = Color(0xFF34C759)
  * down, always toward the nearest edge. [onShownChange] tells whether there is anything to show.
  *
  * The resting bubble is state, not an event, so it is back as soon as the screen wakes even if
- * the alert was missed: an ongoing call (pulsing green dot), else the music playing (level
- * meter), else the newest notification (pulsing dot).
+ * the alert was missed: an ongoing call (pulsing green dot), else the route being guided (next
+ * turn, kept up to date), else the music playing (level meter), else the newest notification
+ * (pulsing dot). A route alerts at each new turn, not at every distance update.
  */
 @Composable
 fun NotificationIsland(
@@ -140,8 +150,8 @@ fun NotificationIsland(
     var phase by remember { mutableStateOf(IslandPhase.HIDDEN) }
     // Completes when the user taps or dismisses: cuts short the expanded-phase wait.
     var dismissed by remember { mutableStateOf(CompletableDeferred<Unit>()) }
-    // Id of the item opened into its full preview by a tap (null: none).
-    var detailId by remember { mutableStateOf<String?>(null) }
+    // Key of the item opened into its full preview by a tap (null: none).
+    var detailKey by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     // Resting bubble: call > music playing > newest notification, skipping the one swiped away.
@@ -159,14 +169,17 @@ fun NotificationIsland(
             }
         }
     }
-    var swipedAwayId by remember { mutableStateOf<String?>(null) }
+    var swipedAwayIds by remember { mutableStateOf(emptySet<String>()) }
+    val route by LauncherNotificationListener.navigation.collectAsStateWithLifecycle()
+    val routeItem = remember(route?.key, route?.postTime) { route?.let { context.toRouteItem(it) } }
     val newestItem = remember(newest?.key, newest?.postTime) { newest?.let { context.toIslandItem(it) } }
     val callItem = remember(call?.key, call?.postTime) {
         call?.let { context.toIslandItem(it, IslandIndicator.CALL, R.string.island_call) }
     }
     val mediaItem = remember(playing?.packageName, playing?.title, playing?.artist, playing?.art) { playing?.let { context.toIslandItem(it) } }
-    val resting = when (IslandResting.pick(callItem?.id, mediaItem?.id, newestItem?.id, swipedAwayId)) {
+    val resting = when (IslandResting.pick(callItem?.id, routeItem?.id, mediaItem?.id, newestItem?.id, swipedAwayIds)) {
         IslandIndicator.CALL -> callItem
+        IslandIndicator.ROUTE -> routeItem
         IslandIndicator.MEDIA -> mediaItem
         IslandIndicator.NOTIFICATION -> newestItem
         null -> null
@@ -185,11 +198,22 @@ fun NotificationIsland(
         }
     }
 
+    // Each new turn alerts, unless the route is already open.
+    LaunchedEffect(routeItem?.id) {
+        queue.removeAll { it.indicator == IslandIndicator.ROUTE }
+        if (routeItem == null) {
+            // The next route starts fresh.
+            swipedAwayIds = swipedAwayIds.filterNot { it.startsWith(ROUTE_ID) }.toSet()
+        } else if (detailKey != routeItem.key) {
+            queue += routeItem
+        }
+    }
+
     // Choreography: pill → expanded → pill → hidden, one notification after another.
     LaunchedEffect(Unit) {
         while (true) {
             // Waits (without polling) until something is in the queue and no preview is open.
-            val next = snapshotFlow { queue.firstOrNull()?.takeIf { detailId == null } }.filterNotNull().first()
+            val next = snapshotFlow { queue.firstOrNull()?.takeIf { detailKey == null } }.filterNotNull().first()
             queue.remove(next)
             current = next
             dismissed = CompletableDeferred()
@@ -198,7 +222,7 @@ fun NotificationIsland(
             phase = IslandPhase.EXPANDED
             withTimeoutOrNull(EXPANDED_MS) { dismissed.await() }
             // Opened into its full preview: stays until that closes.
-            snapshotFlow { detailId }.first { it != next.id }
+            snapshotFlow { detailKey }.first { it != next.key }
             phase = IslandPhase.COMPACT
             delay(260)
             // Hides only when there is no bubble to rest on.
@@ -211,10 +235,10 @@ fun NotificationIsland(
     }
 
     // The full preview closes on its own if left untouched.
-    LaunchedEffect(detailId) {
-        if (detailId != null) {
+    LaunchedEffect(detailKey) {
+        if (detailKey != null) {
             delay(DETAIL_MS)
-            detailId = null
+            detailKey = null
         }
     }
     val liveTrack by MediaSessionSource.nowPlaying.collectAsStateWithLifecycle()
@@ -222,9 +246,12 @@ fun NotificationIsland(
     val shown = (current ?: resting) != null
     val reportShown by rememberUpdatedState(onShownChange)
     LaunchedEffect(shown) { reportShown(shown) }
-    val content = current ?: resting ?: return
+    // An alert about the route shows its latest update, not the one that raised it.
+    val content = current?.let { if (it.key == routeItem?.key) routeItem else it } ?: resting ?: return
+    // What was open is gone (e.g. the route ended): nothing is open any more.
+    LaunchedEffect(content.key) { if (detailKey != content.key) detailKey = null }
     val shownPhase = if (current != null) phase else IslandPhase.COMPACT
-    val detail = detailId == content.id
+    val detail = detailKey == content.key
     val expanded = shownPhase == IslandPhase.EXPANDED || detail
 
     // Never wider than the free room between the top bar's side elements (readable minimum aside).
@@ -247,8 +274,8 @@ fun NotificationIsland(
 
     if (detail) {
         // A touch anywhere outside the open preview collapses it (and doesn't reach what's below).
-        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onPress = { detailId = null }) })
-        BackHandler { detailId = null }
+        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures(onPress = { detailKey = null }) })
+        BackHandler { detailKey = null }
     }
 
     Box(
@@ -270,7 +297,7 @@ fun NotificationIsland(
                     onDragEnd = {
                         if ((if (atBottom) dragY else -dragY) > 24.dp.toPx()) {
                             // Swiping a preview only closes it; swiping the pill hides it.
-                            if (detail) detailId = null else swipedAwayId = content.id
+                            if (detail) detailKey = null else swipedAwayIds = (swipedAwayIds + content.id).toList().takeLast(MAX_SWIPED).toSet()
                             dismissed.complete(Unit)
                         }
                         dragY = 0f
@@ -282,10 +309,10 @@ fun NotificationIsland(
                 // First tap opens the full preview; a tap on the preview opens the app.
                 if (detail) {
                     scope.launch { content.onOpen() }
-                    detailId = null
+                    detailKey = null
                     dismissed.complete(Unit)
                 } else {
-                    detailId = content.id
+                    detailKey = content.key
                 }
             },
     ) {
@@ -300,7 +327,11 @@ fun NotificationIsland(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (content.appIcon != null) Image(content.appIcon, contentDescription = null, modifier = Modifier.size(24.dp))
+                    if (content.indicator == IslandIndicator.ROUTE && content.avatar != null) {
+                        TurnArrow(content.avatar, 32.dp)
+                    } else if (content.appIcon != null) {
+                        Image(content.appIcon, contentDescription = null, modifier = Modifier.size(24.dp))
+                    }
                     Text(
                         text = listOf(content.title, content.text).filter { it.isNotBlank() }.joinToString(stringResource(R.string.separator)).ifBlank { content.appName },
                         style = MaterialTheme.typography.labelLarge,
@@ -322,7 +353,9 @@ fun NotificationIsland(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     val leading = content.avatar ?: content.appIcon
-                    if (leading != null) {
+                    if (content.indicator == IslandIndicator.ROUTE && content.avatar != null) {
+                        TurnArrow(content.avatar, 64.dp)
+                    } else if (leading != null) {
                         Image(
                             bitmap = leading,
                             contentDescription = null,
@@ -374,6 +407,8 @@ fun NotificationIsland(
                     // Capped and clipped, not scrollable: the full notification is one more tap away.
                     Box(Modifier.fillMaxWidth().heightIn(max = DETAIL_MAX_HEIGHT).padding(start = 18.dp, end = 18.dp, bottom = 16.dp)) {
                         when {
+                            content.indicator == IslandIndicator.ROUTE && content.sbn != null && content.content != null ->
+                                RouteDetail(content.sbn, content.content)
                             content.sbn != null && content.content != null ->
                                 NotificationDetail(content.sbn, content.content, Color.White.copy(alpha = 0.75f), dark = true)
                             content.indicator == IslandIndicator.MEDIA -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -384,6 +419,41 @@ fun NotificationIsland(
                 }
             }
         }
+    }
+}
+
+/** The app's arrow for the next turn, on the same color as in the navigation card: it may be dark. */
+@Composable
+private fun TurnArrow(arrow: ImageBitmap, size: Dp) {
+    Image(
+        bitmap = arrow,
+        contentDescription = null,
+        modifier = Modifier
+            .size(size)
+            .clip(RoundedCornerShape(size / 4))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .padding(size / 10),
+    )
+}
+
+/** Open route: the whole instruction, the arrival and the app's buttons (the distance is in the header). */
+@Composable
+private fun RouteDetail(sbn: StatusBarNotification, content: NotificationContent) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (content.title.isBlank() && content.text.isBlank()) {
+            // Only a view of its own, which is inflated once: a new one per update.
+            key(sbn.postTime) { NativeNotificationView(sbn, dark = true) }
+        } else {
+            if (content.text.isNotBlank()) {
+                Text(content.text, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+            val arrival = sbn.notification.extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString().orEmpty()
+            if (arrival.isNotBlank()) {
+                Text(arrival, style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            content.progress?.let { ProgressBar(it) }
+        }
+        if (content.actions.isNotEmpty()) ActionsRow(content.actions)
     }
 }
 
@@ -406,7 +476,10 @@ private class IslandItem(
     /** Notification behind it and its content, for the full preview (`null` for music). */
     val sbn: StatusBarNotification? = null,
     val content: NotificationContent? = null,
-)
+) {
+    fun withId(id: String) =
+        IslandItem(key, id, appName, label, appIcon, avatar, title, text, picture, onOpen, indicator, sbn, content)
+}
 
 /** Level meter for music; a softly pulsing dot for a call (green) or a notification. */
 @Composable
@@ -444,6 +517,12 @@ private fun Context.toIslandItem(
         sbn = sbn,
         content = c,
     )
+}
+
+/** The route's current turn: updates of the distance keep its id, so they don't alert again. */
+private fun Context.toRouteItem(sbn: StatusBarNotification): IslandItem {
+    val item = toIslandItem(sbn, IslandIndicator.ROUTE, R.string.nav_navigating)
+    return item.withId(ROUTE_ID + RouteStep.id(item.title, item.text))
 }
 
 private fun Context.toIslandItem(track: NowPlaying): IslandItem {

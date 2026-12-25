@@ -340,7 +340,8 @@ internal fun NotificationDetail(
                 text = content.detail.ifBlank { content.text },
                 style = MaterialTheme.typography.bodyMedium,
                 color = textColor,
-                maxLines = 8,
+                // The island's height is capped: with a picture, long text would push the buttons out.
+                maxLines = if (dark && content.picture != null) 4 else 8,
                 overflow = TextOverflow.Ellipsis,
             )
             if (content.picture != null) {
@@ -439,7 +440,7 @@ private fun android.os.Bundle.progress(): NotificationProgress? {
  * shade (includes the app's custom views, scoreboards, trips, ProgressStyle…).
  */
 @Composable
-private fun NativeNotificationView(sbn: StatusBarNotification, dark: Boolean) {
+internal fun NativeNotificationView(sbn: StatusBarNotification, dark: Boolean) {
     // Android colors the template for the system theme (in the posting app's context, so it
     // can't be recolored): on a dark surface with a light system theme it gets a light card.
     val card = dark && !isSystemInDarkTheme()
@@ -462,7 +463,7 @@ private fun NativeNotificationView(sbn: StatusBarNotification, dark: Boolean) {
 }
 
 @Composable
-private fun ProgressBar(p: NotificationProgress) {
+internal fun ProgressBar(p: NotificationProgress) {
     if (p.indeterminate) {
         androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
     } else {
@@ -475,7 +476,7 @@ private fun ProgressBar(p: NotificationProgress) {
 
 /** The app's action buttons (sending their PendingIntent is equivalent to tapping them in the shade). */
 @Composable
-private fun ActionsRow(actions: List<NotificationAction>) {
+internal fun ActionsRow(actions: List<NotificationAction>) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         actions.forEach { action ->
             androidx.compose.material3.FilledTonalButton(onClick = { runCatching { action.intent?.send() } }) {

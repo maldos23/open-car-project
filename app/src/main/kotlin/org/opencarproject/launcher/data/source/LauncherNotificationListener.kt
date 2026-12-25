@@ -4,6 +4,8 @@ import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -52,7 +54,17 @@ class LauncherNotificationListener : NotificationListenerService() {
         // list (a binder call) on every progress update would be wasteful.
         active[sbn.key] = sbn
         publish()
-        if (!sbn.isUserFacing()) return
+        if (sbn.isGroupSummary()) {
+            // Apps post the summary just before its notifications: only one still alone alerts.
+            main.postDelayed({ if (active[sbn.key] === sbn && sbn.isUserFacing()) alert(sbn) }, LONE_SUMMARY_MS)
+        } else if (sbn.isUserFacing()) {
+            alert(sbn)
+        }
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+
+    private fun alert(sbn: StatusBarNotification) {
         // Only new ones alert, or updated ones that don't request "alert only once"
         // (so a download progress or an edited chat doesn't pop on every change).
         val isNew = alerted.add(sbn.key)
@@ -73,12 +85,26 @@ class LauncherNotificationListener : NotificationListenerService() {
 
     private fun publish() {
         // "Ongoing" ones (music, navigation) already have their own module. Group summaries
-        // (e.g. the "ranker_group" Android creates when bundling several from one app) carry no content.
+        // (e.g. the "ranker_group" Android creates when bundling several from one app) repeat their
+        // notifications, except when an app (some news ones) posts nothing but the summary.
         _notifications.value = active.values.filter { it.isUserFacing() }.sortedByDescending { it.postTime }
         // Google Maps / Waze don't share their route; their guidance notification is the only public data.
         val ongoing = active.values.filter { it.isOngoing }
-        _navigation.value = NAVIGATION_PACKAGES.firstNotNullOfOrNull { pkg -> ongoing.firstOrNull { it.packageName == pkg } }
+        _navigation.value = NAVIGATION_PACKAGES.firstNotNullOfOrNull { pkg ->
+            val own = ongoing.filter { it.packageName == pkg }
+            own.firstOrNull { it.isGuidance() } ?: own.firstOrNull { it.notification.category != Notification.CATEGORY_PROGRESS }
+        } ?: ongoing.firstOrNull { it.isGuidance() }
         _call.value = ongoing.firstOrNull { it.notification.category == Notification.CATEGORY_CALL }
+    }
+
+    /** Notifications shown to the user (neither "ongoing" nor summaries of others). */
+    private fun StatusBarNotification.isUserFacing(): Boolean = !isOngoing && (!isGroupSummary() || isLoneSummary())
+
+    /** A summary with something to say and no notification of its group behind it. */
+    private fun StatusBarNotification.isLoneSummary(): Boolean {
+        val extras = notification.extras
+        val hasContent = listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT).any { !extras.getCharSequence(it).isNullOrBlank() }
+        return hasContent && active.values.none { it.key != key && it.groupKey == groupKey }
     }
 
     companion object {
@@ -106,9 +132,12 @@ class LauncherNotificationListener : NotificationListenerService() {
             }
         }
 
-        /** Notifications shown to the user (neither "ongoing" nor group summaries). */
-        private fun StatusBarNotification.isUserFacing(): Boolean =
-            !isOngoing && notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
+        /** How long a group summary waits for its notifications before it alerts by itself. */
+        private const val LONE_SUMMARY_MS = 500L
+
+        private fun StatusBarNotification.isGroupSummary(): Boolean = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+
+        private fun StatusBarNotification.isGuidance(): Boolean = notification.category == Notification.CATEGORY_NAVIGATION
 
         /** Keys that already alerted, so the island isn't repeated on every update. */
         private val alerted = mutableSetOf<String>()
