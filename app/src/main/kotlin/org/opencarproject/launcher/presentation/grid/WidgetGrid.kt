@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import org.opencarproject.launcher.core.model.CatalogItemKind
 import org.opencarproject.launcher.core.model.Cell
 import org.opencarproject.launcher.core.model.DragPhase
 import org.opencarproject.launcher.core.model.GridSpec
@@ -48,6 +49,7 @@ import org.opencarproject.launcher.core.model.LauncherUiState
 import org.opencarproject.launcher.core.model.LayoutMode
 import org.opencarproject.launcher.core.model.PlacedItem
 import org.opencarproject.launcher.core.pure.GridMath
+import org.opencarproject.launcher.core.pure.MissingApps
 import org.opencarproject.launcher.core.ui.theme.Dimens
 import org.opencarproject.launcher.data.widget.LauncherAppWidgetHost
 import org.opencarproject.launcher.presentation.launcher.LauncherViewModel
@@ -70,6 +72,8 @@ fun WidgetGrid(
     widgetHost: LauncherAppWidgetHost?,
     viewModel: LauncherViewModel,
     modifier: Modifier = Modifier,
+    /** Shortcuts whose app is gone (see [MissingApps]). */
+    missingApps: Set<String> = emptySet(),
 ) {
     val view = LocalView.current
     BoxWithConstraints(
@@ -156,6 +160,7 @@ fun WidgetGrid(
                     layoutMode = state.layoutMode,
                     lifted = moving || resizing,
                     invalid = invalid && (moving || resizing),
+                    missing = item.kind == CatalogItemKind.APP && item.componentKey in missingApps,
                     onDragOffset = { dragOffset = it },
                     widgetHost = widgetHost,
                     viewModel = viewModel,

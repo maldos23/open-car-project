@@ -135,6 +135,10 @@ class LauncherViewModel(
     private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 2)
     val messages: SharedFlow<Int> = _messages.asSharedFlow()
 
+    /** Shortcut ("package/activity") that was tapped but can't be opened: the screen offers to remove it. */
+    private val _brokenShortcut = MutableStateFlow<String?>(null)
+    val brokenShortcut: StateFlow<String?> = _brokenShortcut.asStateFlow()
+
     /** Emitted when Home is pressed with the launcher already open: the screen returns to the desktop. */
     private val _homePressed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val homePressed: SharedFlow<Unit> = _homePressed.asSharedFlow()
@@ -160,6 +164,7 @@ class LauncherViewModel(
      */
     fun onHomePressed() {
         interaction.update { it.idle().copy(layoutMode = LayoutMode.NORMAL, panelState = PanelState.CLOSED) }
+        _brokenShortcut.value = null
         _homePressed.tryEmit(Unit)
     }
 
@@ -376,12 +381,35 @@ class LauncherViewModel(
     fun onTapItem(item: PlacedItem) {
         if (interaction.value.layoutMode != LayoutMode.NORMAL) return
         if (item.kind == CatalogItemKind.APP) {
-            launchApp(item.componentKey)
+            onLaunchApp(item.componentKey)
         }
     }
 
-    /** Opens an app from the app drawer. */
-    fun onLaunchApp(componentKey: String) = launchApp(componentKey)
+    /** Opens an app; if it can't be (uninstalled, disabled…), offers to remove its shortcuts or, without any, says so. */
+    fun onLaunchApp(componentKey: String) {
+        if (launchApp(componentKey)) return
+        val current = settings.value
+        val hasShortcut = componentKey in current.dockLeftApps || componentKey in current.dockRightApps ||
+            layout.value.items.any { it.isShortcutTo(componentKey) }
+        if (hasShortcut) _brokenShortcut.value = componentKey else _messages.tryEmit(R.string.app_missing)
+    }
+
+    fun onBrokenShortcutDismiss() {
+        _brokenShortcut.value = null
+    }
+
+    /** Removes the shortcuts to an app that is gone, from the home screen and both sides of the bar. */
+    fun onBrokenShortcutRemove() {
+        val key = _brokenShortcut.value ?: return
+        _brokenShortcut.value = null
+        mutateLayout { current ->
+            current.items.firstOrNull { it.isShortcutTo(key) }?.let { removeItem(current, it.id) }
+        }
+        val inDock = settings.value.let { key in it.dockLeftApps || key in it.dockRightApps }
+        if (inDock) onSettingsChange { it.copy(dockLeftApps = it.dockLeftApps - key, dockRightApps = it.dockRightApps - key) }
+    }
+
+    private fun PlacedItem.isShortcutTo(key: String) = kind == CatalogItemKind.APP && componentKey == key
 
     /** Invokes the voice assistant (Google Assistant). */
     fun onLaunchAssistant() = launchAssistant()

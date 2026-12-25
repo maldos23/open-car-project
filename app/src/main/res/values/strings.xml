@@ -48,6 +48,9 @@
     <string name="edit_done">Finish editing</string>
     <string name="grid_no_space">There\'s no room on the grid. Remove or shrink something first.</string>
     <string name="widget_unavailable">That widget is no longer available.</string>
+    <string name="app_missing">App not available</string>
+    <string name="app_missing_desc">It may have been uninstalled or disabled. Remove its shortcuts from the home screen and the bar?</string>
+    <string name="app_missing_remove">Remove</string>
     <!-- Shown in the speedometer when location permission is missing; tap to grant it. -->
     <string name="speed_needs_gps">GPS</string>
     <!-- Speed and its unit, read aloud by screen readers. -->
