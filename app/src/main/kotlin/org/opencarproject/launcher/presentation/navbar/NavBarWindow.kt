@@ -169,6 +169,12 @@ internal class NavBarWindow(private val service: AccessibilityService) {
             NavCommand.HOME -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
             NavCommand.RECENTS -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
             NavCommand.SPLIT_SCREEN -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
+            // Recents twice, as a double tap on Android's own button: opens the app used before.
+            NavCommand.PREVIOUS_APP -> scope?.launch {
+                service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
+                delay(RECENTS_TWICE_MS)
+                service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
+            }
             NavCommand.NOTIFICATIONS -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
             NavCommand.QUICK_SETTINGS -> service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
             NavCommand.ASSISTANT -> if (!service.openAssistant()) {
@@ -232,5 +238,6 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         const val NAV_MODE_GESTURES = 2
         const val ENTER_MS = 220
         const val EXIT_MS = 140
+        const val RECENTS_TWICE_MS = 250L
     }
 }

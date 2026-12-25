@@ -2,6 +2,7 @@ package org.opencarproject.launcher.core.pure
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.opencarproject.launcher.core.model.NavBarAlign
 
@@ -28,6 +29,16 @@ class NavBarMathTest {
         assertEquals(694, bottom(apps = 694)) // Full-screen app: only the strip is left, no buttons.
         assertEquals(720, bottom(apps = 672)) // The strip could not be reserved.
         assertEquals(720, bottom(apps = 672, reserved = 0))
+    }
+
+    @Test
+    fun `buttons follow a swipe with growing resistance`() {
+        assertEquals(0f, NavBarMath.rubberBand(0f, 40f), 0f)
+        val near = NavBarMath.rubberBand(20f, 40f)
+        val far = NavBarMath.rubberBand(400f, 40f)
+        assertTrue(near > 10f && near < 20f)
+        assertTrue(far > near && far <= 40f)
+        assertEquals(-near, NavBarMath.rubberBand(-20f, 40f), 0f)
     }
 
     private fun offsets(align: NavBarAlign, count: Int = 3, length: Float = 1200f, slot: Float = 100f) =

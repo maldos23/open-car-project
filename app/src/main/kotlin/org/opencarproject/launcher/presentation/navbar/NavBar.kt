@@ -12,8 +12,11 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -31,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +54,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
@@ -68,9 +73,10 @@ import org.opencarproject.launcher.core.model.NavBarBackground
 import org.opencarproject.launcher.core.model.NavExtraButton
 import org.opencarproject.launcher.core.pure.AccentPalette
 import org.opencarproject.launcher.core.pure.NavBarMath
+import kotlin.math.abs
 
 /** What the bar asks the system to do. */
-enum class NavCommand { BACK, HOME, RECENTS, ASSISTANT, SPLIT_SCREEN, NOTIFICATIONS, QUICK_SETTINGS }
+enum class NavCommand { BACK, HOME, RECENTS, ASSISTANT, SPLIT_SCREEN, NOTIFICATIONS, QUICK_SETTINGS, PREVIOUS_APP }
 
 /** A button of the navigation bar: its name, what a tap does and, for some, what holding it does. */
 enum class NavAction(val label: Int, val tap: NavCommand, val holdLabel: Int? = null, val hold: NavCommand? = null) {
@@ -111,6 +117,9 @@ private const val IDLE_MS = 5_000L
 /** Still over 3:1 against the bar with either ink. */
 private const val IDLE_ALPHA = 0.5f
 
+/** Long enough not to be taken for a clumsy tap. */
+private val SWIPE = 96.dp
+
 private const val TAP_MS = 110
 private const val COLOR_MS = 350
 private const val APPEAR_MS = 240
@@ -150,6 +159,19 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
     }
     // Fades slowly, so it goes unnoticed, and wakes at once under the finger.
     val light by animateFloatAsState(if (idle) IDLE_ALPHA else 1f, tween(if (idle) 900 else 100), label = "light")
+    // A swipe along the bar goes back to the previous app; the buttons follow the finger a little.
+    val view = LocalView.current
+    val scope = rememberCoroutineScope()
+    val pull = remember { Animatable(0f) }
+    var dragged by remember { mutableFloatStateOf(0f) }
+    val swipePx = with(LocalDensity.current) { SWIPE.toPx() }
+    val drag = rememberDraggableState { delta ->
+        val before = abs(dragged) >= swipePx
+        dragged += delta
+        // A tick where letting go starts to count.
+        if (abs(dragged) >= swipePx != before) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        scope.launch { pull.snapTo(NavBarMath.rubberBand(dragged, swipePx / 3)) }
+    }
     BoxWithConstraints(
         modifier
             .fillMaxSize()
@@ -157,28 +179,40 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
             // Only watches: the buttons still get every touch.
             .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); touches++ } },
     ) {
+        val swipe = Modifier.draggable(
+            drag,
+            if (maxHeight > maxWidth) Orientation.Vertical else Orientation.Horizontal,
+            onDragStarted = { dragged = 0f },
+            onDragStopped = {
+                if (abs(dragged) >= swipePx) onCommand(NavCommand.PREVIOUS_APP)
+                pull.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+            },
+        )
         // On a side bar back stays at the bottom, the nearest to the hand, as on Android's.
         val vertical = maxHeight > maxWidth
         val buttons = buttonsOf(settings).let { if (settings.navBackOnRight != vertical) it.reversed() else it }
         val length = if (vertical) maxHeight.value else maxWidth.value
         val slot = NavBarMath.slot(buttons.size, length, settings.navIconSize.slotDp.toFloat())
-        buttons.forEachIndexed { index, action ->
-            key(action) {
-                // One after another when the bar appears.
-                val appear = remember { Animatable(0f) }
-                LaunchedEffect(Unit) { appear.animateTo(1f, tween(APPEAR_MS, delayMillis = index * APPEAR_STEP_MS)) }
-                // Glides to its new place when the order, the position or the size changes.
-                val at by animateDpAsState(
-                    NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp,
-                    spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
-                    label = "at",
-                )
-                val place = if (vertical) Modifier.offset { IntOffset(0, at.roundToPx()) }.fillMaxWidth().height(slot.dp)
-                else Modifier.offset { IntOffset(at.roundToPx(), 0) }.fillMaxHeight().width(slot.dp)
-                NavButton(action, settings, state, ink, place.graphicsLayer {
-                    alpha = appear.value * light
-                    translationY = (1f - appear.value) * 10.dp.toPx()
-                }, onCommand)
+        Box(Modifier.fillMaxSize().then(swipe)) {
+            buttons.forEachIndexed { index, action ->
+                key(action) {
+                    // One after another when the bar appears.
+                    val appear = remember { Animatable(0f) }
+                    LaunchedEffect(Unit) { appear.animateTo(1f, tween(APPEAR_MS, delayMillis = index * APPEAR_STEP_MS)) }
+                    // Glides to its new place when the order, the position or the size changes.
+                    val at by animateDpAsState(
+                        NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp,
+                        spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
+                        label = "at",
+                    )
+                    val place = if (vertical) Modifier.offset { IntOffset(0, at.roundToPx()) }.fillMaxWidth().height(slot.dp)
+                    else Modifier.offset { IntOffset(at.roundToPx(), 0) }.fillMaxHeight().width(slot.dp)
+                    NavButton(action, settings, state, ink, place.graphicsLayer {
+                        alpha = appear.value * light
+                        translationX = if (vertical) 0f else pull.value
+                        translationY = (1f - appear.value) * 10.dp.toPx() + if (vertical) pull.value else 0f
+                    }, onCommand)
+                }
             }
         }
     }

@@ -1,6 +1,9 @@
 package org.opencarproject.launcher.core.pure
 
 import org.opencarproject.launcher.core.model.NavBarAlign
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.sign
 
 /** Where the system's navigation bar is, in display pixels. */
 data class NavBarBounds(val x: Int, val y: Int, val width: Int, val height: Int)
@@ -31,6 +34,10 @@ object NavBarMath {
         val applied = reserved > 0 && (gap == reserved || gap >= reserved + barHeight)
         return if (applied) displayHeight - reserved else displayHeight
     }
+
+    /** How far the buttons follow a finger that moved [distance]: less and less, never past [limit]. */
+    fun rubberBand(distance: Float, limit: Float): Float =
+        if (limit <= 0f) 0f else sign(distance) * limit * (1f - exp(-abs(distance) / limit))
 
     /** Length each of [count] buttons takes in a bar [length] long: [wanted], or less if they don't fit. */
     fun slot(count: Int, length: Float, wanted: Float): Float = minOf(wanted, length / count.coerceAtLeast(1))
