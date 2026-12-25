@@ -52,6 +52,7 @@ import org.opencarproject.launcher.data.source.SettingsDataSource
 import org.opencarproject.launcher.presentation.common.OverlayOwner
 import org.opencarproject.launcher.presentation.common.localized
 import org.opencarproject.launcher.presentation.widget.ClimateOverlay
+import org.opencarproject.launcher.presentation.widget.FloatingIsland
 import org.opencarproject.launcher.presentation.widget.StartupOverlay
 
 /**
@@ -88,6 +89,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
         checkLock()
         scope = MainScope().apply {
             launch { LauncherNotificationListener.notifications.collect { all -> state.update { it.copy(unread = all.isNotEmpty()) } } }
+            launch { FloatingIsland.launcherVisible.collect { home -> state.update { it.copy(homeInFront = home) } } }
             launch { SettingsDataSource(service).settingsFlow.collect { settings.value = it } }
             launch {
                 combine(settings, bounds, locked, StartupOverlay.covering) { s, b, locked, covered -> s to b.takeUnless { locked || covered } }.collectLatest { (s, b) ->

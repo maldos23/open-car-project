@@ -24,10 +24,11 @@ import org.opencarproject.launcher.core.model.NavIconStyle
 
 /**
  * Navigation icons drawn on a 24-unit grid, all with the same rounded stroke. [tap] goes 0..1..0
- * after a tap and is read while drawing, so the animation never recomposes the bar.
+ * after a tap and [lit] is 1 while home is in front; both are read while drawing, so the animations
+ * never recompose the bar.
  */
 @Composable
-internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modifier: Modifier = Modifier, tap: () -> Float = { 0f }) {
+internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modifier: Modifier = Modifier, tap: () -> Float = { 0f }, lit: () -> Float = { 0f }) {
     val icon = when (action) {
         NavAction.NOTIFICATIONS -> if (style == NavIconStyle.SOLID) Icons.Rounded.Notifications else Icons.Outlined.Notifications
         NavAction.QUICK_SETTINGS -> Icons.Rounded.Tune
@@ -39,7 +40,7 @@ internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modi
         when (action) {
             // Leans towards where it goes.
             NavAction.BACK -> translate(left = -4f * u * tap()) { back(style, color) }
-            NavAction.HOME -> home(style, color, tap())
+            NavAction.HOME -> home(style, color, tap(), lit())
             NavAction.RECENTS -> recents(style, color, tap())
             else -> Unit // Drawn as an icon above.
         }
@@ -64,15 +65,18 @@ private fun DrawScope.back(style: NavIconStyle, color: Color) {
     drawPath(arrow, color, style = line(if (solid) 3f else 2f))
 }
 
-/** Lights up from the middle on a tap; the solid and minimal ones swell instead. */
-private fun DrawScope.home(style: NavIconStyle, color: Color, tap: Float) = when (style) {
+/** Lights up from the middle on a tap, and stays lit at home; the solid and minimal ones swell on a tap. */
+private fun DrawScope.home(style: NavIconStyle, color: Color, tap: Float, lit: Float) = when (style) {
     NavIconStyle.LINE -> {
         drawCircle(color, radius = 7f * u, style = line())
-        drawCircle(color, radius = (4.5f * tap).coerceAtLeast(0f) * u)
+        drawCircle(color, radius = (3.5f * lit + (4.5f - 3f * lit) * tap).coerceAtLeast(0f) * u)
     }
-    NavIconStyle.SOLID -> drawCircle(color, radius = (8f + 2f * tap) * u)
+    NavIconStyle.SOLID -> {
+        drawCircle(color, radius = (8f - 2.5f * lit + 2f * tap) * u)
+        drawCircle(color, radius = 9f * u, style = line(1.5f), alpha = lit)
+    }
     NavIconStyle.MINIMAL -> {
-        val half = (8f + 3f * tap) * u
+        val half = (8f + 2f * lit + 2f * tap) * u
         drawRoundRect(color, Offset(center.x - half, 10f * u), Size(half * 2, 4f * u), CornerRadius(2f * u))
     }
 }

@@ -95,6 +95,8 @@ data class NavBarState(
     val keyboardOpen: Boolean = false,
     /** Notifications are waiting: a dot on their button. */
     val unread: Boolean = false,
+    /** The launcher is in front: the home icon stays lit. */
+    val homeInFront: Boolean = false,
 )
 
 /** Without a touch for this long the icons dim (if set). */
@@ -195,6 +197,7 @@ private fun NavButton(
     val hidesKeyboard = action == NavAction.BACK && state.keyboardOpen
     // The arrow turns down, to where the keyboard goes.
     val turn by animateFloatAsState(if (hidesKeyboard) -90f else 0f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow), label = "turn")
+    val lit by animateFloatAsState(if (action == NavAction.HOME && state.homeInFront) 1f else 0f, tween(300), label = "lit")
     val label = stringResource(if (hidesKeyboard) R.string.nav_hide_keyboard else action.label)
     val unread = stringResource(R.string.nav_unread)
     Box(
@@ -245,6 +248,7 @@ private fun NavButton(
                 ink,
                 Modifier.fillMaxSize().graphicsLayer { rotationZ = turn },
                 tap = { tap.value },
+                lit = { lit },
             )
             if (hasDot) Box(Modifier.align(Alignment.TopEnd).size(8.dp).background(MaterialTheme.colorScheme.error, CircleShape))
         }
