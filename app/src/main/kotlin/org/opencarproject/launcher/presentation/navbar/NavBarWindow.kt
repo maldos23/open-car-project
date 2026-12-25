@@ -1,6 +1,11 @@
 package org.opencarproject.launcher.presentation.navbar
 
 import android.accessibilityservice.AccessibilityService
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.graphics.Point
 import android.graphics.Rect
@@ -10,6 +15,7 @@ import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
@@ -41,6 +47,12 @@ internal class NavBarWindow(private val service: AccessibilityService) {
     /** The system's bar, `null` while it is hidden (a full-screen app). */
     private val bounds = MutableStateFlow<NavBarBounds?>(null)
 
+    /** The lock screen decides which buttons it allows: the system's own are left in view. */
+    private val locked = MutableStateFlow(false)
+    private val screen = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, intent: Intent) = checkLock()
+    }
+
     private var scope: CoroutineScope? = null
     private var probe: View? = null
     private var view: ComposeView? = null
@@ -48,10 +60,16 @@ internal class NavBarWindow(private val service: AccessibilityService) {
     private var language: AppLanguage? = null
 
     fun start() {
+        val filter = IntentFilter(Intent.ACTION_USER_PRESENT).apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        ContextCompat.registerReceiver(service, screen, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        checkLock()
         scope = MainScope().apply {
             launch { SettingsDataSource(service).settingsFlow.collect { settings.value = it } }
             launch {
-                combine(settings, bounds, StartupOverlay.covering) { s, b, covered -> s to b.takeUnless { covered } }.collect { (s, b) ->
+                combine(settings, bounds, locked, StartupOverlay.covering) { s, b, locked, covered -> s to b.takeUnless { locked || covered } }.collect { (s, b) ->
                     if (s.navBar) addProbe() else removeProbe()
                     if (s.navBar && b != null) show(b, s.appLanguage) else hide()
                 }
@@ -60,9 +78,14 @@ internal class NavBarWindow(private val service: AccessibilityService) {
     }
 
     fun stop() {
+        if (scope != null) service.unregisterReceiver(screen)
         scope?.cancel(); scope = null
         removeProbe()
         hide()
+    }
+
+    private fun checkLock() {
+        locked.value = service.getSystemService(KeyguardManager::class.java).isKeyguardLocked
     }
 
     private fun show(b: NavBarBounds, language: AppLanguage) {
