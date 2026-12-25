@@ -81,7 +81,7 @@ internal class NavBarWindow(private val service: AccessibilityService) {
             setViewTreeSavedStateRegistryOwner(lifecycle)
             setContent {
                 val current by settings.collectAsStateWithLifecycle()
-                LauncherTheme(themeMode = current.themeMode, accent = current.accentColor) { NavBar(::perform) }
+                LauncherTheme(themeMode = current.themeMode, accent = current.accentColor) { NavBar(current, ::perform) }
             }
         }
         if (runCatching { wm.addView(compose, p) }.isFailure) return lifecycle.destroy()

@@ -13,12 +13,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.opencarproject.launcher.R
+import org.opencarproject.launcher.core.model.BackgroundStyle
+import org.opencarproject.launcher.core.model.LauncherSettings
+import org.opencarproject.launcher.core.pure.AccentPalette
 
 /** What a button of the navigation bar does. */
 enum class NavAction(val label: Int) {
@@ -27,20 +32,28 @@ enum class NavAction(val label: Int) {
     RECENTS(R.string.nav_recents),
 }
 
-/** The launcher's navigation bar: three plain line icons on the theme's surface. */
+/** Same color as the launcher's flat background, or the theme's surface behind the other styles. */
 @Composable
-fun NavBar(onAction: (NavAction) -> Unit, modifier: Modifier = Modifier) {
+private fun barColor(settings: LauncherSettings): Color =
+    settings.backgroundColor?.takeIf { settings.background == BackgroundStyle.SOLID }?.let(::Color)
+        ?: MaterialTheme.colorScheme.surface
+
+/** The launcher's navigation bar: three plain line icons on the launcher's background color. */
+@Composable
+fun NavBar(settings: LauncherSettings, onAction: (NavAction) -> Unit, modifier: Modifier = Modifier) {
+    val background = barColor(settings)
+    val ink = Color(AccentPalette.legibleOn(background.toArgb()))
     Row(
-        modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        modifier.fillMaxSize().background(background),
         horizontalArrangement = Arrangement.spacedBy(48.dp, Alignment.CenterHorizontally),
     ) {
-        NavAction.entries.forEach { action -> NavButton(action) { onAction(action) } }
+        NavAction.entries.forEach { action -> NavButton(action, ink) { onAction(action) } }
     }
 }
 
 /** As tall as the bar and wide enough to hit without looking. */
 @Composable
-private fun NavButton(action: NavAction, onClick: () -> Unit) {
+private fun NavButton(action: NavAction, ink: Color, onClick: () -> Unit) {
     val label = stringResource(action.label)
     Box(
         Modifier
@@ -50,6 +63,6 @@ private fun NavButton(action: NavAction, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        NavGlyph(action, MaterialTheme.colorScheme.onSurface, Modifier.size(24.dp))
+        NavGlyph(action, ink, Modifier.size(24.dp))
     }
 }

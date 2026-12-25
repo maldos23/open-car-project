@@ -25,4 +25,11 @@ class AccentPaletteTest {
             assertTrue("tonal h=$hue dark=$dark", AccentPalette.contrast(t.secondaryContainer, t.onSecondaryContainer) >= 4.5)
         }
     }
+
+    @Test
+    fun `icons are legible on every launcher background`() {
+        for (background in listOf(0xFF000000, 0xFF0F2A1E, 0xFF808080, 0xFFF2F2F7, 0xFFFFEB3B).map { it.toInt() }) {
+            assertTrue(AccentPalette.contrast(AccentPalette.legibleOn(background), background) >= 4.0)
+        }
+    }
 }

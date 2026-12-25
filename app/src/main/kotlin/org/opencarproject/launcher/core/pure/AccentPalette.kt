@@ -65,6 +65,12 @@ object AccentPalette {
         return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
     }
 
+    /** The most legible of near-black and near-white over an opaque [background]. */
+    fun legibleOn(background: Int): Int = maxOf(INK_DARK, INK_LIGHT, compareBy { contrast(it, background) })
+
+    private const val INK_DARK = 0xFF171C20.toInt()
+    private const val INK_LIGHT = 0xFFDEE4EA.toInt()
+
     private fun luminance(argb: Int): Double {
         fun lin(channel: Int): Double {
             val c = channel / 255.0
