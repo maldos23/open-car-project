@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -28,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -159,15 +162,23 @@ fun NavBar(settings: LauncherSettings, state: NavBarState, onCommand: (NavComman
         val length = if (vertical) maxHeight.value else maxWidth.value
         val slot = NavBarMath.slot(buttons.size, length, settings.navIconSize.slotDp.toFloat())
         buttons.forEachIndexed { index, action ->
-            // One after another when the bar appears.
-            val appear = remember { Animatable(0f) }
-            LaunchedEffect(Unit) { appear.animateTo(1f, tween(APPEAR_MS, delayMillis = index * APPEAR_STEP_MS)) }
-            val at = NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp
-            val place = if (vertical) Modifier.offset(y = at).fillMaxWidth().height(slot.dp) else Modifier.offset(x = at).fillMaxHeight().width(slot.dp)
-            NavButton(action, settings, state, ink, place.graphicsLayer {
-                alpha = appear.value * light
-                translationY = (1f - appear.value) * 10.dp.toPx()
-            }, onCommand)
+            key(action) {
+                // One after another when the bar appears.
+                val appear = remember { Animatable(0f) }
+                LaunchedEffect(Unit) { appear.animateTo(1f, tween(APPEAR_MS, delayMillis = index * APPEAR_STEP_MS)) }
+                // Glides to its new place when the order, the position or the size changes.
+                val at by animateDpAsState(
+                    NavBarMath.offset(index, buttons.size, length, slot, settings.navBarAlign).dp,
+                    spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow),
+                    label = "at",
+                )
+                val place = if (vertical) Modifier.offset { IntOffset(0, at.roundToPx()) }.fillMaxWidth().height(slot.dp)
+                else Modifier.offset { IntOffset(at.roundToPx(), 0) }.fillMaxHeight().width(slot.dp)
+                NavButton(action, settings, state, ink, place.graphicsLayer {
+                    alpha = appear.value * light
+                    translationY = (1f - appear.value) * 10.dp.toPx()
+                }, onCommand)
+            }
         }
     }
 }
