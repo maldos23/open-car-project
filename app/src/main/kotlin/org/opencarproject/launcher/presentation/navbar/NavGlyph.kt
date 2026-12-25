@@ -40,7 +40,7 @@ internal fun NavGlyph(action: NavAction, style: NavIconStyle, color: Color, modi
             // Leans towards where it goes.
             NavAction.BACK -> translate(left = -4f * u * tap()) { back(style, color) }
             NavAction.HOME -> home(style, color, tap())
-            NavAction.RECENTS -> recents(style, color)
+            NavAction.RECENTS -> recents(style, color, tap())
             else -> Unit // Drawn as an icon above.
         }
     }
@@ -77,11 +77,24 @@ private fun DrawScope.home(style: NavIconStyle, color: Color, tap: Float) = when
     }
 }
 
-private fun DrawScope.recents(style: NavIconStyle, color: Color) = when (style) {
-    NavIconStyle.LINE ->
-        drawRoundRect(color, Offset(5.5f * u, 5.5f * u), Size(13f * u, 13f * u), CornerRadius(3.5f * u), style = line())
-    NavIconStyle.SOLID -> drawRoundRect(color, Offset(4.5f * u, 4.5f * u), Size(15f * u, 15f * u), CornerRadius(4f * u))
-    NavIconStyle.MINIMAL -> for (x in listOf(9f, 15f)) {
-        drawLine(color, Offset(x * u, 7f * u), Offset(x * u, 17f * u), strokeWidth = 2.5f * u, cap = StrokeCap.Round)
+/** Fans out like a stack of cards on a tap. */
+private fun DrawScope.recents(style: NavIconStyle, color: Color, tap: Float) {
+    val spread = 3f * tap
+    when (style) {
+        NavIconStyle.LINE -> {
+            fun card(shift: Float, alpha: Float) =
+                drawRoundRect(color, Offset((5.5f + shift) * u, 5.5f * u), Size(13f * u, 13f * u), CornerRadius(3.5f * u), style = line(), alpha = alpha)
+            if (tap > 0f) card(spread, alpha = 0.45f)
+            card(-spread, alpha = 1f)
+        }
+        NavIconStyle.SOLID -> {
+            fun card(shift: Float, alpha: Float) =
+                drawRoundRect(color, Offset((4.5f + shift) * u, 4.5f * u), Size(15f * u, 15f * u), CornerRadius(4f * u), alpha = alpha)
+            if (tap > 0f) card(spread, alpha = 0.45f)
+            card(-spread, alpha = 1f)
+        }
+        NavIconStyle.MINIMAL -> for (x in listOf(9f - spread, 15f + spread)) {
+            drawLine(color, Offset(x * u, 7f * u), Offset(x * u, 17f * u), strokeWidth = 2.5f * u, cap = StrokeCap.Round)
+        }
     }
 }
