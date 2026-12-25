@@ -96,10 +96,10 @@ git config core.hooksPath .githooks
 ## Versiones
 
 Los mantenedores preparan cada versión con una rama `release/X.Y.Z` (incremento de versión +
-CHANGELOG), la fusionan en `main`, crean la etiqueta `vX.Y.Z` y la fusionan de vuelta en
-`develop`. La etiqueta dispara el workflow Release, que compila el APK firmado y lo publica en
-GitHub Releases. Toda fusión en `main`, también las de hotfix, debe etiquetarse de inmediato: sin la
-etiqueta no se publica ningún APK. Las versiones siguen [SemVer](https://semver.org/); los cambios se registran en
+CHANGELOG), la fusionan en `main` y la fusionan de vuelta en `develop`. Toda fusión en `main`,
+también las de hotfix, dispara el workflow Release, que compila el APK firmado, crea la etiqueta
+`vX.Y.Z` a partir de `versionName` y lo publica en GitHub Releases, así que cada una necesita una
+versión nueva. Las versiones siguen [SemVer](https://semver.org/); los cambios se registran en
 [CHANGELOG.md](CHANGELOG.md) (en inglés).
 
 ## Antes de abrir un PR

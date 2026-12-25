@@ -32,8 +32,9 @@ Architecture, manual DI in `di/AppContainer`. Root package `org.opencarproject.l
   commits, PR bodies, docs or code — the repo is public. `check-commit-msg.sh` rejects them.
 - Update `CHANGELOG.md` (`Unreleased`) for user-visible changes.
 - Don't push, tag, open PRs or change GitHub settings unless the user asked for it.
-- **Every merge into `main` gets a tag:** being asked to take something to `main` includes creating and
-  pushing `vX.Y.Z` on the merge commit and merging back into `develop`; no need to ask again.
+- **Every merge into `main` gets a tag:** `release.yml` creates `vX.Y.Z` from `versionName` and publishes
+  the APK. Being asked to take something to `main` includes bumping the version, checking that the tag
+  and release appeared, and merging back into `develop`; no need to ask again.
 
 ## Verify your work
 
