@@ -6,12 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-26
+
 ### Added
 
 - **Undo when removing:** after taking a card, widget or shortcut off the home screen or the bar, a
   message lets you put it back where it was for 6 seconds. Widgets keep their configuration
 - **Clear notifications:** each one that can be dismissed has a button to clear it, with "Clear all"
   when there are several and 5 seconds to undo
+
+### Screenshots
+
+**Undo when removing:** the message appears just above the bar for 6 seconds.
+
+![Message above the bar offering to undo after removing a card](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.31.0/undo-removal.png)
+
+**Clear notifications:** one by one with the x, or all at once; the ones that can't be dismissed stay.
+
+![Notifications with a clear button on each, and the undo after clearing one](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.31.0/clear-notifications.png)
 
 ## [0.30.0] - 2026-12-25
 
@@ -998,7 +1010,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.30.0...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.31.0...develop
+[0.31.0]: https://github.com/maldos23/open-car-project/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/maldos23/open-car-project/compare/v0.29.2...v0.30.0
 [0.29.2]: https://github.com/maldos23/open-car-project/compare/v0.29.1...v0.29.2
 [0.29.1]: https://github.com/maldos23/open-car-project/compare/v0.29.0...v0.29.1
