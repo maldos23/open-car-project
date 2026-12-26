@@ -61,6 +61,15 @@ data class PlacedItem(
     }
 }
 
+/** Something just removed that can still be put back. */
+sealed interface Removal {
+    /** A card, with the cell and size it had. */
+    data class Card(val item: PlacedItem) : Removal
+
+    /** A shortcut of the bottom bar, with the position it had on its [side]. */
+    data class DockShortcut(val side: DockSide, val componentKey: String, val index: Int) : Removal
+}
+
 /** Launcher settings (persisted separately from the layout). */
 data class LauncherSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -228,6 +237,12 @@ data class LayoutDefinition(
     val grid: GridSpec = GridSpec(columns = 6, rows = 4),
     val items: List<PlacedItem> = emptyList(),
     val columnScale: Int = 1,
+    /**
+     * Widgets taken off the home screen that can still be put back: their `appWidgetId`s are kept
+     * until the undo expires. Saved with the layout so that, if the process dies meanwhile, the next
+     * start releases them.
+     */
+    val removedWidgetIds: List<Int> = emptyList(),
 ) {
     /** Converts a whole-cell layout to half cells (idempotent). */
     fun toFineColumns(): LayoutDefinition {

@@ -1,5 +1,7 @@
 package org.opencarproject.launcher.presentation
 
+import org.opencarproject.launcher.domain.usecase.ReleaseRemovedWidgets
+import org.opencarproject.launcher.domain.usecase.RestoreItem
 import org.opencarproject.launcher.domain.usecase.UpdateSettings
 import org.opencarproject.launcher.domain.usecase.ObserveSettings
 import org.opencarproject.launcher.domain.usecase.ChangeGridSize
@@ -168,7 +170,9 @@ class DragGestureTest {
             addItem = AddItem(host, layoutRepo),
             addBoundWidget = AddBoundWidget(layoutRepo),
             deleteWidgetId = DeleteWidgetId(host),
-            removeItem = RemoveItem(host, layoutRepo),
+            removeItem = RemoveItem(layoutRepo),
+            restoreItem = RestoreItem(layoutRepo),
+            releaseRemovedWidgets = ReleaseRemovedWidgets(host, layoutRepo),
             moveItem = MoveItem(layoutRepo),
             resizeItem = ResizeItem(layoutRepo),
             launchApp = LaunchApp(host),

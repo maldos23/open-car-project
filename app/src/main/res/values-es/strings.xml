@@ -2,6 +2,7 @@
     <string name="close">Cerrar</string>
     <string name="add">Agregar</string>
     <string name="delete">Eliminar</string>
+    <string name="undo">Deshacer</string>
     <string name="option_system">Sistema</string>
     <string name="option_auto">Automático</string>
     <string name="notifications">Notificaciones</string>
@@ -39,6 +40,8 @@
     <string name="dock_remove">Quitar de la barra</string>
     <string name="edit_done">Terminar edición</string>
     <string name="grid_no_space">No hay espacio en la cuadrícula. Quita o achica algo primero.</string>
+    <string name="removed_from_home">Quitado de la pantalla de inicio</string>
+    <string name="removed_from_bar">Quitado de la barra</string>
     <string name="widget_unavailable">Ese widget ya no está disponible.</string>
     <string name="layout_locked">La pantalla de inicio está bloqueada. Desbloquéala en Configuración.</string>
     <string name="app_missing">App no disponible</string>
@@ -252,6 +255,13 @@
     <string name="notification_access_grant">Conceder acceso</string>
     <string name="notifications_access_prompt">Permite el acceso a notificaciones para verlas aquí</string>
     <string name="notifications_empty">Sin notificaciones</string>
+    <string name="notifications_clear_all">Borrar todo</string>
+    <string name="notification_clear">Borrar notificación</string>
+    <plurals name="notifications_cleared">
+        <item quantity="one">%d borrada</item>
+        <item quantity="many">%d borradas</item>
+        <item quantity="other">%d borradas</item>
+    </plurals>
     <string name="collapse">Contraer</string>
     <string name="expand">Expandir</string>
     <string name="island_now">ahora</string>

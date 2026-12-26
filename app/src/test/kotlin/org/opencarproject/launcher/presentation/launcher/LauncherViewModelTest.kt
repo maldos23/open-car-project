@@ -1,5 +1,10 @@
 package org.opencarproject.launcher.presentation.launcher
 
+import java.io.IOException
+import org.opencarproject.launcher.core.model.DockSide
+import org.opencarproject.launcher.core.model.GridSpec
+import org.opencarproject.launcher.domain.usecase.ReleaseRemovedWidgets
+import org.opencarproject.launcher.domain.usecase.RestoreItem
 import org.opencarproject.launcher.R
 import org.opencarproject.launcher.core.model.CatalogItem
 import org.opencarproject.launcher.core.model.CatalogItemKind
@@ -60,12 +65,19 @@ private class SlowLayoutRepository(initial: LayoutDefinition) : LayoutRepository
 /** The one app that can't be opened. */
 private const val GONE = "pkg/gone"
 
-private object NoopHost : WidgetHostGateway {
+private open class NoopHost : WidgetHostGateway {
     override fun allocateAppWidgetId() = 1
     override fun bindWidgetIfAllowed(appWidgetId: Int, provider: String) = true
     override fun deleteWidget(appWidgetId: Int) = Unit
     override fun launchApp(component: String) = component != GONE
     override fun launchAssistant() = Unit
+
+    companion object : NoopHost()
+}
+
+private class RecordingHost : NoopHost() {
+    val deleted = mutableListOf<Int>()
+    override fun deleteWidget(appWidgetId: Int) { deleted += appWidgetId }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -171,7 +183,115 @@ class LauncherViewModelTest {
         assertEquals(listOf(R.string.app_missing), messages)
     }
 
-    private fun viewModel(repo: LayoutRepository, initial: LauncherSettings = LauncherSettings()): LauncherViewModel {
+    @Test
+    fun undo_putsBackEverythingRemoved_lastFirst() = runTest(dispatcher) {
+        val initial = LayoutDefinition(items = listOf(app("a", 0), widget(7, 2)))
+        val repo = SlowLayoutRepository(initial)
+        val host = RecordingHost()
+        val vm = viewModel(repo, LauncherSettings(dockLeftApps = listOf("pkg/x", "pkg/y", "pkg/z")), host)
+        advanceUntilIdle()
+
+        vm.onDeleteItem("widget-7")
+        advanceUntilIdle()
+        vm.onDockAppRemove(DockSide.LEFT, "pkg/y")
+        advanceUntilIdle()
+        assertEquals(listOf("app-pkg/a"), repo.state.value.items.map { it.id })
+        assertEquals(listOf("pkg/x", "pkg/z"), vm.settings.value.dockLeftApps)
+        assertEquals(emptyList<Int>(), host.deleted)
+
+        vm.onUndoRemoval()
+        advanceUntilIdle()
+        assertEquals(listOf("pkg/x", "pkg/y", "pkg/z"), vm.settings.value.dockLeftApps)
+        assertEquals(1, vm.removals.value.size)
+
+        vm.onUndoRemoval()
+        advanceUntilIdle()
+        assertEquals(initial, repo.state.value)
+        assertTrue(vm.removals.value.isEmpty())
+        vm.onRemovalsExpired()
+        advanceUntilIdle()
+        assertEquals(emptyList<Int>(), host.deleted)
+    }
+
+    @Test
+    fun expiredUndo_freesTheWidget_butNotOneDeletedRightThen() = runTest(dispatcher) {
+        val repo = SlowLayoutRepository(LayoutDefinition(items = listOf(widget(7, 0), widget(8, 2))))
+        val host = RecordingHost()
+        val vm = viewModel(repo, host = host)
+        advanceUntilIdle()
+        vm.onDeleteItem("widget-7")
+        advanceUntilIdle()
+
+        vm.onDeleteItem("widget-8")
+        vm.onRemovalsExpired()
+        advanceUntilIdle()
+        assertEquals(listOf(7), host.deleted)
+        assertEquals(listOf(8), repo.state.value.removedWidgetIds)
+        assertEquals(1, vm.removals.value.size)
+    }
+
+    @Test
+    fun widgetsLeftByADeadProcess_areFreedAtStartup() = runTest(dispatcher) {
+        val repo = SlowLayoutRepository(LayoutDefinition(items = listOf(widget(7, 0)), removedWidgetIds = listOf(9)))
+        val host = RecordingHost()
+        viewModel(repo, host = host)
+        advanceUntilIdle()
+        assertEquals(listOf(9), host.deleted)
+        assertEquals(emptyList<Int>(), repo.state.value.removedWidgetIds)
+    }
+
+    @Test
+    fun fullStorageAtStartup_stillLoadsTheHomeScreen() = runTest(dispatcher) {
+        val saved = LayoutDefinition(items = listOf(widget(7, 0)), removedWidgetIds = listOf(9))
+        val repo = object : LayoutRepository by SlowLayoutRepository(saved) {
+            override suspend fun saveLayout(layout: LayoutDefinition) = throw IOException("no space left")
+        }
+        val vm = viewModel(repo)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        advanceUntilIdle()
+        assertTrue(vm.ready.value)
+        assertEquals(listOf("widget-7"), vm.uiState.value.items.map { it.id })
+    }
+
+    @Test
+    fun cancelledWidgetSetup_offersNoUndo() = runTest(dispatcher) {
+        val repo = SlowLayoutRepository(LayoutDefinition(items = listOf(widget(7, 0))))
+        val host = RecordingHost()
+        val vm = viewModel(repo, host = host)
+        advanceUntilIdle()
+        vm.onWidgetConfigureCancelled(7)
+        advanceUntilIdle()
+        assertTrue(repo.state.value.items.isEmpty())
+        assertEquals(listOf(7), host.deleted)
+        assertTrue(vm.removals.value.isEmpty())
+    }
+
+    @Test
+    fun undoWithoutRoom_saysSoAndCanBeTriedAgain() = runTest(dispatcher) {
+        val grid = GridSpec(columns = 1, rows = 1)
+        val repo = SlowLayoutRepository(LayoutDefinition(grid = grid, items = listOf(app("a", 0)), columnScale = LayoutDefinition.COLUMN_SCALE))
+        val vm = viewModel(repo)
+        val messages = mutableListOf<Int>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
+        advanceUntilIdle()
+        vm.onDeleteItem("app-pkg/a")
+        advanceUntilIdle()
+        vm.onAddItem(CatalogItem(CatalogItemKind.APP, "pkg/b", "b", "pkg"))
+        advanceUntilIdle()
+
+        vm.onUndoRemoval()
+        advanceUntilIdle()
+        assertEquals(listOf(R.string.grid_no_space), messages)
+        assertEquals(1, vm.removals.value.size)
+    }
+
+    private fun widget(id: Int, column: Int) = app("w", column).copy(id = "widget-$id", kind = CatalogItemKind.WIDGET, widgetId = id)
+
+    private fun viewModel(
+        repo: LayoutRepository,
+        initial: LauncherSettings = LauncherSettings(),
+        host: WidgetHostGateway = NoopHost,
+    ): LauncherViewModel {
         val settings = object : SettingsRepository {
             private val state = MutableStateFlow(initial)
             override fun observeSettings() = state
@@ -186,7 +306,9 @@ class LauncherViewModelTest {
             addItem = AddItem(NoopHost, repo),
             addBoundWidget = AddBoundWidget(repo),
             deleteWidgetId = DeleteWidgetId(NoopHost),
-            removeItem = RemoveItem(NoopHost, repo),
+            removeItem = RemoveItem(repo),
+            restoreItem = RestoreItem(repo),
+            releaseRemovedWidgets = ReleaseRemovedWidgets(host, repo),
             moveItem = MoveItem(repo),
             resizeItem = ResizeItem(repo),
             launchApp = LaunchApp(NoopHost),
