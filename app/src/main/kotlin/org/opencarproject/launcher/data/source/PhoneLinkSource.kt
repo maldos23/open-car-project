@@ -37,6 +37,9 @@ object PhoneLinkSource {
     /** A phone is connected and this device can show it inside the home screen. */
     val projecting: StateFlow<Boolean> = _projecting.asStateFlow()
 
+    /** Home shows the phone's screen now, or did when another app came to the front; set by the home screen. */
+    val shownOnHome = MutableStateFlow(false)
+
     private var started = false
 
     /** Starts listening for the whole process life; idempotent. */

@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Speed and gear lever with Android Auto / CarPlay:** while the phone shows in the home screen, the speedometer of the top bar
+  goes up to the status bar, without the animated scene, and the gear lever goes down, with the turn signals if they are around
+  it: to the always-visible bar or, without it, to the left of the dock. Everything goes back when the phone disconnects.
+  With **Larger Android Auto / CarPlay** they no longer disappear. What has no room there (a status bar under 30 dp, a very
+  narrow dock) and the turn signals on their own stay in the top bar, which that option covers
+
+### Fixed
+
+- **Notification pill over the dock's icons:** with many icons at one side it covered the first ones; it now moves aside
+
 ## [0.46.2] - 2026-12-31
 
 Nothing changes in the launcher itself: this version updates the project website.

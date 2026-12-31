@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.opencarproject.launcher.R
@@ -44,10 +45,12 @@ import org.opencarproject.launcher.core.model.GearStyle
 import org.opencarproject.launcher.core.model.LauncherSettings
 import org.opencarproject.launcher.core.model.TurnSignalsPosition
 import org.opencarproject.launcher.core.pure.BarViewPicker
+import org.opencarproject.launcher.core.pure.PhonePlacement
 import org.opencarproject.launcher.data.source.ClimateSource
 import org.opencarproject.launcher.data.source.MediaSessionSource
 import org.opencarproject.launcher.data.source.NowPlaying
 import org.opencarproject.launcher.data.source.ObdSource
+import org.opencarproject.launcher.data.source.PhoneLinkSource
 import org.opencarproject.launcher.presentation.common.TurnSignal
 import org.opencarproject.launcher.presentation.common.VehicleIndicators
 import org.opencarproject.launcher.presentation.common.rememberVehicleSignals
@@ -65,7 +68,7 @@ private val EDGE_WIDTH = 220.dp
 private val SIGNAL_WIDTH = 60.dp
 
 /** The turn signals next to the lever, smaller to leave room for the centre. */
-private val LEVER_ARROW = 28.dp
+internal val LEVER_ARROW = 28.dp
 
 /** Room for a temperature with its gap, and for the headlights. */
 private val TEMP_WIDTH = 142.dp
@@ -102,7 +105,12 @@ fun BottomBar(settings: LauncherSettings) {
     }
     Box(Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
         // Only then is it known whether the car reports its climate: nothing false shows meanwhile.
-        if (started) BarContent(settings)
+        if (started) {
+            // Under the phone's screen, the lever of Home's top bar is here. It stays while another app covers Home.
+            val phone by remember { combine(PhoneLinkSource.projecting, PhoneLinkSource.shownOnHome) { on, shown -> on && shown } }
+                .collectAsStateWithLifecycle(false)
+            BarContent(if (phone) PhonePlacement.leverInBar(settings) else settings)
+        }
     }
 }
 
