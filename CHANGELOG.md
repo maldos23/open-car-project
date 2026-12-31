@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-31
+
 ### Changed
 
 - **Speed and gear lever with Android Auto / CarPlay:** while the phone shows in the home screen, the speedometer of the top bar
@@ -17,6 +19,19 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - **Notification pill over the dock's icons:** with many icons at one side it covered the first ones; it now moves aside
+
+### Screenshots
+
+Taken on an emulator with a simulated connection, so a message fills the phone's area. Not tried yet on a head unit.
+
+**Speed and gear lever with Android Auto / CarPlay:** the speed in the status bar, and the gear lever with its turn signals
+at the left of the dock, clear of the notification pill.
+
+![Home screen with the speed centered in the status bar, and the gear lever, the notification pill and the icons in the dock](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.47.0/dock.png)
+
+**With the always-visible bar and "Larger Android Auto / CarPlay":** the gear lever goes to that bar.
+
+![Dark home screen with the speed in the status bar, the notification pill in the dock and the gear lever in the always-visible bar](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.47.0/bottom-bar.png)
 
 ## [0.46.2] - 2026-12-31
 
@@ -1567,7 +1582,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.46.2...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.47.0...develop
+[0.47.0]: https://github.com/maldos23/open-car-project/compare/v0.46.2...v0.47.0
 [0.46.2]: https://github.com/maldos23/open-car-project/compare/v0.46.1...v0.46.2
 [0.46.1]: https://github.com/maldos23/open-car-project/compare/v0.46.0...v0.46.1
 [0.46.0]: https://github.com/maldos23/open-car-project/compare/v0.45.6...v0.46.0
