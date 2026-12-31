@@ -60,9 +60,15 @@ automatically, without covering the climate strip.
   `CONNECTED` / `DISCONNECT`) and `PhoneProjection` takes the grid's place between the top bar and
   the dock. Without root adb nothing changes: ZLink keeps its own full screen.
 - **Larger view:** `phoneCoversTopBar` (off by default) removes the top bar
-  from composition, so its GPS, weather and animation work stops too, and freezes the background. The motion glow
+  from composition, so its weather and animation work stops too, and freezes the background. The motion glow
   keeps running (with its own GPS and sensors) if enabled. The bar goes at once,
   not animated: every step would resize ZLink's display.
+- **Speed and gear lever:** what the top bar shows of them moves out of the phone's way (`core/pure/PhonePlacement`). The
+  speedometer goes to the middle of the status bar, without the scene, if that is at least 30 dp tall. The lever goes to the
+  docked bar, at the same side, or to a slot of fixed width at the left of the dock; the turn signals go with it only if they
+  are around it. A narrow dock shows one gear instead of all, then gives up the clock. Nothing shares a place: with the speed
+  in the status bar the island is in the dock, whose middle the lever's slot never reaches. All of it changes at once and
+  the bars keep their height, or ZLink's display would be resized.
 - **Notifications:** while the phone shows, the notification island rests in the middle of the dock, in
   the assistant's place, clear of the phone's own top edge. The dock keeps its height, or ZLink's
   display would be resized.
