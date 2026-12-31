@@ -1,5 +1,10 @@
 package org.opencarproject.launcher.presentation.common
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import org.opencarproject.launcher.core.model.LauncherSettings
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -291,6 +296,28 @@ fun StandaloneSpeedometer(style: SpeedDialStyle, source: SpeedSource, rocketKmh:
             standalone = true,
             alert = alert,
         )
+    }
+}
+
+/**
+ * The speedometer in the status bar, [height] tall: the chosen style shrunk to it or, where its figure would be too
+ * small, the single line. It can't be touched there, as the system's own window is above.
+ */
+@Composable
+fun StatusBarSpeedometer(settings: LauncherSettings, height: Dp, modifier: Modifier = Modifier) {
+    val density = LocalDensity.current
+    // Everything in it shrinks alike, text included, whatever the size chosen for the system's text.
+    val shrunk = Density(density.density * minOf(1f, height / SceneHeight), fontScale = 1f)
+    Box(modifier.height(height), contentAlignment = Alignment.Center) {
+        CompositionLocalProvider(LocalDensity provides shrunk) {
+            StandaloneSpeedometer(
+                style = if (height >= 48.dp) settings.speedDialStyle else SpeedDialStyle.INLINE,
+                source = settings.speedSource,
+                rocketKmh = settings.rocketKmh,
+                alertKmh = settings.activeSpeedAlertKmh,
+                mph = SpeedUnits.usesMph(settings.speedUnit, androidx.compose.ui.text.intl.Locale.current.region),
+            )
+        }
     }
 }
 

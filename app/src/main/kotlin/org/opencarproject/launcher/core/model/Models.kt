@@ -160,7 +160,7 @@ data class LauncherSettings(
     val turnSignalsPosition: TurnSignalsPosition = TurnSignalsPosition.BOTTOM,
     val gearStyle: GearStyle = GearStyle.PLATE,
     val islandPosition: IslandPosition = IslandPosition.TOP,
-    /** A connected phone (Android Auto / CarPlay) also takes the top bar's place, which stops its weather and speed updates and the decorative animations. */
+    /** A connected phone (Android Auto / CarPlay) also takes the top bar's place, which stops its weather updates and the decorative animations. */
     val phoneCoversTopBar: Boolean = false,
     /** The user turned the stereo's own AC popup off here; the launcher keeps it off. */
     val hideNativeAcPopup: Boolean = false,

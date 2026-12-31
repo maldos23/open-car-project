@@ -41,14 +41,14 @@ internal fun <T> rememberCarValue(chosen: Boolean, values: () -> Flow<T?>): Stat
 
 /** What there is at one side ([left] or right) of Home's top bar. The car is only asked while Home shows. */
 @Composable
-fun CarSignalsGroup(settings: LauncherSettings, left: Boolean, modifier: Modifier = Modifier) {
+fun CarSignalsGroup(settings: LauncherSettings, left: Boolean, modifier: Modifier = Modifier, arrowSize: Dp = 40.dp) {
     val context = LocalContext.current
     val arrows = settings.turnSignalsOnTop(left)
     val hasLever = settings.leverOnTop(left)
     val signals by remember(arrows) { if (arrows) ObdSource.signals(context) else flowOf(null) }.collectAsStateWithLifecycle(null)
     val lever by remember(hasLever) { if (hasLever) ObdSource.lever(context) else flowOf(null) }.collectAsStateWithLifecycle(null)
     val reverse = rememberVehicleSignals().reverse
-    CarSignalsRow(signals.takeIf { arrows }, shownLever(hasLever, reverse, lever), settings.gearStyle, arrows, modifier)
+    CarSignalsRow(signals.takeIf { arrows }, shownLever(hasLever, reverse, lever), settings.gearStyle, arrows, modifier, arrowSize)
 }
 
 /** The gear [lever], if known, between the turn signals if there are [arrows]: dimmed while off, to look like one piece. */

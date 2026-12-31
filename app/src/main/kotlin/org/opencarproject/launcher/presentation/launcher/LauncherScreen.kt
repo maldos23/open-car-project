@@ -1,5 +1,14 @@
 package org.opencarproject.launcher.presentation.launcher
 
+import android.text.format.DateFormat
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalLayoutDirection
+import org.opencarproject.launcher.core.model.TimeFormat
+import org.opencarproject.launcher.core.pure.DockSlot
+import org.opencarproject.launcher.core.pure.PhonePlacement
+import org.opencarproject.launcher.presentation.common.StatusBarSpeedometer
+import org.opencarproject.launcher.presentation.widget.bar.LEVER_ARROW
 import org.opencarproject.launcher.presentation.widget.bar.CarSignalsGroup
 import org.opencarproject.launcher.presentation.navbar.StatusBarTouch
 import org.opencarproject.launcher.core.model.IslandPosition
@@ -259,6 +268,7 @@ fun LauncherScreen(
     val phoneConnected by PhoneLinkSource.projecting.collectAsStateWithLifecycle()
     val showPhone = phoneConnected && state.layoutMode == LayoutMode.NORMAL
     val phoneCoversTopBar = showPhone && settings.phoneCoversTopBar
+    LaunchedEffect(showPhone) { PhoneLinkSource.shownOnHome.value = showPhone }
 
     // Decorative loops tick together on one low-rate clock (see AmbientClock). Under a phone that
     // covers nearly everything they freeze: each tick redraws the whole window.
@@ -327,8 +337,17 @@ fun LauncherScreen(
         // While the phone shows, the island takes the assistant's place in the dock whenever it has something.
         var islandShown by remember { mutableStateOf(false) }
         val statusBar = padding.calculateTopPadding()
+        // Under the phone's screen the speedometer goes up, to the status bar, and the lever down.
+        val speedInStatusBar = showPhone && PhonePlacement.speedInStatusBar(settings, statusBar.value)
+        val climateFloating by ClimateOverlay.active.collectAsStateWithLifecycle()
+        val leverMoves = showPhone && PhonePlacement.hasLever(settings)
+        val leverInBar = leverMoves && settings.bottomBar && climateFloating
+        val leverSlot = if (leverMoves && !leverInBar) leverSlotIn(settings, padding) else null
+        val topBar = if (showPhone) PhonePlacement.topBar(settings, speedInStatusBar, leverInBar || leverSlot != null) else settings
         // Behind the settings, which don't reach the status bar, it goes back to its usual place.
         val islandInStatusBar = settings.islandPosition == IslandPosition.STATUS_BAR && statusBar > 0.dp && !settingsOpen &&
+            // One of them at a time: the island has the dock.
+            !speedInStatusBar &&
             // Taller than the status bar, it would cover the top of the phone.
             (!showPhone || statusBar >= IslandCompactHeight)
         val islandAtBottom = !islandInStatusBar && (showPhone || settings.islandPosition == IslandPosition.BOTTOM)
@@ -341,7 +360,7 @@ fun LauncherScreen(
                 // With no weather and not editing, the top bar would be empty: it collapses.
                 AnimatedVisibility(
                     visible = !phoneCoversTopBar &&
-                        (shown(DockElement.WEATHER) || settings.speedScene || settings.showSpeedDial || settings.carSignalsOnTop(left = true) || settings.carSignalsOnTop(left = false) || state.layoutMode == LayoutMode.EDIT),
+                        (shown(DockElement.WEATHER) || topBar.speedScene || topBar.showSpeedDial || topBar.carSignalsOnTop(left = true) || topBar.carSignalsOnTop(left = false) || state.layoutMode == LayoutMode.EDIT),
                     // At once while the phone shows: each step would resize the embedded app.
                     enter = if (showPhone) EnterTransition.None else expandVertically() + fadeIn(),
                     exit = if (showPhone) ExitTransition.None else shrinkVertically() + fadeOut(),
@@ -350,7 +369,8 @@ fun LauncherScreen(
                         layoutMode = state.layoutMode,
                         showWeather = shown(DockElement.WEATHER),
                         weatherPosition = settings.weatherPosition,
-                        settings = settings,
+                        settings = topBar,
+                        phoneShown = showPhone,
                         temperatureUnit = settings.temperatureUnit,
                         onToggleEdit = viewModel::toggleEditMode,
                         onAdd = viewModel::openPanel,
@@ -399,12 +419,12 @@ fun LauncherScreen(
                 var leftFixed by remember { mutableIntStateOf(0) }
                 var rightFixed by remember { mutableIntStateOf(0) }
                 // Measured pill width (widest seen, so rotating hints don't make slots jitter).
-                var assistantWidth by remember(settings.assistantStyle) { mutableIntStateOf(0) }
+                var assistantWidth by remember(settings.assistantStyle, leverSlot != null) { mutableIntStateOf(0) }
                 fun capacity(fixedPx: Int): Int = with(density) {
                     val centerReserve = maxOf(
                         if (shown(DockElement.ASSISTANT)) assistantWidth / 2f else 0f,
                         // Always kept where the island is chosen to be, so that shortcuts don't come and go with it.
-                        if (islandInDock || settings.islandPosition == IslandPosition.BOTTOM) IslandMinWidth.toPx() / 2f else 0f,
+                        if (islandInDock || leverSlot != null || settings.islandPosition == IslandPosition.BOTTOM) IslandMinWidth.toPx() / 2f else 0f,
                     ) + 16.dp.toPx()
                     val free = dockWidth / 2f - centerReserve - fixedPx - 16.dp.toPx()
                     (free / settings.dockIconSize.slotWidth().toPx()).toInt().coerceAtLeast(0)
@@ -419,20 +439,26 @@ fun LauncherScreen(
                             dockHeight = it.height
                         }
                         // Keeps its height when the assistant leaves: a change would resize the cards or the phone's display.
-                        .heightIn(min = if (islandAtBottom) with(density) { dockHeight.toDp() } else 0.dp),
+                        .heightIn(min = if (islandAtBottom || showPhone) with(density) { dockHeight.toDp() } else 0.dp),
                 ) {
                     Row(
                         Modifier.align(Alignment.CenterStart).onSizeChanged { dockLeft = it.width }.padding(start = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(Modifier.onSizeChanged { leftFixed = it.width }, verticalAlignment = Alignment.CenterVertically) {
-                        DockItem(shown(DockElement.CLOCK)) {
+                        DockItem(shown(DockElement.CLOCK) && leverSlot?.clock != false, atOnce = showPhone) {
                             ClockText(timeFormat = settings.timeFormat)
                             Spacer(Modifier.width(20.dp))
                         }
                         DockItem(shown(DockElement.APPS)) {
                             IconButton(onClick = openApps, modifier = Modifier.size(settings.dockIconSize.slotDp.dp)) {
                                 Icon(Icons.Rounded.Apps, contentDescription = stringResource(R.string.apps_title), modifier = Modifier.size((settings.dockIconSize.iconDp * 0.8f).dp))
+                            }
+                        }
+                        // Always as wide, so that nothing moves when the car starts to answer.
+                        if (leverSlot != null) {
+                            Box(Modifier.padding(start = PhonePlacement.DOCK_GAP_DP.dp).width(leverSlot.widthDp.dp), contentAlignment = Alignment.CenterStart) {
+                                CarSignalsGroup(settings.copy(gearStyle = leverSlot.style), settings.leverPlace.left, arrowSize = LEVER_ARROW)
                             }
                         }
                         }
@@ -454,7 +480,14 @@ fun LauncherScreen(
                         visible = shown(DockElement.ASSISTANT) && !islandInDock,
                         enter = fadeIn() + scaleIn(initialScale = 0.9f),
                         exit = fadeOut() + scaleOut(targetScale = 0.9f),
-                        modifier = Modifier.align(Alignment.Center).onSizeChanged { assistantWidth = maxOf(assistantWidth, it.width) },
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            // Next to the lever it makes do with what is left.
+                            .widthIn(
+                                max = if (leverSlot == null) Dp.Unspecified
+                                else with(density) { (dockWidth - 2 * maxOf(leftFixed, rightFixed)).toDp() - 64.dp }.coerceAtLeast(AssistantMinWidth),
+                            )
+                            .onSizeChanged { assistantWidth = maxOf(assistantWidth, it.width) },
                     ) {
                         AssistantButton(style = settings.assistantStyle, showGlow = settings.assistantGlow, onClick = {
                             // System assist session: an overlay like long-press Home, no activity launch,
@@ -510,6 +543,15 @@ fun LauncherScreen(
                 }
             }
 
+            if (speedInStatusBar) {
+                StatusBarSpeedometer(settings, statusBar, Modifier.align(Alignment.TopCenter).offset(y = -statusBar))
+            }
+
+            // Beside the middle of the dock when one of its sides reaches there.
+            val dockSpot = with(density) {
+                val width = dockWidth.toFloat()
+                IslandGap.spot(0f to width, listOf(0f to dockLeft.toFloat(), width - dockRight to width), null, IslandMinWidth.toPx(), 8.dp.toPx())
+            }
             // Notification island where chosen (above everything except the sheets). While the phone shows,
             // never at the top: in the middle of the dock instead, so it doesn't rest on the phone's own top edge.
             val barShowsPlayer by ClimateOverlay.showsPlayer.collectAsStateWithLifecycle(false)
@@ -525,7 +567,7 @@ fun LauncherScreen(
                         }
                 } else if (islandAtBottom) {
                     val centering = with(density) { (dockHeight.toDp() - IslandCompactHeight) / 2 }.coerceAtLeast(0.dp)
-                    Modifier.align(Alignment.BottomCenter).padding(bottom = Dimens.ScreenPadding + centering)
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = Dimens.ScreenPadding + centering).absoluteOffset { IntOffset(dockSpot.offset.roundToInt(), 0) }
                 } else {
                     Modifier
                         .align(Alignment.TopCenter)
@@ -536,7 +578,7 @@ fun LauncherScreen(
                     // The clock and the icons keep a quarter at each side.
                     with(density) { (dockWidth / 2).toDp() }
                 } else if (islandAtBottom) {
-                    with(density) { (dockWidth - 2 * maxOf(dockLeft, dockRight)).toDp() } - 16.dp
+                    with(density) { dockSpot.maxWidth?.toDp() ?: ((dockWidth - 2 * maxOf(dockLeft, dockRight)).toDp() - 16.dp) }
                 } else {
                     islandSpot.maxWidth?.let { with(density) { it.toDp() } } ?: Dp.Unspecified
                 },
@@ -578,7 +620,6 @@ fun LauncherScreen(
                     )
                 }
                 // The launcher's own climate popup (unless it floats over every app).
-                val climateFloating by ClimateOverlay.active.collectAsStateWithLifecycle()
                 if (settings.climateBar && !climateFloating) ClimateBar(Modifier.padding(top = 8.dp))
             }
 
@@ -717,6 +758,7 @@ private fun TopBar(
     showWeather: Boolean,
     weatherPosition: WeatherPosition,
     settings: LauncherSettings,
+    phoneShown: Boolean,
     temperatureUnit: TemperatureUnit,
     onToggleEdit: () -> Unit,
     onAdd: () -> Unit,
@@ -736,7 +778,8 @@ private fun TopBar(
         // Same bottom margin as top (ScreenPadding), so the weather is centered between edge and cards.
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            // Under the phone's screen it can't grow with what arrives late: that would resize the embedded app.
+            .heightIn(min = if (phoneShown) SceneHeight + Dimens.ScreenPadding else 48.dp)
             .padding(bottom = Dimens.ScreenPadding)
             .onGloballyPositioned { bar = it.boundsInRoot().let { b -> b.left to b.right } },
         contentAlignment = Alignment.Center,
@@ -792,10 +835,17 @@ private fun TopBar(
             if (dialPosition == WeatherPosition.RIGHT && layoutMode == LayoutMode.EDIT) 120.dp else 0.dp,
             label = "dialPad",
         )
+        val dialShown = !settings.speedScene && settings.showSpeedDial
+        val sceneShown = settings.speedScene && weatherPosition != WeatherPosition.CENTER
+        LaunchedEffect(dialShown, sceneShown) {
+            if (!dialShown) sides.remove("dial")
+            if (!sceneShown) sides.remove("scene")
+        }
         AnimatedVisibility(
-            visible = !settings.speedScene && settings.showSpeedDial,
-            enter = fadeIn() + scaleIn(initialScale = 0.8f),
-            exit = fadeOut() + scaleOut(targetScale = 0.8f),
+            visible = dialShown,
+            // At once under the phone's screen, as the bar itself: until it ends, it keeps its height.
+            enter = if (phoneShown) EnterTransition.None else fadeIn() + scaleIn(initialScale = 0.8f),
+            exit = if (phoneShown) ExitTransition.None else fadeOut() + scaleOut(targetScale = 0.8f),
             modifier = Modifier
                 .align(dialPosition.alignment())
                 .padding(horizontal = 8.dp)
@@ -811,9 +861,9 @@ private fun TopBar(
             )
         }
         AnimatedVisibility(
-            visible = settings.speedScene && weatherPosition != WeatherPosition.CENTER,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            visible = sceneShown,
+            enter = if (phoneShown) EnterTransition.None else fadeIn(),
+            exit = if (phoneShown) ExitTransition.None else fadeOut(),
             modifier = Modifier
                 .align(if (sceneOnRight) Alignment.CenterEnd else Alignment.CenterStart)
                 .padding(horizontal = 8.dp)
@@ -851,6 +901,29 @@ private fun TopBar(
     }
 }
 
+/** Room for the gear lever in Home's dock; null if there is none. */
+@Composable
+private fun leverSlotIn(settings: LauncherSettings, padding: PaddingValues): DockSlot? {
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val width = with(density) { LocalWindowInfo.current.containerSize.width.toDp() } -
+        padding.calculateLeftPadding(direction) - padding.calculateRightPadding(direction) - Dimens.ScreenPadding * 2
+    val h24 = settings.timeFormat == TimeFormat.H24 || settings.timeFormat == TimeFormat.SYSTEM && DateFormat.is24HourFormat(LocalContext.current)
+    val fontScale = density.fontScale.coerceAtLeast(1f)
+    return PhonePlacement.dockSlot(
+        dockDp = width.value,
+        iconDp = if (DockElement.APPS in settings.hiddenElements) 0f else settings.dockIconSize.slotDp.toFloat(),
+        // The widest it gets, with the date below, and the space after it.
+        clockDp = if (DockElement.CLOCK in settings.hiddenElements) 0f else (if (h24) 100 else 140) * fontScale + 20,
+        style = settings.gearStyle,
+        arrows = PhonePlacement.arrowsAroundLever(settings),
+        fontScale = fontScale,
+    )
+}
+
+/** The assistant's icon and the start of its text. */
+private val AssistantMinWidth = 120.dp
+
 /** Lets the island be touched in the status bar while Home is in front with nothing open over it. */
 @Composable
 private fun StatusBarTouchEffect(active: Boolean) {
@@ -869,13 +942,13 @@ private val STARTUP_PERMISSIONS = listOf(
     Manifest.permission.ACCESS_COARSE_LOCATION,
 )
 
-/** Dock item that enters/exits by collapsing horizontally: neighbors adjust on their own. */
+/** Dock item that enters/exits by collapsing horizontally, or [atOnce]: neighbors adjust on their own. */
 @Composable
-private fun DockItem(visible: Boolean, content: @Composable () -> Unit) {
+private fun DockItem(visible: Boolean, atOnce: Boolean = false, content: @Composable () -> Unit) {
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn() + expandHorizontally(),
-        exit = fadeOut() + shrinkHorizontally(),
+        enter = if (atOnce) EnterTransition.None else fadeIn() + expandHorizontally(),
+        exit = if (atOnce) ExitTransition.None else fadeOut() + shrinkHorizontally(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) { content() }
     }
