@@ -18,6 +18,22 @@ All notable changes to this project are documented here. The format follows
 
 - **Notification pill over the dock's icons:** with many icons at one side it covered the first ones; it now moves aside
 
+## [0.46.2] - 2026-12-31
+
+Nothing changes in the launcher itself: this version updates the project website.
+
+### Changed
+
+- **Project website:** it shows what was added since 0.13.2 (always-visible bar, driver assists, Android Auto / CarPlay,
+  data from the car, speedometer styles and startup), with new screenshots, and links to the changelog and to the guide to
+  add functions from your car
+
+### Screenshots
+
+**Project website:** https://maldos23.github.io/open-car-project/ with the six new features, each one with its own animation.
+
+![Six feature cards of the website: always-visible bar, driver assists, Android Auto and CarPlay, data from the car, speedometer styles and startup](https://raw.githubusercontent.com/maldos23/open-car-project/main/docs/screenshots/releases/0.46.2/website.png)
+
 ## [0.46.1] - 2026-12-31
 
 Nothing changes in the launcher itself: this version is for those who want to add functions from their own car.
@@ -1551,7 +1567,8 @@ First public release.
 - Docs in English, Spanish and Simplified Chinese; CI, gitflow/commit checks and signed release
   builds.
 
-[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.46.1...develop
+[Unreleased]: https://github.com/maldos23/open-car-project/compare/v0.46.2...develop
+[0.46.2]: https://github.com/maldos23/open-car-project/compare/v0.46.1...v0.46.2
 [0.46.1]: https://github.com/maldos23/open-car-project/compare/v0.46.0...v0.46.1
 [0.46.0]: https://github.com/maldos23/open-car-project/compare/v0.45.6...v0.46.0
 [0.45.6]: https://github.com/maldos23/open-car-project/compare/v0.45.5...v0.45.6

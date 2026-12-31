@@ -116,6 +116,43 @@
   @keyframes d-sun{0%,30%{opacity:1;transform:none}45%,80%{opacity:0;transform:rotate(90deg) scale(.4)}95%,100%{opacity:1;transform:none}}
   @keyframes d-moon{0%,30%{opacity:0;transform:scale(.4)}45%,80%{opacity:1;transform:none}95%,100%{opacity:0;transform:scale(.4)}}
 
+  /* 7. always-visible bar (9s): time, player, next turn. Key pose: the player */
+  .b-v{opacity:0;animation:b-v 9s infinite}.b-v2{opacity:1;animation-delay:3s;animation-fill-mode:backwards}.b-v3{animation-delay:6s;animation-fill-mode:backwards}
+  @keyframes b-v{0%{opacity:0}3%,31%{opacity:1}34%,100%{opacity:0}}
+
+  /* 8. driver assists (6s): the road flows, the alert drops in. Key pose: alert shown */
+  .a-ln{animation:a-ln .8s linear infinite}
+  .a-al{animation:a-al 6s infinite}
+  .a-car{animation:a-car 6s infinite}
+  @keyframes a-ln{to{stroke-dashoffset:24}}
+  @keyframes a-al{0%,20%{opacity:0;transform:translateY(-24px)}28%,80%{opacity:1;transform:none}88%,100%{opacity:0;transform:translateY(-24px)}}
+  @keyframes a-car{0%,35%{transform:none}55%,85%{transform:translateY(6px)}100%{transform:none}}
+
+  /* 9. phone (7s): it comes in and its screen grows between the bars. Key pose: screen open */
+  .p-s{animation:p-s 7s infinite}
+  .p-p{opacity:0;animation:p-p 7s infinite}
+  @keyframes p-s{0%,28%{opacity:0;transform:scale(.18,.85)}38%,85%{opacity:1;transform:none}93%,100%{opacity:0;transform:scale(.18,.85)}}
+  @keyframes p-p{0%{opacity:0;transform:translateY(60px)}10%,26%{opacity:1;transform:none}34%,100%{opacity:0;transform:scale(1.3)}}
+
+  /* 10. car data (5s): the tachometer sweeps, the left arrow blinks */
+  .o-t{stroke-dasharray:100 200;stroke-dashoffset:55;animation:o-t 5s ease-in-out infinite}
+  .o-b{animation:o-b .8s steps(1) infinite}
+  @keyframes o-t{0%,100%{stroke-dashoffset:85}45%{stroke-dashoffset:25}60%{stroke-dashoffset:55}}
+  @keyframes o-b{0%{opacity:1}50%,100%{opacity:.2}}
+
+  /* 11. speedometer styles (8s): one after another. Key pose: the first */
+  .v-s{animation:v-s 8s infinite backwards}
+  .v-2{opacity:0;animation-delay:2s}.v-3{opacity:0;animation-delay:4s}.v-4{opacity:0;animation-delay:6s}
+  @keyframes v-s{0%{opacity:0;transform:scale(.9)}3%,22%{opacity:1;transform:none}25%,100%{opacity:0;transform:scale(1.05)}}
+
+  /* 12. startup (7s): the ring lights up, then home with music. Key pose: home */
+  .u-b{opacity:0;animation:u-b 7s infinite}
+  .u-r{stroke-dasharray:100;animation:u-r 7s infinite}
+  .u-e{transform-origin:50% 100%;transform:scaleY(.6);animation:u-e .7s ease-in-out infinite alternate}.u-e2{animation-delay:-.3s}.u-e3{animation-delay:-.5s}
+  @keyframes u-b{0%,38%{opacity:1}48%,92%{opacity:0}100%{opacity:1}}
+  @keyframes u-r{0%,4%{stroke-dashoffset:100}30%,100%{stroke-dashoffset:0}}
+  @keyframes u-e{from{transform:scaleY(.25)}to{transform:none}}
+
   @media (prefers-reduced-motion:reduce){
     html.js .reveal{opacity:1;translate:none;transition:none}
     ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
@@ -159,6 +196,7 @@
       <a href="https://github.com/maldos23/open-car-project" class="pill inline-flex min-h-12 items-center rounded-full border border-border px-6 font-semibold transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-i18n="gh">GitHub</a>
     </div>
     <a id="sha" href="https://github.com/maldos23/open-car-project/releases/latest" class="reveal mt-2 inline-flex min-h-12 items-center rounded-full px-3 text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" style="--i:3" data-i18n="sha">SHA-256</a>
+    <a href="https://github.com/maldos23/open-car-project/blob/main/CHANGELOG.md" class="reveal mt-2 inline-flex min-h-12 items-center rounded-full px-3 text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" style="--i:3" data-i18n="news">What’s new</a>
 
     <div class="reveal relative mx-auto mt-10 max-w-5xl" style="--i:4">
       <div class="absolute inset-6 -z-10 rounded-full bg-brand/30 blur-3xl" aria-hidden="true"></div>
@@ -209,7 +247,7 @@
           <g class="n-f2"><circle class="f-fg" cx="250" cy="155" r="9" opacity=".35"/><circle class="f-no s-fg" stroke-width="2" cx="250" cy="155" r="9"/></g>
         </svg>
         <h3 class="mt-4 text-lg font-semibold" data-i18n="f2_t">Notification island</h3>
-        <p class="mt-1 text-muted-foreground" data-i18n="f2_d">Messages land in a bubble: tap to read and reply, tap outside to hide it.</p>
+        <p class="mt-1 text-muted-foreground" data-i18n="f2_d">Messages land in a bubble: tap to read and reply, tap outside to hide it. The next turn of your route shows here too.</p>
       </article>
 
       <article class="reveal lift rounded-card border border-border bg-card p-4" style="--i:2">
@@ -293,7 +331,91 @@
           <rect x="16" y="16" width="288" height="168" rx="20" class="f-no s-bd" stroke-width="2"/>
         </svg>
         <h3 class="mt-4 text-lg font-semibold" data-i18n="f6_t">Dark mode</h3>
-        <p class="mt-1 text-muted-foreground" data-i18n="f6_d">Light, dark or follow the system. Easy on the eyes when driving at night.</p>
+        <p class="mt-1 text-muted-foreground" data-i18n="f6_d">Light, dark, like the system, or automatic with the sun and your headlights. Easy on the eyes at night.</p>
+      </article>
+
+      <article class="reveal lift rounded-card border border-border bg-card p-4" style="--i:0">
+        <svg class="anim w-full rounded-inner bg-muted" viewBox="0 0 320 200" role="img" data-i18n-aria="f7_a" aria-label="Animation: a bar stays at the bottom of the screen, below an app, and its centre changes from the time to the music player and then to the next turn">
+          <defs><clipPath id="bscr"><rect x="16" y="16" width="288" height="168" rx="20"/></clipPath></defs>
+          <g clip-path="url(#bscr)">
+            <rect x="16" y="16" width="288" height="168" class="f-cd"/>
+            <g class="f-mu"><rect x="36" y="34" width="160" height="14" rx="7"/><rect x="36" y="58" width="248" height="22" rx="8"/><rect x="36" y="88" width="248" height="22" rx="8"/><rect x="36" y="118" width="248" height="22" rx="8"/></g>
+            <rect x="16" y="150" width="288" height="34" fill="#000"/>
+            <g fill="#fff" font-size="12" font-weight="600" text-anchor="middle"><text x="44" y="171">21°</text><text x="276" y="171">21°</text></g>
+            <g class="b-v"><text x="160" y="172" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">8:47</text></g>
+            <g class="b-v b-v2"><rect x="100" y="157" width="20" height="20" rx="5" fill="#7C4DFF"/><rect x="126" y="160" width="46" height="5" rx="2.5" fill="#fff"/><rect x="126" y="169" width="30" height="4" rx="2" fill="#94A3B8"/><path d="M194 161v12l-8-6zM204 160h3v14h-3zM210 160h3v14h-3zM223 161v12l8-6z" fill="#fff"/></g>
+            <g class="b-v b-v3"><rect x="106" y="156" width="22" height="22" rx="6" class="f-br"/><path d="M112 173v-6h9M118 163l4 4-4 4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="136" y="172" fill="#fff" font-size="14" font-weight="700">200 m</text></g>
+          </g>
+          <rect x="16" y="16" width="288" height="168" rx="20" class="f-no s-bd" stroke-width="2"/>
+        </svg>
+        <h3 class="mt-4 text-lg font-semibold" data-i18n="f7_t">Always-visible bar</h3>
+        <p class="mt-1 text-muted-foreground" data-i18n="f7_d">Climate, time, player, next turn, speed, weather or volume at the bottom of any app. You choose what it shows. Needs root and Android 10 or older.</p>
+      </article>
+
+      <article class="reveal lift rounded-card border border-border bg-card p-4" style="--i:1">
+        <svg class="anim w-full rounded-inner bg-muted" viewBox="0 0 320 200" role="img" data-i18n-aria="f8_a" aria-label="Animation: a car drives towards a curve to the left and a warning drops from the top of the screen">
+          <rect x="16" y="16" width="288" height="168" rx="20" class="f-cd s-bd" stroke-width="2"/>
+          <path class="f-no s-bd" stroke-width="50" d="M170 182 C170 130 170 100 40 92"/>
+          <path class="a-ln f-no s-mf" stroke-width="3" stroke-dasharray="12 12" d="M170 182 C170 130 170 100 40 92"/>
+          <g class="a-car"><rect class="f-br" x="160" y="140" width="20" height="34" rx="7"/><rect class="f-cd" x="163" y="148" width="14" height="7" rx="2"/></g>
+          <g class="a-al"><rect x="86" y="28" width="148" height="40" rx="14" fill="#FFDAD6"/><path d="M108 38l11 19H97z" fill="none" stroke="#410002" stroke-width="2.5" stroke-linejoin="round"/><path d="M108 45v5" stroke="#410002" stroke-width="2.5" stroke-linecap="round"/><path d="M146 57v-6a6 6 0 0 0-6-6h-8M137 40l-5 5 5 5" fill="none" stroke="#410002" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="158" y="54" fill="#410002" font-size="15" font-weight="700">50 km/h</text></g>
+        </svg>
+        <h3 class="mt-4 text-lg font-semibold" data-i18n="f8_t">Driver assists</h3>
+        <p class="mt-1 text-muted-foreground" data-i18n="f8_d">Optional alerts for curves, speed bumps, speed and breaks. They learn your routes on the device. An aid only: they can miss things.</p>
+      </article>
+
+      <article class="reveal lift rounded-card border border-border bg-card p-4" style="--i:0">
+        <svg class="anim w-full rounded-inner bg-muted" viewBox="0 0 320 200" role="img" data-i18n-aria="f9_a" aria-label="Animation: a phone connects and its screen grows over the cards, between the top bar and the dock">
+          <rect x="16" y="16" width="288" height="168" rx="20" class="f-cd s-bd" stroke-width="2"/>
+          <g class="f-mu"><rect x="32" y="28" width="70" height="16" rx="8"/><rect x="224" y="28" width="64" height="16" rx="8"/><rect x="32" y="54" width="124" height="94" rx="12"/><rect x="164" y="54" width="124" height="43" rx="12"/><rect x="164" y="105" width="124" height="43" rx="12"/><rect x="32" y="158" width="256" height="14" rx="7"/></g>
+          <g class="p-s"><rect x="32" y="54" width="256" height="94" rx="12" fill="#0B1220"/><path d="M60 148V112h70V54" fill="none" stroke="#334155" stroke-width="10"/><path class="s-br" d="M60 140V112h70V74" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <g><rect x="186" y="68" width="28" height="28" rx="8" fill="#22C55E"/><rect x="222" y="68" width="28" height="28" rx="8" fill="#FF4081"/><rect x="186" y="104" width="28" height="28" rx="8" fill="#7C4DFF"/><rect x="222" y="104" width="28" height="28" rx="8" fill="#FFB300"/></g></g>
+          <g class="p-p"><rect class="f-cd s-fg" stroke-width="3" x="136" y="62" width="48" height="80" rx="10"/><rect class="f-bs" x="142" y="72" width="36" height="54" rx="4"/><circle class="f-fg" cx="160" cy="134" r="3"/></g>
+        </svg>
+        <h3 class="mt-4 text-lg font-semibold" data-i18n="f9_t">Android Auto and CarPlay at home</h3>
+        <p class="mt-1 text-muted-foreground" data-i18n="f9_d">Connect your phone and its screen appears between the bars. For head units with ZLink and root adb.</p>
+      </article>
+
+      <article class="reveal lift rounded-card border border-border bg-card p-4" style="--i:1">
+        <svg class="anim w-full rounded-inner bg-muted" viewBox="0 0 320 200" role="img" data-i18n-aria="f10_a" aria-label="Animation: a tachometer rises and falls while the left turn signal blinks next to the gear lever in D">
+          <rect x="16" y="16" width="288" height="168" rx="20" class="f-cd s-bd" stroke-width="2"/>
+          <g class="f-no" stroke-width="12" stroke-linecap="round"><path class="s-bd" d="M59.6 130.4A43 43 0 1 1 120.4 130.4"/><path class="o-t s-br" pathLength="100" d="M59.6 130.4A43 43 0 1 1 120.4 130.4"/></g>
+          <text class="f-fg" x="90" y="108" font-size="20" font-weight="700" text-anchor="middle">rpm</text>
+          <path class="o-b" d="M172 100l20-17v10h16v14h-16v10z" fill="#22C55E"/><path class="f-mu s-bd" d="M290 100l-20-17v10h-16v14h16v10z"/>
+          <text class="f-fg" x="231" y="112" font-size="34" font-weight="700" text-anchor="middle">D</text>
+        </svg>
+        <h3 class="mt-4 text-lg font-semibold" data-i18n="f10_t">Data from your car</h3>
+        <p class="mt-1 text-muted-foreground" data-i18n="f10_d">Speed and rpm from a Bluetooth LE ELM327 adapter. Turn signals, brake and gear lever too, read so far from a 2016 Kia Sportage.</p>
+      </article>
+
+      <article class="reveal lift rounded-card border border-border bg-card p-4" style="--i:0">
+        <svg class="anim w-full rounded-inner bg-muted" viewBox="0 0 320 200" role="img" data-i18n-aria="f11_a" aria-label="Animation: the speedometer changes style: arc, pixel bars, needle and odometer">
+          <rect x="16" y="16" width="288" height="168" rx="20" class="f-cd s-bd" stroke-width="2"/>
+          <g font-weight="700" text-anchor="middle">
+            <g class="v-s"><path class="f-no s-bd" stroke-width="10" stroke-linecap="round" d="M124.6 135.4A50 50 0 1 1 195.4 135.4"/><path class="f-no s-br" stroke-width="10" stroke-linecap="round" d="M124.6 135.4A50 50 0 0 1 160 50"/><text class="f-fg" x="160" y="113" font-size="36">72</text></g>
+            <g class="v-s v-2"><rect x="82" y="58" width="156" height="84" rx="6" fill="#8BAC0F"/><text x="160" y="104" fill="#0F380F" font-size="40" font-family="monospace">72</text><g fill="#0F380F"><rect x="98" y="116" width="10" height="14"/><rect x="112" y="116" width="10" height="14"/><rect x="126" y="116" width="10" height="14"/><rect x="140" y="116" width="10" height="14"/><rect x="154" y="116" width="10" height="14"/></g><g fill="#0F380F" opacity=".25"><rect x="168" y="116" width="10" height="14"/><rect x="182" y="116" width="10" height="14"/><rect x="196" y="116" width="10" height="14"/><rect x="210" y="116" width="10" height="14"/></g></g>
+            <g class="v-s v-3"><circle cx="160" cy="100" r="56" fill="#F5E6C8" stroke="#8B6B3D" stroke-width="5"/><path d="M160 54v9M114 100h9M206 100h-9M127.500 67.500l6 6M192.500 67.500l-6 6" stroke="#3B2A14" stroke-width="3"/><path d="M160 100L176 66" stroke="#B91C1C" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="100" r="6" fill="#3B2A14"/><text x="160" y="136" fill="#3B2A14" font-size="20">72</text></g>
+            <g class="v-s v-4" font-size="44"><rect x="88" y="66" width="46" height="68" rx="6" fill="#111827"/><rect x="137" y="66" width="46" height="68" rx="6" fill="#111827"/><rect x="186" y="66" width="46" height="68" rx="6" fill="#F8FAFC" stroke="#94A3B8"/><text x="111" y="116" fill="#fff">0</text><text x="160" y="116" fill="#fff">7</text><text x="209" y="116" fill="#DC2626">2</text></g>
+          </g>
+        </svg>
+        <h3 class="mt-4 text-lg font-semibold" data-i18n="f11_t">22 speedometer styles</h3>
+        <p class="mt-1 text-muted-foreground" data-i18n="f11_d">Pixel art, minimalist, tachometers, neon, odometer… It can turn red above the speed you choose.</p>
+      </article>
+
+      <article class="reveal lift rounded-card border border-border bg-card p-4" style="--i:1">
+        <svg class="anim w-full rounded-inner bg-muted" viewBox="0 0 320 200" role="img" data-i18n-aria="f12_a" aria-label="Animation: a ring lights up on a dark screen, fades to the home screen and the music starts to play">
+          <defs><clipPath id="sscr"><rect x="16" y="16" width="288" height="168" rx="20"/></clipPath></defs>
+          <g clip-path="url(#sscr)">
+            <rect x="16" y="16" width="288" height="168" class="f-cd"/>
+            <g class="f-mu"><rect x="36" y="32" width="70" height="16" rx="8"/><rect x="220" y="32" width="64" height="16" rx="8"/><rect x="36" y="58" width="100" height="90" rx="14"/><rect x="36" y="158" width="248" height="12" rx="6"/></g>
+            <rect x="146" y="58" width="138" height="90" rx="14" fill="#5B3FD6"/><circle cx="180" cy="103" r="17" fill="#fff"/><path d="M175 94v18l14-9z" fill="#0B1220"/>
+            <g fill="#fff"><rect class="u-e" x="216" y="84" width="8" height="38" rx="4"/><rect class="u-e u-e2" x="230" y="84" width="8" height="38" rx="4"/><rect class="u-e u-e3" x="244" y="84" width="8" height="38" rx="4"/><rect class="u-e u-e2" x="258" y="84" width="8" height="38" rx="4"/></g>
+            <g class="u-b"><rect x="16" y="16" width="288" height="168" fill="#05080F"/><circle class="u-r" pathLength="100" cx="160" cy="100" r="42" fill="none" stroke="#00E5FF" stroke-width="7" stroke-linecap="round"/><circle cx="160" cy="100" r="12" fill="#fff"/></g>
+          </g>
+          <rect x="16" y="16" width="288" height="168" rx="20" class="f-no s-bd" stroke-width="2"/>
+        </svg>
+        <h3 class="mt-4 text-lg font-semibold" data-i18n="f12_t">A start of your own</h3>
+        <p class="mt-1 text-muted-foreground" data-i18n="f12_d">A startup animation, or your own video or picture. Then your music goes on, with the volume you left too loud turned down.</p>
       </article>
     </div>
   </section>
@@ -302,23 +424,30 @@
   <section id="shots" class="py-16">
     <h2 class="reveal text-center text-3xl font-bold tracking-tight" data-i18n="gal_t">See it running 📸</h2>
     <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/motion-glow-turn.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g1" alt="Edge glow on a left turn"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g1">Edge glow on a left turn</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/motion-glow-brake.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g2" alt="Red glow when braking"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g2">Red glow when braking</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.24.0/phone-between-bars.png" width="1280" height="800" loading="lazy" decoding="async" data-i18n-alt="g18" alt="The phone’s view between the bars, here with ZLink’s start page"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g18">The phone’s view between the bars, here with ZLink’s start page</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.26.0/speedometer-styles.png" width="1692" height="936" loading="lazy" decoding="async" data-i18n-alt="g19" alt="Speedometer styles, from pixel art to neon"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g19">Speedometer styles, from pixel art to neon</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.33.0/assist-curve.png" width="1280" height="720" loading="lazy" decoding="async" data-i18n-alt="g20" alt="Driver assists: a curve coming up"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g20">Driver assists: a curve coming up</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.41.0/bar-player.png" width="1280" height="300" loading="lazy" decoding="async" data-i18n-alt="g21" alt="The player in the always-visible bar, below another app"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g21">The player in the always-visible bar, below another app</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.46.1/fake-obd.png" width="850" height="1070" loading="lazy" decoding="async" data-i18n-alt="g22" alt="RPM and Car status modules, with simulated data"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g22">RPM and Car status modules, with simulated data</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.36.0/weather-card.png" width="632" height="360" loading="lazy" decoding="async" data-i18n-alt="g23" alt="Weather card with the next hours and rain coming"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g23">Weather card with the next hours and rain coming</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.35.0/speed-alert.png" width="1280" height="720" loading="lazy" decoding="async" data-i18n-alt="g24" alt="Red speedometer above the speed you choose"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g24">Red speedometer above the speed you choose</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.27.0/takeoff-speed.png" width="1280" height="720" loading="lazy" decoding="async" data-i18n-alt="g25" alt="Takeoff: your speed in big numbers, in space"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g25">Takeoff: your speed in big numbers, in space</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.32.0/settings-categories.png" width="1536" height="961" loading="lazy" decoding="async" data-i18n-alt="g26" alt="Settings in seven categories, with search"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g26">Settings in seven categories, with search</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.15.0/floating-island.png" width="1920" height="1200" loading="lazy" decoding="async" data-i18n-alt="g27" alt="Floating music island over any app"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g27">Floating music island over any app</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.18.0/door-alert.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g28" alt="Open doors shown over any app"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g28">Open doors shown over any app</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.28.0/route-open.png" width="1920" height="1080" loading="lazy" decoding="async" data-i18n-alt="g29" alt="The next turn of your route in the island"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g29">The next turn of your route in the island</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.29.0/nav-bar-home.png" width="1280" height="720" loading="lazy" decoding="async" data-i18n-alt="g30" alt="The launcher’s own back, home and recents buttons"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g30">The launcher’s own back, home and recents buttons</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/motion-glow-turn.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g1" alt="Edge glow on a left turn"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g1">Edge glow on a left turn</figcaption></figure>
       <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/notification-bubble.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g3" alt="A message arrives in the notification bubble"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g3">A message arrives in the notification bubble</figcaption></figure>
       <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.9.0/rocket-launch.png" width="660" height="773" loading="lazy" decoding="async" data-i18n-alt="g4" alt="Past rocket speed the car becomes a rocket"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g4">Past rocket speed the car becomes a rocket</figcaption></figure>
       <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.10.0/flower-sparkles.png" width="1280" height="800" loading="lazy" decoding="async" data-i18n-alt="g5" alt="Flower-shaped cards and the sparkles assistant button"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g5">Flower-shaped cards and the sparkles assistant button</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.10.0/assistant-styles.png" width="1280" height="800" loading="lazy" decoding="async" data-i18n-alt="g6" alt="Pick your assistant button style"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g6">Pick your assistant button style</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/edit-mode.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g7" alt="Edit mode: remove, resize and add anything"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g7">Edit mode: remove, resize and add anything</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/edit-mode-resize.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g8" alt="Resizing a card on the grid"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g8">Resizing a card on the grid</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/app-drawer.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g9" alt="App drawer with search"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g9">App drawer with search</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/settings-sheet.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g10" alt="Settings: language, zoom, theme, accent and background"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g10">Settings: language, zoom, theme, accent and background</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/edit-mode.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g7" alt="Edit mode: remove, resize and add anything"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g7">Edit mode: remove, resize and add anything</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/app-drawer.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g9" alt="App drawer with search"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g9">App drawer with search</figcaption></figure>
       <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/home-dark.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g11" alt="Dark mode"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g11">Dark mode</figcaption></figure>
       <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/chinese.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g12" alt="5 UI languages"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g12">5 UI languages</figcaption></figure>
       <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/gradient-light.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g13" alt="Animated gradient background"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g13">Animated gradient background</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/site/gradient-dark.png" width="1600" height="1000" loading="lazy" decoding="async" data-i18n-alt="g14" alt="Gradient background in dark mode"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g14">Gradient background in dark mode</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.12.0/embedded-map.png" width="1920" height="1200" loading="lazy" decoding="async" data-i18n-alt="g15" alt="Waze or Google Maps running live inside a card"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g15">Waze or Google Maps running live inside a card</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:0"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.13.0/reverse-radar.png" width="270" height="740" loading="lazy" decoding="async" data-i18n-alt="g16" alt="Reverse camera radar: proximity arcs around the car"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g16">Reverse camera radar: proximity arcs around the car</figcaption></figure>
-      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.13.2/media-cover-compact.png" width="1920" height="1200" loading="lazy" decoding="async" data-i18n-alt="g17" alt="The music card keeps its artwork at any size"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g17">The music card keeps its artwork at any size</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:1"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.12.0/embedded-map.png" width="1920" height="1200" loading="lazy" decoding="async" data-i18n-alt="g15" alt="Waze or Google Maps running live inside a card"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g15">Waze or Google Maps running live inside a card</figcaption></figure>
+      <figure class="reveal lift rounded-card border border-border bg-card p-2" style="--i:2"><img class="aspect-[16/10] w-full rounded-inner bg-muted object-contain" src="screenshots/releases/0.13.0/reverse-radar.png" width="270" height="740" loading="lazy" decoding="async" data-i18n-alt="g16" alt="Reverse camera radar: proximity arcs around the car"><figcaption class="px-2 py-3 text-sm text-muted-foreground" data-i18n="g16">Reverse camera radar: proximity arcs around the car</figcaption></figure>
     </div>
   </section>
 
@@ -369,11 +498,14 @@ Never commit local.properties, push, or change GitHub settings. End with a check
         <li class="rounded-full border border-border bg-muted px-3 py-1.5">🎛️ debug-tools</li>
         <li class="rounded-full border border-border bg-muted px-3 py-1.5">🧱 add-builtin-module</li>
         <li class="rounded-full border border-border bg-muted px-3 py-1.5">⚙️ add-setting</li>
+        <li class="rounded-full border border-border bg-muted px-3 py-1.5">🚗 map-car-signal</li>
+        <li class="rounded-full border border-border bg-muted px-3 py-1.5">🩺 diagnose-car-data</li>
         <li class="rounded-full border border-border bg-muted px-3 py-1.5">🔍 android-reviewer</li>
         <li class="rounded-full border border-border bg-muted px-3 py-1.5">👀 emulator-verifier</li>
         <li class="rounded-full border border-border bg-muted px-3 py-1.5">🌐 docs-translator</li>
       </ul>
-      <a data-contrib href="https://github.com/maldos23/open-car-project/blob/develop/CONTRIBUTING.md#ai-assisted-contributions" class="mt-4 inline-flex min-h-12 items-center rounded-full px-1 font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-i18n="more">All prompts &amp; what each skill does →</a>
+      <a data-contrib href="https://github.com/maldos23/open-car-project/blob/develop/CONTRIBUTING.md#ai-assisted-contributions" class="mr-4 mt-4 inline-flex min-h-12 items-center rounded-full px-1 font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-i18n="more">All prompts &amp; what each skill does →</a>
+      <a data-car href="https://github.com/maldos23/open-car-project/blob/develop/docs/CAR_SIGNALS.md" class="inline-flex min-h-12 items-center rounded-full px-1 font-semibold underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-i18n="car">Add functions from your own car →</a>
     </div>
   </section>
 </main>
@@ -400,7 +532,7 @@ const T = {
     feat_t: 'What it does 🚗',
     f1_t: 'Your dashboard, your grid', f1_d: 'Long-press to move, push and resize cards, apps and widgets.',
     f1_a: 'Animation: a finger long-presses a tile, drags it, pushes its neighbour aside and stretches it to two columns',
-    f2_t: 'Notification island', f2_d: 'Messages land in a bubble: tap to read and reply, tap outside to hide it.',
+    f2_t: 'Notification island', f2_d: 'Messages land in a bubble: tap to read and reply, tap outside to hide it. The next turn of your route shows here too.',
     f2_a: 'Animation: a notification bubble pulses at the top, a tap expands it into a card with reply actions, a tap outside collapses it',
     f3_t: 'Motion glow', f3_d: 'The screen edge lights up as you turn, speed up or brake.',
     f3_a: 'Animation: light runs along the left edge on a left turn, the right edge on a right turn, the top when speeding up and flashes red at the bottom when braking, while a steering wheel turns',
@@ -408,13 +540,46 @@ const T = {
     f4_a: 'Animation: the skyline scrolls faster as the speed gauge fills, the car shakes and sparks, turns into a rocket and lifts off into the stars, then it all rewinds',
     f5_t: 'Gradient backgrounds', f5_d: 'An animated gradient in your accent color, with soft floating particles. Or use a solid color or your wallpaper.',
     f5_a: 'Animation: the home screen background is a slowly drifting gradient in the accent colors, with light particles floating up',
-    f6_t: 'Dark mode', f6_d: 'Light, dark or follow the system. Easy on the eyes when driving at night.',
+    f6_t: 'Dark mode', f6_d: 'Light, dark, like the system, or automatic with the sun and your headlights. Easy on the eyes at night.',
     f6_a: 'Animation: the screen switches from light to dark theme as the sun turns into a moon, then back',
     gal_t: 'See it running 📸',
-    g1: 'Edge glow on a left turn', g2: 'Red glow when braking', g3: 'A message arrives in the notification bubble',
+    g1: 'Edge glow on a left turn', g3: 'A message arrives in the notification bubble',
     g4: 'Past rocket speed the car becomes a rocket', g5: 'Flower-shaped cards and the sparkles assistant button',
-    g6: 'Pick your assistant button style', g7: 'Edit mode: remove, resize and add anything', g8: 'Resizing a card on the grid',
-    g9: 'App drawer with search', g10: 'Settings: language, zoom, theme, accent and background', g11: 'Dark mode', g12: '5 UI languages', g13: 'Animated gradient background', g14: 'Gradient background in dark mode', g15: 'Waze or Google Maps running live inside a card', g16: 'Reverse camera radar: proximity arcs around the car', g17: 'The music card keeps its artwork at any size',
+    g7: 'Edit mode: remove, resize and add anything',
+    g9: 'App drawer with search', g11: 'Dark mode', g12: '5 UI languages', g13: 'Animated gradient background', g15: 'Waze or Google Maps running live inside a card', g16: 'Reverse camera radar: proximity arcs around the car',
+    news: 'What’s new',
+    f7_t: 'Always-visible bar',
+    f7_d: 'Climate, time, player, next turn, speed, weather or volume at the bottom of any app. You choose what it shows. Needs root and Android 10 or older.',
+    f7_a: 'Animation: a bar stays at the bottom of the screen, below an app, and its centre changes from the time to the music player and then to the next turn',
+    f8_t: 'Driver assists',
+    f8_d: 'Optional alerts for curves, speed bumps, speed and breaks. They learn your routes on the device. An aid only: they can miss things.',
+    f8_a: 'Animation: a car drives towards a curve to the left and a warning drops from the top of the screen',
+    f9_t: 'Android Auto and CarPlay at home',
+    f9_d: 'Connect your phone and its screen appears between the bars. For head units with ZLink and root adb.',
+    f9_a: 'Animation: a phone connects and its screen grows over the cards, between the top bar and the dock',
+    f10_t: 'Data from your car',
+    f10_d: 'Speed and rpm from a Bluetooth LE ELM327 adapter. Turn signals, brake and gear lever too, read so far from a 2016 Kia Sportage.',
+    f10_a: 'Animation: a tachometer rises and falls while the left turn signal blinks next to the gear lever in D',
+    f11_t: '22 speedometer styles',
+    f11_d: 'Pixel art, minimalist, tachometers, neon, odometer… It can turn red above the speed you choose.',
+    f11_a: 'Animation: the speedometer changes style: arc, pixel bars, needle and odometer',
+    f12_t: 'A start of your own',
+    f12_d: 'A startup animation, or your own video or picture. Then your music goes on, with the volume you left too loud turned down.',
+    f12_a: 'Animation: a ring lights up on a dark screen, fades to the home screen and the music starts to play',
+    g18: 'The phone’s view between the bars, here with ZLink’s start page',
+    g19: 'Speedometer styles, from pixel art to neon',
+    g20: 'Driver assists: a curve coming up',
+    g21: 'The player in the always-visible bar, below another app',
+    g22: 'RPM and Car status modules, with simulated data',
+    g23: 'Weather card with the next hours and rain coming',
+    g24: 'Red speedometer above the speed you choose',
+    g25: 'Takeoff: your speed in big numbers, in space',
+    g26: 'Settings in seven categories, with search',
+    g27: 'Floating music island over any app',
+    g28: 'Open doors shown over any app',
+    g29: 'The next turn of your route in the island',
+    g30: 'The launcher’s own back, home and recents buttons',
+    car: 'Add functions from your own car →',
     build_t: 'Run it / build it 🛠🤖',
     s1_t: 'Clone and build', s1_d: 'Needs JDK 17+ and the Android SDK.',
     s2_t: 'Install and set as HOME', s2_d: 'Or skip the build: download the APK above.',
@@ -432,7 +597,7 @@ const T = {
     feat_t: 'Qué hace 🚗',
     f1_t: 'Tu tablero, tu cuadrícula', f1_d: 'Mantén pulsado para mover, empujar y redimensionar tarjetas, apps y widgets.',
     f1_a: 'Animación: un dedo mantiene pulsado un bloque, lo arrastra, empuja al vecino y lo estira a dos columnas',
-    f2_t: 'Isla de notificaciones', f2_d: 'Los mensajes llegan en una burbuja: tócala para leer y responder, toca fuera para ocultarla.',
+    f2_t: 'Isla de notificaciones', f2_d: 'Los mensajes llegan en una burbuja: tócala para leer y responder, toca fuera para ocultarla. También muestra el próximo giro de tu ruta.',
     f2_a: 'Animación: una burbuja de notificación late arriba, un toque la abre en una tarjeta con acciones, un toque fuera la cierra',
     f3_t: 'Brillo de movimiento', f3_d: 'El borde de la pantalla se ilumina al girar, acelerar o frenar.',
     f3_a: 'Animación: una luz recorre el borde izquierdo al girar a la izquierda, el derecho al girar a la derecha, el superior al acelerar y el inferior parpadea en rojo al frenar, mientras gira un volante',
@@ -440,13 +605,46 @@ const T = {
     f4_a: 'Animación: la ciudad pasa más rápido mientras se llena el velocímetro, el coche tiembla y echa chispas, se vuelve cohete y despega hacia las estrellas, y luego todo se rebobina',
     f5_t: 'Fondos degradados', f5_d: 'Un degradado animado con tu color de acento y partículas suaves flotando. O usa un color sólido o tu fondo de pantalla.',
     f5_a: 'Animación: el fondo de la pantalla de inicio es un degradado que se mueve despacio en los colores de acento, con partículas de luz que suben',
-    f6_t: 'Modo oscuro', f6_d: 'Claro, oscuro o según el sistema. Descansa la vista al manejar de noche.',
+    f6_t: 'Modo oscuro', f6_d: 'Claro, oscuro, según el sistema o automático con el sol y los faros. Descansa la vista al manejar de noche.',
     f6_a: 'Animación: la pantalla pasa del tema claro al oscuro mientras el sol se convierte en luna, y vuelve',
     gal_t: 'Míralo en marcha 📸',
-    g1: 'Brillo en el borde al girar a la izquierda', g2: 'Brillo rojo al frenar', g3: 'Un mensaje llega a la burbuja de notificaciones',
+    g1: 'Brillo en el borde al girar a la izquierda', g3: 'Un mensaje llega a la burbuja de notificaciones',
     g4: 'Pasada la velocidad cohete, el coche se vuelve cohete', g5: 'Tarjetas con forma de flor y el botón de asistente con destellos',
-    g6: 'Elige el estilo del botón de asistente', g7: 'Modo edición: quita, redimensiona y añade lo que quieras', g8: 'Redimensionando una tarjeta en la cuadrícula',
-    g9: 'Cajón de apps con búsqueda', g10: 'Ajustes: idioma, zoom, tema, color de acento y fondo', g11: 'Modo oscuro', g12: '5 idiomas de interfaz', g13: 'Fondo degradado animado', g14: 'Fondo degradado en modo oscuro', g15: 'Waze o Google Maps funcionando en vivo dentro de una tarjeta', g16: 'Radar de la cámara de reversa: arcos de proximidad alrededor del auto', g17: 'La tarjeta de música conserva la portada en cualquier tamaño',
+    g7: 'Modo edición: quita, redimensiona y añade lo que quieras',
+    g9: 'Cajón de apps con búsqueda', g11: 'Modo oscuro', g12: '5 idiomas de interfaz', g13: 'Fondo degradado animado', g15: 'Waze o Google Maps funcionando en vivo dentro de una tarjeta', g16: 'Radar de la cámara de reversa: arcos de proximidad alrededor del auto',
+    news: 'Novedades',
+    f7_t: 'Barra siempre visible',
+    f7_d: 'Clima del auto, hora, reproductor, próximo giro, velocidad, tiempo o volumen debajo de cualquier app. Tú eliges qué muestra. Requiere root y Android 10 o anterior.',
+    f7_a: 'Animación: una barra queda fija debajo de una app y su centro cambia de la hora al reproductor y luego al próximo giro',
+    f8_t: 'Asistentes de conducción',
+    f8_d: 'Avisos opcionales de curvas, topes, velocidad y descansos. Aprenden tus rutas en el dispositivo. Son solo una ayuda: pueden fallar.',
+    f8_a: 'Animación: un auto avanza hacia una curva a la izquierda y un aviso baja desde la parte superior de la pantalla',
+    f9_t: 'Android Auto y CarPlay en el inicio',
+    f9_d: 'Conecta tu teléfono y su pantalla aparece entre las barras. Para estéreos con ZLink y root por adb.',
+    f9_a: 'Animación: un teléfono se conecta y su pantalla crece sobre las tarjetas, entre la barra superior y el dock',
+    f10_t: 'Datos de tu auto',
+    f10_d: 'Velocidad y rpm con un adaptador ELM327 Bluetooth LE. También direccionales, freno y palanca, leídos por ahora de un Kia Sportage 2016.',
+    f10_a: 'Animación: un tacómetro sube y baja mientras la direccional izquierda parpadea junto a la palanca en D',
+    f11_t: '22 estilos de velocímetro',
+    f11_d: 'Pixel art, minimalistas, tacómetros, neón, odómetro… Puede ponerse rojo al pasar la velocidad que elijas.',
+    f11_a: 'Animación: el velocímetro cambia de estilo: arco, barras de píxeles, aguja y odómetro',
+    f12_t: 'Un arranque a tu manera',
+    f12_d: 'Una animación de arranque, o tu propio video o imagen. Después sigue tu música, y baja el volumen si quedó muy alto.',
+    f12_a: 'Animación: un anillo se enciende en una pantalla oscura, da paso al inicio y la música empieza a sonar',
+    g18: 'La vista del teléfono entre las barras, aquí con el inicio de ZLink',
+    g19: 'Estilos de velocímetro, de pixel art a neón',
+    g20: 'Asistentes de conducción: se acerca una curva',
+    g21: 'El reproductor en la barra siempre visible, debajo de otra app',
+    g22: 'Módulos de RPM y Estado del auto, con datos simulados',
+    g23: 'Tarjeta del tiempo con las próximas horas y aviso de lluvia',
+    g24: 'Velocímetro en rojo al pasar la velocidad que elijas',
+    g25: 'Despegue: tu velocidad en grande, en el espacio',
+    g26: 'Ajustes en siete categorías, con búsqueda',
+    g27: 'Isla de música flotante sobre cualquier app',
+    g28: 'Aviso de puertas abiertas sobre cualquier app',
+    g29: 'El próximo giro de tu ruta en la isla',
+    g30: 'Botones propios de atrás, inicio y recientes',
+    car: 'Agrega funciones de tu propio auto →',
     build_t: 'Ejecútalo / compílalo 🛠🤖',
     s1_t: 'Clona y compila', s1_d: 'Necesitas JDK 17+ y el SDK de Android.',
     s2_t: 'Instala y ponlo como HOME', s2_d: 'O sáltate la compilación: descarga el APK de arriba.',
@@ -464,7 +662,7 @@ const T = {
     feat_t: '它能做什么 🚗',
     f1_t: '你的仪表盘，你的网格', f1_d: '长按即可移动、挤开和调整卡片、应用与小组件的大小。',
     f1_a: '动画：手指长按一个方块，拖动它、挤开旁边的方块，再把它拉伸为两列',
-    f2_t: '通知岛', f2_d: '消息以气泡出现：点一下阅读并回复，点外面即可收起。',
+    f2_t: '通知岛', f2_d: '消息以气泡出现：点一下阅读并回复，点外面即可收起。路线的下一转弯也会显示在这里。',
     f2_a: '动画：顶部的通知气泡闪动，点击后展开为带操作按钮的卡片，点击外部后收起',
     f3_t: '动态光效', f3_d: '转弯、加速或刹车时，屏幕边缘会亮起。',
     f3_a: '动画：左转时光沿左边缘流动，右转时沿右边缘，加速时沿顶部，刹车时底部闪红光，方向盘同步转动',
@@ -472,13 +670,46 @@ const T = {
     f4_a: '动画：速度表填满时天际线越滚越快，汽车抖动冒火花，变成火箭飞向星空，然后全部倒放',
     f5_t: '渐变背景', f5_d: '以强调色呈现的动态渐变，伴有轻柔漂浮的粒子。也可使用纯色或系统壁纸。',
     f5_a: '动画：主屏幕背景是以强调色缓慢流动的渐变，光点向上漂浮',
-    f6_t: '深色模式', f6_d: '浅色、深色或跟随系统。夜间驾驶更护眼。',
+    f6_t: '深色模式', f6_d: '浅色、深色、跟随系统，或随日落和车灯自动切换。夜间驾驶更护眼。',
     f6_a: '动画：太阳变成月亮，屏幕从浅色主题切换到深色主题，然后切回',
     gal_t: '看看实际效果 📸',
-    g1: '左转时的边缘光效', g2: '刹车时的红色光效', g3: '消息出现在通知气泡中',
+    g1: '左转时的边缘光效', g3: '消息出现在通知气泡中',
     g4: '超过火箭速度，汽车变成火箭', g5: '花朵形卡片和闪光助手按钮',
-    g6: '选择助手按钮样式', g7: '编辑模式：随意删除、调整大小和添加', g8: '在网格上调整卡片大小',
-    g9: '带搜索的应用抽屉', g10: '设置：语言、缩放、主题、强调色和背景', g11: '深色模式', g12: '5 种界面语言', g13: '动态渐变背景', g14: '深色模式下的渐变背景', g15: 'Waze 或 Google 地图在卡片内实时运行', g16: '倒车影像雷达：车身周围的距离弧线', g17: '音乐卡片在任何尺寸下都保留封面',
+    g7: '编辑模式：随意删除、调整大小和添加',
+    g9: '带搜索的应用抽屉', g11: '深色模式', g12: '5 种界面语言', g13: '动态渐变背景', g15: 'Waze 或 Google 地图在卡片内实时运行', g16: '倒车影像雷达：车身周围的距离弧线',
+    news: '更新内容',
+    f7_t: '常驻底栏',
+    f7_d: '在任何应用下方显示空调、时间、播放器、下一转弯、车速、天气或音量，由你选择。需要 root 和 Android 10 或更早版本。',
+    f7_a: '动画：底栏固定在应用下方，中间依次显示时间、音乐播放器和下一转弯',
+    f8_t: '驾驶辅助',
+    f8_d: '可选的弯道、减速带、超速和休息提醒，在本机学习你的路线。仅供辅助，可能遗漏。',
+    f8_a: '动画：汽车驶向左弯道，屏幕顶部落下一条提醒',
+    f9_t: '主屏幕上的 Android Auto 和 CarPlay',
+    f9_d: '连接手机，其画面会自动出现在顶栏与程序坞之间。适用于带 ZLink 和 root adb 的车机。',
+    f9_a: '动画：手机连接后，其画面在顶栏与程序坞之间展开并覆盖卡片',
+    f10_t: '来自爱车的数据',
+    f10_d: '通过蓝牙 LE ELM327 适配器读取车速和转速，还有转向灯、刹车和挡位（目前仅在 2016 款起亚 Sportage 上读取过）。',
+    f10_a: '动画：转速表升降，挡位 D 旁的左转向灯闪烁',
+    f11_t: '22 种车速表样式',
+    f11_d: '像素风、极简、转速表、霓虹、里程表……超过你设定的速度时可变红。',
+    f11_a: '动画：车速表切换样式：弧形、像素条、指针和里程表',
+    f12_t: '专属启动体验',
+    f12_d: '播放启动动画，或你自己的视频、图片；随后继续播放音乐，并调低过大的音量。',
+    f12_a: '动画：圆环在黑屏上点亮，随后淡入主屏幕并开始播放音乐',
+    g18: '手机画面显示在两栏之间（图为 ZLink 起始页）',
+    g19: '车速表样式：从像素风到霓虹',
+    g20: '驾驶辅助：前方弯道提醒',
+    g21: '常驻底栏中的播放器，位于其他应用下方',
+    g22: '转速和车辆状态模块（模拟数据）',
+    g23: '天气卡片：未来几小时及降雨提醒',
+    g24: '超过设定速度时车速表变红',
+    g25: '起飞：在太空中以大数字显示车速',
+    g26: '七大类设置，支持搜索',
+    g27: '悬浮于任何应用之上的音乐岛',
+    g28: '在任何应用上显示未关车门',
+    g29: '通知岛显示路线的下一转弯',
+    g30: '启动器自带的返回、主页和最近任务按钮',
+    car: '添加来自你爱车的功能 →',
     build_t: '运行 / 构建 🛠🤖',
     s1_t: '克隆并构建', s1_d: '需要 JDK 17+ 和 Android SDK。',
     s2_t: '安装并设为主屏幕应用', s2_d: '或者跳过构建：直接下载上方的 APK。',
@@ -494,6 +725,7 @@ const CONTRIB = {
   es: 'CONTRIBUTING.es.md#contribuciones-asistidas-por-ia',
   zh: 'CONTRIBUTING.zh-CN.md#ai-辅助贡献'
 };
+const CAR = { en: 'CAR_SIGNALS.md', es: 'CAR_SIGNALS.es.md', zh: 'CAR_SIGNALS.zh-CN.md' };
 const root = document.documentElement;
 root.classList.add('js');
 const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } },
@@ -511,6 +743,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-aria]').forEach(e => e.setAttribute('aria-label', t[e.dataset.i18nAria]));
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   document.querySelectorAll('[data-contrib]').forEach(a => a.href = 'https://github.com/maldos23/open-car-project/blob/develop/' + CONTRIB[lang]);
+  document.querySelector('[data-car]').href = 'https://github.com/maldos23/open-car-project/blob/develop/docs/' + CAR[lang];
   document.querySelectorAll('.copy').forEach(b => { if (!b.dataset.busy) b.lastChild.textContent = t.copy });
 }
 function setLang(l) {
