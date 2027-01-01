@@ -86,7 +86,7 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.3.0")
 
     // JSON serialization of the layout (no annotation processors).
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     // adb client to the device's own adbd (embedded Maps module on root-adb head units).
     implementation("dev.mobile:dadb:1.2.10")
